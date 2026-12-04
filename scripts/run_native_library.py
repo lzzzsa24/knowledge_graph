@@ -20,6 +20,31 @@ from kg_pilot.codex_subscription import subscription_windows
 QUOTA_WORDS=("quota","usage limit","usage_limit","credit balance","rate_limit","rate limit")
 
 
+def _review_hold(message):
+    return message.startswith(("裁图待复核", "预处理待复核"))
+
+
+def record_pass_result(root, final, deferred, *, finished=None):
+    review_holds, failures = [], []
+    for entry in deferred:
+        if _review_hold(entry["message"]):
+            review_holds.append(entry)
+        else:
+            failures.append(entry)
+    finished = finished or now()
+    save(root/"last_failures.json", failures)
+    if failures:
+        status = "needs_attention"
+        print(finished, "FAILED", json.dumps(failures, ensure_ascii=False), flush=True)
+    elif review_holds:
+        status = "waiting_for_review"
+        print(finished, "WAITING FOR REVIEW", len(review_holds), flush=True)
+    else:
+        status = "pass_complete"
+    save(root/"scheduler.json", {"status":status, "at":finished, "state":final, "review_holds":review_holds})
+    return int(bool(failures))
+
+
 def current_windows(root):
     try:
         windows=subscription_windows(root)
@@ -326,6 +351,7 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
     from kg_pilot.native_crop_review import needs_followup, needs_repair
     from kg_pilot.native_pages import STALE_INPUTS
     from kg_pilot.native_readiness import preflight_receipt
+    from kg_pilot.native_text_checkpoint import resume_rows
 
     waiting = sorted(pending_rows(root, rows), key=lambda row: not _prepared(root, row))
     deferred = []
@@ -361,8 +387,7 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
                 errors = result.get("errors", {})
                 if errors or not reply.get("ok", bool(result)):
                     print(now(), "BUFFER PREFLIGHT RESULT", json.dumps(errors or reply.get("error"), ensure_ascii=False), flush=True)
-                if len(accepted) + len(errors) != len(batch) or any(
-                        not message.startswith(("裁图待复核", "预处理待复核")) for message in errors.values()):
+                if len(accepted) + len(errors) != len(batch) or any(not _review_hold(message) for message in errors.values()):
                     return
             except Exception as error:
                 print(now(), "BUFFER PREFLIGHT FAILED", str(error), flush=True)
@@ -392,12 +417,13 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
                 ready.append(row)
             else:
                 pending.append(row)
-        preparing = len(ready) < limit and bool(retry or pending)
-        candidates = (retry or pending) if preparing else ready
+        resumed = resume_rows(root, ready, limit)
+        preparing = not resumed and len(ready) < limit and bool(retry or pending)
+        candidates = resumed or ((retry or pending) if preparing else ready)
         if not candidates:
             deferred.extend(held)
             break
-        batch, estimates = _paired_batch(root, candidates) if pairing else (candidates[:limit], {})
+        batch, estimates = _paired_batch(root, candidates) if pairing and not resumed else (candidates[:limit], {})
         ids = [row["id"] for row in batch]
         remainder = [row for row in waiting if row["id"] not in ids]
         if not selection:
@@ -413,11 +439,13 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
         state["stage"] = "preflight" if preparing else "indexing"
         if selection:
             state["run_id"] = selection
-        if pairing:
+        if resumed:
+            state["resuming_text_checkpoint"] = True
+        elif pairing:
             state.update(pairing="estimated_remaining_work", estimated_work=estimates)
         save(root / progress, state)
         print(started, "START PREFLIGHT" if preparing else "START WORKSPACE", ", ".join(ids), flush=True)
-        if pairing:
+        if pairing and not resumed:
             print(started, "PAIR WORK ESTIMATES", json.dumps(estimates), flush=True)
         args = {"documents": [{"id":row["id"], "sha256":row["sha256"]} for row in batch]}
         if selection:
@@ -451,8 +479,7 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
                 if until:
                     await wait_for_window(root, until, failures[0]["doc_id"])
                     continue
-            failed = {f["doc_id"] for f in failures
-                      if not f["message"].startswith(("裁图待复核", "预处理待复核"))}
+            failed = {f["doc_id"] for f in failures if not _review_hold(f["message"])}
             deferred.extend(f for f in failures if f["doc_id"] in failed)
             if failed and not prepared:
                 return 1, deferred
@@ -484,11 +511,11 @@ async def ingest_workspace_batches(root, rows, call, *, wait_for_reset=False, se
                 await wait_for_window(root, until, missing[0]["id"])
                 continue
         deferred.extend(failures)
-        if failures and not published and any("裁图待复核" not in f["message"] for f in failures):
+        if failures and not published and any(not _review_hold(f["message"]) for f in failures):
             return 1, deferred
         waiting = remainder
     check_pause(root, selection=selection)
-    return int(bool(deferred)), deferred
+    return int(any(not _review_hold(f["message"]) for f in deferred)), deferred
 
 
 def selected_rows(pilot, requested):
@@ -641,13 +668,10 @@ async def main(args):
                                                                prefetch_call=prefetch_call)
         if code==2:
             return code
-        if failures:
-            save(root/"last_failures.json",failures)
-            print(now(),"FAILED",json.dumps(failures,ensure_ascii=False),flush=True)
         final=(await call("native_library_status",{}))["data"]
-        save(root/"scheduler.json",{"status":"needs_attention" if failures else "pass_complete","at":now(),"state":final})
+        exit_code=record_pass_result(root,final,failures)
         print(json.dumps(final,ensure_ascii=False),flush=True)
-        return 1 if failures else 0
+        return exit_code
 
 
 def control(args):

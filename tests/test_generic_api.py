@@ -290,7 +290,7 @@ def test_qa_answer_uses_saved_generic_endpoint_and_arbitrary_chat_model(monkeypa
     configure_generic(qa)
     source = {"id": "S1", "doc_id": "synthetic", "evidence_id": "synthetic:p1", "pdf_page": 1,
               "title": "Synthetic test fixture", "text": "Fixture process uses Cu.", "reviewed_claims": []}
-    monkeypatch.setattr(qa, "retrieve_sources", lambda question, history: ([source], []))
+    monkeypatch.setattr(qa, "retrieve_sources", lambda question, history=None: ([source], []))
     calls = []
 
     def handler(request):

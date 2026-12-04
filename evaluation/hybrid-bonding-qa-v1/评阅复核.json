@@ -1,0 +1,4418 @@
+{
+  "version": "2026-12-02.2",
+  "status": "本地修订版",
+  "instructions": "评分先逐轮判断技术结论，再记录证据覆盖和原页定位。现行题面与本册优先，原始评分文件保存论文依据和历史量尺。",
+  "items": {
+    "HB26-F005": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "凹陷是焊盘相对于周围介质的高度差",
+            "粗糙度反映选定表面在测量区域内的起伏，两者可独立变化。须控制台阶和局部形貌以保证接触"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "表面平坦度的尺度"
+      ],
+      "source_family": "doc_b9a25e99b026b40039f4-imec_06-journals_ma15051888-P"
+    },
+    "HB26-F011": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "环路导通表明所测串联路径连通",
+            "不能定位单个界面的电阻值，需专用结构及测量或分解导线、TSV 等贡献"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "整条链与单界面的电学量"
+      ],
+      "source_family": "doc_a50f8bd52526b12ede69-imec_07-E"
+    },
+    "PRO-041": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "按失效位置、载荷或功能后果组织主要失效模式，使用恰当的物理概念。",
+            "至少将一种可观察的失效表现与可能的形成机制区分开，说明适用条件。"
+          ],
+          "optional": [],
+          "example_path": "可区分界面脱层、互连开路及相邻互连短路；电阻升高是表现，需其他观测区分裂纹和接触退化。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-042": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从反复热膨胀失配、约束或变形累积解释一条起始到损伤的路径。",
+            "把路径联系到可观察的裂纹、界面或电学演化，说明热循环条件的作用。"
+          ],
+          "optional": [],
+          "example_path": "膨胀失配在升降温中反复加载，可能导致裂纹累积并改变电阻；峰温与循环幅度会影响判断。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-043": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释载流条件如何与几何、电流分布、温度或界面状态共同影响退化。",
+            "给出判断主导失效机制的证据或条件，区分短期导通与长期载流可靠性。"
+          ],
+          "optional": [],
+          "example_path": "焊盘或相邻互连窄处的电流拥挤可能加速电迁移，需结合局部温度和长期通电后的损伤位置。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-044": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "分别考虑键合界面热通路与堆叠整体到冷却边界的散热条件。",
+            "说明材料、布局、热点或功率条件为何能改变最终温升，避免作普遍的单向判断。"
+          ],
+          "optional": [],
+          "example_path": "铜通路可改变局部跨层导热，但堆叠增加的发热和到散热边界的路径也会改变热点温升。"
+        }
+      ],
+      "topic_overlap": [
+        "内部热通路与堆叠散热"
+      ]
+    },
+    "PRO-045": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "把空洞的空间位置、形貌或演变与承载、导电或传热中的一个后果相联系。",
+            "说明短期可用与长期退化的关系受载荷和结构影响，缺陷存在本身不足以确定寿命。"
+          ],
+          "optional": [],
+          "example_path": "同样大小的空洞落在关键焊盘或外围介质区时风险不同，长期载荷还会影响空洞是否扩展。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "说明位置、连通性、与关键互连或应力集中的相对关系可以不同。",
+            "把这些差别联系到一种不同的失效风险，解释总面积统计丢失了什么信息。"
+          ],
+          "optional": [],
+          "example_path": "面积相同的空洞可能集中在关键导电路径或分散在介质中；风险取决于空间分布与载荷。"
+        }
+      ],
+      "topic_overlap": [
+        "空洞对功能或寿命的影响"
+      ]
+    },
+    "PRO-046": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释一个机械损伤影响导电路径或电热负载反过来影响力学状态的过程。",
+            "说明两类指标并非一一对应，给出合适的交叉验证或各自的判据。"
+          ],
+          "optional": [],
+          "example_path": "局部裂纹会减少接触面积，但其余路径仍可导通；同位截面和分布电测可检验两者关系。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-13": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分两个界面",
+            "说清电流与机械连接的角色",
+            "用直观语言说明结构"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "界面定义及功能"
+      ]
+    },
+    "PRO-025": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释节距缩小怎样压缩对准、形貌、缺陷容限或互连设计中的至少一种余量。",
+            "给出限制何时主导的条件，区分研究演示的最小图形与可稳定工作的互连节距。"
+          ],
+          "optional": [],
+          "example_path": "缩小焊盘以后，同样的横向偏差占焊盘尺寸的比例变大；取决于设备、版图和目标良率，限制会转移。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "区分不同路线在几何、对准、加工和质量判据上的条件。",
+            "举出会使一个限制先于另一个出现的机制，避免给出脱离条件的极限数字。"
+          ],
+          "optional": [],
+          "example_path": "同一节距在不同焊盘尺寸、套刻分布或可接受开路概率下，对工艺的要求不同。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-026": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明金属区的实际重叠由对准偏差与焊盘形状、尺寸共同决定。",
+            "区分几何重叠与真正导电的接触，能说明形貌或界面质量为何仍然重要。"
+          ],
+          "optional": [],
+          "example_path": "将上下焊盘横向错开会减少几何重叠；有重叠的区域若仍有间隙或氧化层，实际导电面积可更小。"
+        }
+      ],
+      "topic_overlap": [
+        "几何重叠与电连接"
+      ]
+    },
+    "PRO-027": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明翘曲如何改变初始间隙、接触顺序或位置对应关系。",
+            "将其联系到可观察的全片键合结果，并考虑夹持方式、刚度或其他边界条件。"
+          ],
+          "optional": [],
+          "example_path": "全片弯曲会改变初始贴合位置和闭合顺序；夹持和释放方式会影响最终的未键合区或套刻变化。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-028": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "描述接触前沿传播时，局部形貌、表面状态或气体排出如何起作用。",
+            "说明前沿不均匀等现象与界面质量的可能关联，区分传播观察与缺陷根因判定。"
+          ],
+          "optional": [],
+          "example_path": "接触前沿包围尚未排出的气体时可能留下空洞；还应核查边缘形貌或颗粒再判断成因。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-029": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明几何、邻近材料或边界约束怎样影响应力分布或集中。",
+            "指出结论依赖于按何种方式缩放和加载，避免声称尺寸缩小必然使应力单向变化。"
+          ],
+          "optional": [],
+          "example_path": "焊盘边缘或截面突变会集中应力；边界约束和材料层厚会改变集中位置和幅度。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-030": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从薄片弯曲刚度、可变形性或支撑条件解释力学变化。",
+            "将变化与搬运、对准、贴合或破损中的实际后果联系起来。"
+          ],
+          "optional": [],
+          "example_path": "同材质板厚减小会降低弯曲刚度；更易贴合也更易在拾放时变形，取决于载片支撑。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-032": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明局部接触或应力模型能提供哪些信息，以及从局部扩展所需的空间变量。",
+            "给出合理的跨尺度联系或验证途径，例如以局部模型结合全片形貌、边界与统计分布。"
+          ],
+          "optional": [],
+          "example_path": "把局部焊盘接触响应与整片高度、翘曲和套刻分布配对，再用分区实测检验预测。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-14": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说清至少两个尺度或参照面",
+            "解释一种形貌如何影响接触",
+            "区分粗糙度与铜凹陷"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "表面平坦度的尺度"
+      ]
+    },
+    "HBX-16": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出有条件的结论",
+            "指出至少两项影响后果的条件",
+            "提出能验证功能或可靠性的检查"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "空洞对功能或寿命的影响"
+      ]
+    },
+    "HB26-F008": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "金属实际重叠取决于焊盘直径与横向偏移，节距仅给相邻阵列中心间距",
+            "应给上下焊盘尺寸、偏移方向或分布、测量阶段及统计口径"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "几何重叠与电连接"
+      ],
+      "source_family": "doc_5db17d84f1a2dc87f6ff-journals_mi15111332-O"
+    },
+    "HB26-X010": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "上下片温差使热膨胀不同而引起附加失准",
+            "与键合质量对应的是键合温度下的 bow，室温来料 bow 不能完全代表"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_1b39d18c8a39f88bb2dd-doc_4b0c617f674a01b5c813-O"
+    },
+    "PRO-001": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明金属互连区和周围介质区分别如何跨界面结合。",
+            "用两类区域的功能解释“混合”的含义，能与仅金属或仅介质的键合区分。"
+          ],
+          "optional": [],
+          "example_path": "铜焊盘跨界面导电，周围介质相接提供结合面积，两者共同构成连接面。"
+        }
+      ],
+      "topic_overlap": [
+        "界面定义及功能"
+      ]
+    },
+    "PRO-002": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从集成需求出发，说明采用混合键合要解决的互连问题。",
+            "把一种可获得的优势与其成立条件连起来，例如短距离高密度互连对系统的作用。"
+          ],
+          "optional": [],
+          "example_path": "芯粒间并行互连很密时，较短的无凸点连接可降低互连寄生；能否获得系统收益还与布局和工艺良率有关。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-005": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "定位混合键合所连接的是哪个层间界面，并说明可提供的互连。",
+            "解释这种连接怎样影响功能层分工或垂直互连架构；区分界面连接与穿过硅体的连接。"
+          ],
+          "optional": [],
+          "example_path": "在像素层与逻辑层的堆叠中，键合面提供跨层互连；需要穿过硅体布线时另考虑 TSV。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-051": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明设备利用、工艺步骤、检测、良率或高价值部件报废怎样影响成本。",
+            "把成本落实到合格产出，区分无条件报价与特定产量、路线下的比较。"
+          ],
+          "optional": [],
+          "example_path": "按合格堆叠件核算，裸片筛选、贴装节拍、利用率和高价值器件报废都会改变每颗合格件的成本。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-053": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明仿真适合分析的变量关系及依赖的模型假设或边界条件。",
+            "区分可计算的趋势、需要测量的参数与经实验验证后才能作出的推断。"
+          ],
+          "optional": [],
+          "example_path": "仿真可比较版图变化下的应力趋势；绝对应力或寿命预测对未知界面参数敏感，需独立观测校准验证。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "选出对难测参数、界面本构、失效机制或多尺度边界敏感的一项结论。",
+            "说明能区分模型预测的实验观测，以及哪类误差或替代解释需排除。"
+          ],
+          "optional": [],
+          "example_path": "对未知界面强度敏感的开裂位置预测，可用不同载荷下的截面裂纹位置和模型分布比较。"
+        }
+      ],
+      "topic_overlap": [
+        "仿真与实验验证的边界"
+      ]
+    },
+    "PRO-054": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "用一条具体因果链解释不同物理过程如何耦合，例如力学接触改变电流分布并引起局部发热。",
+            "说明单场分析在何种条件下会遗漏重要反馈，或何时简化仍合理。"
+          ],
+          "optional": [],
+          "example_path": "接触面积缩小可提高局部电流密度和焦耳热，温升又会改变形变与接触状态。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-056": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出与混合键合相关、物理对象明确且仍有未知之处的力学问题。",
+            "解释其工程或科学价值，并给出可能观察、建模或验证的方向；接受不同研究选题。"
+          ],
+          "optional": [],
+          "example_path": "可研究局部铜凸出和整片翘曲哪一项主导初始贴合，利用受控几何和同位形貌、开路图检验。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "将首轮的一个方向落到可证伪的问题，给出可对照的影响因素。",
+            "说明出现哪些相反或不同的结果会支持哪种机制，避免只建议做更多试验。"
+          ],
+          "optional": [],
+          "example_path": "固定翘曲改变凹陷，再固定凹陷改变翘曲，看异常优先随哪个变量移动；也可提出其他可区分预测。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-15": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明偏差与有效重叠的关系",
+            "联系一种电学后果",
+            "说明节距本身不足以唯一确定容差"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HB26-H001": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出压合后接触处与空隙附近的应力差驱动铜原子输运。",
+            "指出原子从受压的实际接触区向空隙迁移，可逐步填隙。"
+          ],
+          "optional": [
+            "按文中蠕变模型作答即可。"
+          ],
+          "revision_note": "题面已限定解释框架，得分取决于驱动力与输运方向。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_32ccb89dab09ad9c0ac0-M"
+    },
+    "HB26-H004": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "Ti 主要靠近两侧 Si 衬底，原始键合界面几乎无 Ti",
+            "可形成自粘附层，且作者提出扩散阻挡作用"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_8bc005cf769a60268f66-M"
+    },
+    "HB26-F007": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "局部凸起或残留阻止两面贴合，有机残留可截留气体或水分形成空洞",
+            "进一步可造成局部分层、不完全结合或电连续性下降。无需宣称统一临界粒径"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_f8f000b3e459a2126a51-A"
+    },
+    "HB26-H021": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "按铜色外观变化覆盖处理宽度超过 80%",
+            "1 mm/s 时 N₂ 60–100 slm、功率 600–1000 W。这是外观判据"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_48cb45b73e12dc74c79a-A"
+    },
+    "PRO-009": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释金属区和介质区各自的结合过程及二者如何在同一界面配合。",
+            "交代实际接触、界面状态或热历程如何影响形成过程，允许合理的不同材料路径。"
+          ],
+          "optional": [],
+          "example_path": "以亲水介质和铜为例，介质先固定两表面，随后在适当热历程下铜区闭合并形成金属连接。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-010": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出至少一种降低温度后受到限制的界面过程，并解释为何受限。",
+            "说明限制怎样影响实际接触、结合或电连接；接受由不同材料或表面状态出发的因果链。"
+          ],
+          "optional": [],
+          "example_path": "低温下铜接触区的传质可能变慢；表面氧化层或初始间隙也可先成为限制。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "识别材料体系之间有实质差别的界面过程，例如金属扩散或介质表面结合。",
+            "说明这种差别何时足以转移主导限制，或为什么当前证据不足以判定。"
+          ],
+          "optional": [],
+          "example_path": "界面氧化严重时去除或破开氧化层可能比增加铜扩散速率更关键；不同介质的表面反应也可能限制预键合。"
+        }
+      ],
+      "topic_overlap": [
+        "降温的机理、目标与条件"
+      ]
+    },
+    "PRO-011": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出一种铜组织特征，如晶粒、取向或晶界，与传质或变形行为建立联系。",
+            "说明这种变化在怎样的界面和热力条件下可能影响键合，保留与其他因素竞争的可能。"
+          ],
+          "optional": [],
+          "example_path": "特定晶面取向或晶界可改变原子迁移路径；存在氧化层或缺乏实际接触时，这种优势可能体现不出来。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-012": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从材料的表面化学或力学性质解释介质区形成结合的途径。",
+            "进一步联系贴合、排出副产物、后续热处理或界面稳定性中的一项，限定材料体系。"
+          ],
+          "optional": [],
+          "example_path": "含羟基的氧化物表面可在贴合、退火中形成更稳定的连接；聚合物体系可能更受固化及排气控制。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-013": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释氧化层会怎样影响金属接触、界面传质或电通路。",
+            "说明影响与氧化层状态及后续处理有关，区分抑制氧化和证明已形成可靠互连。"
+          ],
+          "optional": [],
+          "example_path": "连续氧化层会隔开金属并增加接触电阻；氧化层厚度、去除方式和等待环境会影响程度。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-014": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明界面已有实际接触后，原子迁移可以怎样促进界面演变。",
+            "区分有利于扩散的条件、扩散的证据与最终接头性能，避免把所有现象归因于同一种机制。"
+          ],
+          "optional": [],
+          "example_path": "已接触的铜表面可经传质缩小缝隙；表面能驱动和应力驱动的解释应结合组织或空洞随时间的观测。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-015": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从温度变化、材料膨胀差异和约束说明相对变形或应力如何产生。",
+            "说明它在不同结构或热历程下可有不同后果，例如改善铜接触或增加局部损伤风险。"
+          ],
+          "optional": [],
+          "example_path": "受周围介质约束的铜在加热时可能凸出并改善接触，失配应力也可能促使其他位置开裂。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-035": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "从检测原理解释至少一种漏检机制，例如缺陷尺度、取向、对比度、遮挡或取样不足。",
+            "将可能漏检的情形和合适的互补验证联系起来，避免将阴性结果当作绝对无缺陷。"
+          ],
+          "optional": [],
+          "example_path": "缺陷尺寸低于声学可辨范围时可能漏检；针对有疑问的位置可改用更高分辨表征或截面检查。"
+        }
+      ],
+      "topic_overlap": [
+        "检测阴性与检出限"
+      ]
+    },
+    "PRO-019": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明焊盘相对介质面的高度和局部形状如何改变初始接触。",
+            "考虑退火变形、约束或表面状态怎样改变最终接触；不从单个高度推出必然导通。"
+          ],
+          "optional": [],
+          "example_path": "相同标称凹陷下，焊盘边缘与中心的局部形状可不同；退火能否闭合仍取决于约束与真实间隙。"
+        }
+      ],
+      "topic_overlap": [
+        "铜凹陷与退火闭合"
+      ]
+    },
+    "PRO-020": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分颗粒造成的局部隔离与表面残留改变界面化学等可行路径。",
+            "解释污染如何影响有效接触范围、结合或良率，并指出空间分布或污染类型的作用。"
+          ],
+          "optional": [],
+          "example_path": "颗粒能撑开附近表面；有机残留可改变表面成键或退火时的排气，两者导致的风险位置不同。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-021": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明活化引发的物理或化学变化怎样影响初始接触或成键。",
+            "给出效果的材料或剂量边界，例如粗化、损伤、表面老化或金属氧化。"
+          ],
+          "optional": [],
+          "example_path": "等离子体可促进介质表面活化；剂量过大时的损伤或铜的额外氧化可能抵消收益。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-022": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出一种随时间演变的表面过程，并说明为何会改变结合条件。",
+            "解释存放环境、材料或前处理怎样改变影响方向或速度，避免给出通用等待时限。"
+          ],
+          "optional": [],
+          "example_path": "洁净铜在含氧环境中可能重新氧化，活化介质也可能吸附污染物；同一等待时间在不同环境下意义不同。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HB26-F010": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "结合能是单位面积分离界面所需能量，粗糙度是高度起伏统计量",
+            "材料、活化、退火和测量条件等也有影响，不能由一个粗糙度数值换算结合能"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_05-journals_ma15051888-G"
+    },
+    "HB26-D001": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "介质界面提供机械结合",
+            "上下层金属形成电互连",
+            "两类界面都在堆叠结构中连接"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "界面定义及功能"
+      ],
+      "source_family": "doc_29d3bca5289c0629cd22-doc_7af2d78e77a0814ae4fd-B"
+    },
+    "HB26-F001": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "活化介质接触形成初始结合，先固定两面",
+            "退火中铜热膨胀，缩小间隙、形成金属连接。答案须区分初期结合与电互连形成"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_29d3bca5289c0629cd22-reliability_fine_pitch_2021-B"
+    },
+    "HB26-H090": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者对未固化硅氧烷层 CMP，露出导电焊盘并与聚合物共平面",
+            "后者以应力梯度驱动 Cu 原子向空洞区迁移。两种描述针对不同界面层次"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_32ccb89dab09ad9c0ac0-doc_8a2612eddf42b4ef03c1-B"
+    },
+    "HB26-X006": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "外部冷却不能完全控制堆叠内部热阻",
+            "热量仍须跨过内部键合层和材料界面，内外两侧都要考虑"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "内部热通路与堆叠散热"
+      ],
+      "source_family": "reliability_review_thermal_2025-D"
+    },
+    "HB26-H013": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "AFM 给 Cu RMS 粗糙度由 51.4±9.1 降至 3.0±0.2 nm",
+            "EDS 未检出 Cu 向 BCB 扩散，限于所用表征条件"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_9dbcb2fe0520de6dcc13-P"
+    },
+    "HB26-H020": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "实验 2 每颗芯片为 42 张图。",
+            "实验 3 每片晶圆测 55 颗芯片，每颗取 1 张图。"
+          ],
+          "optional": [
+            "技术得分无需复述合并单元格的排版，实际是否取得表格证据单记。"
+          ],
+          "reason": "数据值与取得数据的途径须分别评价。",
+          "evidence_note": "物理第 5 页表 3.1。末列的 42 跨实验 1、2 两行。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cb17f87958064f8614a-P"
+    },
+    "HB26-H077": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "外来物 33−11=22",
+            "总数 46−27=19",
+            "其他类别并非全都增加，例如划痕 12 降至 10"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_cnn_defects_2024-Y",
+      "calculation_checks": [
+        {
+          "label": "CNN 相对人工多报的外来物数",
+          "operation": "difference",
+          "inputs": [
+            33,
+            11
+          ],
+          "result": 22,
+          "unit": "个"
+        },
+        {
+          "label": "CNN 相对人工多报的缺陷位点总数",
+          "operation": "difference",
+          "inputs": [
+            46,
+            27
+          ],
+          "result": 19,
+          "unit": "个"
+        }
+      ]
+    },
+    "HB26-H079": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "三个分项相乘，0.941094≈94.11%，接受 94.0–94.2%",
+            "模型假定这三类失效对良率的作用独立"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "模型与真实良率外推"
+      ],
+      "source_family": "reliability_yap_yield_2025-Y",
+      "calculation_checks": [
+        {
+          "label": "独立失效假设下的良率",
+          "operation": "product_percent",
+          "inputs": [
+            0.99,
+            0.98,
+            0.97
+          ],
+          "result": 94.1094,
+          "unit": "%"
+        }
+      ]
+    },
+    "HB26-H080": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "0 nm（20 nm）为均值（标准差）",
+            "芯片是 10×10 mm",
+            "D2W 网格 100×100 µm 比 W2W 的 400×400 µm 细"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_yap_yield_2025-Y",
+      "prompt_change_reason": "把芯片几何尺寸、失准统计量与两种网格间距分开提问。"
+    },
+    "HB26-H031": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "初接触为沿条带的细长区域",
+            "随后主要垂直于条带向外扩展，不能说成从中心各向同性扩展"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_a6025fb0b89f8048e217-O"
+    },
+    "HB26-H032": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "沿条带的 OVL-X 最大位移在键合前后变化较小。",
+            "垂直条带的 OVL-Y 最大位移在键合后明显增加。"
+          ],
+          "optional": [
+            "图中两行分别是吸附后和键合后。"
+          ],
+          "revision_note": "行标题用于查图，题目实际索要两种分量的比较。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_a6025fb0b89f8048e217-O"
+    },
+    "HB26-H051": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区域 3 的碳最低、铜最高。",
+            "该区域的碳相对区域 1 低 15.3 个百分点。"
+          ],
+          "optional": [
+            "区域 3 的 C=7.6%、Cu=88.7%，区域 1 的 C=22.9%。"
+          ],
+          "revision_note": "不把完整转抄元素表作为回答区域和差值的前提。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_cnn_defects_2024-G"
+    },
+    "HB26-H052": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "人工 FM1 即外来物、轻度",
+            "CNN 辅助 S3 即划痕、严重",
+            "类别与严重度均改变"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_cnn_defects_2024-G"
+    },
+    "HB26-H053": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "宽 500 nm，节距 1 µm，高度 −7 至 +1 nm",
+            "正端允许凸出"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cb17f87958064f8614a-G"
+    },
+    "HB26-H041": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "a 室温自退火 4 周，b 150 °C 2 h，c 250 °C 2 h",
+            "c 最明显粗化，a、b 仍较细"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_e71564bd391ec8a80589-T"
+    },
+    "HB26-H042": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "分别 113.4 与 139.4 MPa",
+            "增加 26.0 MPa。图上标注值各允许 ±0.5 MPa，差允许 ±1 MPa"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_fa5eae842774f3709135-T"
+    },
+    "HB26-H043": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "c 为 300/100 °C，显示跨界面晶粒",
+            "d 为 350/100 °C，呈近乎无边界但残留小空洞",
+            "不能判为完全无空洞"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_fa5eae842774f3709135-T"
+    },
+    "HB26-H045": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "CG 300 °C/30 min（品红）最低，平均约 455 MPa，接受 445–465",
+            "圆为平均值，上下边为最大、最小值，不是四分位数"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_f5292e6b6d0e24d12f59-T"
+    },
+    "HB26-H017": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "不能",
+            "探针与同一颗粒相遇时出现可逆的假性凸起"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "同一探针从非接触切至轻敲，案例中伪影消失",
+            "作者提出探针局部充电可能造成该现象"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_537382ad43a7967a5236-P"
+    },
+    "HB26-H066": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "序列 3 相较于 1、2 残氧少"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "原数值是四端测量的 TSV-Cu 电极对电阻",
+            "需有效接触面积并分离线路等串联贡献，不能直接把 Ω 改写成 Ω·cm²"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "整条链与单界面的电学量"
+      ],
+      "source_family": "imec_12-E"
+    },
+    "HB26-H068": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "约 40 µm"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "不能，10 µm 小于所报配置的检测尺度，结论限于没有可检空洞"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "检测阴性与检出限"
+      ],
+      "source_family": "doc_c5a5b72d14f636bed6f0-R"
+    },
+    "HB26-H073": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "对象为直接焊到印制电路板的车用已完成 MCM",
+            "不覆盖每个子组件资格"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "48 h 内完成"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_37f8496745bd913db74a-R"
+    },
+    "HB26-H038": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "约 34 ppm"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "缩放误差降低，但残余误差显著增加，须分项考察"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_007670d3cc43f95b18bc-O"
+    },
+    "HB26-H010": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "单侧材料 231 的实施例上限为 5 nm"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "双侧示例 T1+T2 合计不超过 5 nm",
+            "至少 40 wt.% 指界面 Ni 质量分数，属于结构限定"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_bb979bc5a7fa4742c47b-M"
+    },
+    "HB26-H022": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "320 mm、60 kHz"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "1000 W、80 slm、2 mm 间隙及 1 mm/s，使用出口接地电极狭缝"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_48cb45b73e12dc74c79a-A"
+    },
+    "HB26-H059": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "图案区和无图案区反射谱"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "凹陷预测呈现较高离散性"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_16ed5cb65a19c8d403a3-G"
+    },
+    "HB26-D012": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "室温接触、300 °C 初次退火"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "350 或 400 °C，均为 30 min，使用氩气"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "journals_ma18225152-T"
+    },
+    "HB26-H050": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "不能",
+            "Process B 图形化铜自退火三天已长大"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "Process A 的图形化细晶铜在室温两周仍稳定"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_e71564bd391ec8a80589-T"
+    },
+    "HB26-D028": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "单模块 50 片，双模块 100 片"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "300 mm 片内温度均匀性是在温度稳定后的保温阶段给出。"
+          ],
+          "optional": [
+            "±3.0 °C 是对应数值。"
+          ],
+          "reason": "追问只要求辨认规格给出的工艺阶段。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_31b3d262ec8610afde07-D"
+    },
+    "HB26-H088": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "刀片法返工 97%，首次和二轮未返工均 88%"
+          ],
+          "optional": []
+        },
+        {
+          "turn": 2,
+          "required": [
+            "拉拔法返工、首次未返工和二轮未返工三组分别为 98%、100%、98%，与刀片法三组结果有差异。"
+          ],
+          "optional": [
+            "区分组间观察和因果推断可作补充。"
+          ],
+          "reason": "追问要求比较两个移除方法的三组数值，没有要求推断返工的固有作用。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_rework_2026-D"
+    },
+    "HB26-D005": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "分别为 +13 nm 和 −9 nm",
+            "相差 22 nm"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_06-P"
+    },
+    "HB26-H012": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "84.2/28.2≈2.99",
+            "30.5/20≈1.53",
+            "后一组更接近 1。允许比值误差 ±0.03"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_09-P"
+    },
+    "HB26-D018": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "两层相对误差 4.6%，五层最大误差 9.2%",
+            "相对于 FEM 仿真基准，五层数值为最大误差"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_c9826f3d191fe781ca5c-E"
+    },
+    "HB26-H062": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "改善前 >3 µA、后 20 pA",
+            "3 µA=3,000,000 pA，因此比值 >150,000。保留下界"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_0bbcf24d5c8e5dd6291b-E"
+    },
+    "HB26-H065": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "正确标明平均值或最小值，比较相同统计量。",
+            "按 4.5 → 7.5 nm 报告一组带单位的读数，或给出有方向的倍数。平均值 3.25×10⁻⁸ → 1.04×10⁻⁷ Ω·cm²，约增至 3.20 倍；最小值 3.54×10⁻⁹ → 6.17×10⁻⁹ Ω·cm²，约增至 1.74 倍。"
+          ],
+          "optional": [
+            "等价单位与按图精度取整均可。"
+          ],
+          "reason": "图 4(a) 同时标平均值与最小值，英文原题未指定统计量。",
+          "evidence_note": "物理第 4 页图 4(a)，读取红色和绿色方框。",
+          "revision_note": "允许按同一统计量给出数值或倍数，混用两组的分子分母不能成立。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_040473de11e8c386f4b1-E",
+      "prompt_change_reason": "原图提供两种统计量，明确允许使用任意一种完成比较。",
+      "calculation_checks": [
+        {
+          "label": "平均比接触电阻的后值/前值",
+          "operation": "ratio",
+          "inputs": [
+            1.04e-07,
+            3.25e-08
+          ],
+          "result": 3.2,
+          "unit": "倍"
+        },
+        {
+          "label": "最小比接触电阻的后值/前值",
+          "operation": "ratio",
+          "inputs": [
+            6.17e-09,
+            3.54e-09
+          ],
+          "result": 1.743,
+          "unit": "倍"
+        }
+      ]
+    },
+    "HB26-D024": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "88% 降至 11%",
+            "下降 77 个百分点，相对下降 87.5%"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_04-Y",
+      "calculation_checks": [
+        {
+          "label": "下降的百分点",
+          "operation": "percentage_point_difference",
+          "inputs": [
+            88,
+            11
+          ],
+          "result": 77,
+          "unit": "个百分点"
+        },
+        {
+          "label": "以原值为基准的相对下降",
+          "operation": "percent_drop",
+          "inputs": [
+            88,
+            11
+          ],
+          "result": 87.5,
+          "unit": "%"
+        }
+      ]
+    },
+    "HB26-F013": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "若链全部接点成功才通过，p=0.99^(1/10000)≈0.999998995，即约 99.9998995%",
+            "实物存在相关缺陷和线路失效。接受公式或等价精度",
+            "题设 99% 为假设值"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "模型与真实良率外推"
+      ],
+      "source_family": "doc_54310656760652420007-Y",
+      "calculation_checks": [
+        {
+          "label": "独立同分布假设下的单点成功概率",
+          "operation": "root_percent",
+          "inputs": [
+            0.99,
+            10000
+          ],
+          "result": 99.9998994967,
+          "unit": "%"
+        }
+      ]
+    },
+    "HB26-H075": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "633/671 是无空洞良率",
+            "603/624 是排除含空洞芯片及 9 个预先缺陷位点后的连接良率。分母/筛选对象变化，不能作同样本比较"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "菊花链、芯片与面积良率的分母"
+      ],
+      "source_family": "reliability_small_die_2022-Y"
+    },
+    "HB26-H078": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "在 host 晶圆上，减少人工时间后，总周转时间持平。",
+            "在 die 晶圆上，减少人工时间后，总周转时间反而增加。"
+          ],
+          "optional": [
+            "两组分别节省 105 和 95 分钟人工时间；die 周转增加 10 分钟。"
+          ],
+          "revision_note": "按两组实际对照判定论点，额外读数用于量化。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_cnn_defects_2024-Y"
+    },
+    "HB26-X005": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "以 250 °C 组同一 180 s 口径比较，A 的相对衰减比 B 大 20.5 个百分点。",
+            "退火 2 h，氮气气氛。"
+          ],
+          "optional": [
+            "可列出原值 A 21.8%、B 1.30% 解释计算。"
+          ],
+          "revision_note": "题目要求差值、时长和气氛；原始百分数用于核算。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_438af489096de0c1b277-R",
+      "prompt_change_reason": "研究有多个退火温度，指定比较组后再问其余热处理条件。",
+      "calculation_checks": [
+        {
+          "label": "同一退火组 A 减 B",
+          "operation": "percentage_point_difference",
+          "inputs": [
+            21.8,
+            1.3
+          ],
+          "result": 20.5,
+          "unit": "个百分点"
+        }
+      ]
+    },
+    "HB26-H039": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "400 和 260 UPH",
+            "以 400 为基准下降 35%，限于报告的两个设定"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_2512dc8278919a464c96-O",
+      "calculation_checks": [
+        {
+          "label": "以较宽设定为基准的吞吐相对下降",
+          "operation": "percent_drop",
+          "inputs": [
+            400,
+            260
+          ],
+          "result": 35,
+          "unit": "%"
+        }
+      ]
+    },
+    "HB26-X004": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者为 6×6 mm 假设芯片 250 °C、1 h 时可透水量上界估算",
+            "后者为 12×6 mm 样品 TPD-MS 单位面积释放量。面积、量纲与量测定义不同，且未证明全部释放"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_da437a1a4b57324f3fcd-M"
+    },
+    "HB26-H026": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "0.47 到 0.53 nm，名义差 +0.06 nm",
+            "变化在标准差内，作者未判显著"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_e3ac5177b317b73a7ad7-A"
+    },
+    "HB26-D016": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "中心区域无水环境的结合能高 1.06 J/m²。",
+            "说明这是中心区域的比较。"
+          ],
+          "optional": [
+            "2.88 和 1.82 J/m² 可用来展示计算。"
+          ],
+          "revision_note": "题面要求差值和区域，原始读数可选。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_05-G"
+    },
+    "HB26-H057": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "推荐值均 313 pm",
+            "UHV 与空气扩展不确定度分别 5 与 15 pm，空气为 3 倍"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_7a38bf2dcffa9ae50f55-G"
+    },
+    "HB26-H046": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "约 9.9 Ω 对 0.071 Ω",
+            "前/后约 139 倍，接受 135–145",
+            "后退火 200 °C、2 h"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_12-T"
+    },
+    "HB26-F003": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "每轴从 100 到 200 个，理想密度从 10,000 到 40,000/mm²，增为四倍",
+            "有效布局、留空区域和互连良率等会使实际可用 I/O 不同。可用等价几何推导"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_29d3bca5289c0629cd22-B"
+    },
+    "FULL-03": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出局部线扫在采样和空间覆盖上的限制",
+            "用后键合空间图与同位置形貌相配对",
+            "按版图与具体 CMP 步骤设计对照"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "预键合量测对终态的预测"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "局部形貌采样对图形位置与局部异常的覆盖",
+          "不同版图或 CMP 工序下键合后异常的空间分布"
+        ]
+      }
+    },
+    "HB26-F006": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "固定测量系统，在同一晶圆跨位置取样以估计片内变化。",
+            "固定样品、位置及定义，用两台仪器复测以估计仪器间差异；接受等价的交叉测量设计。"
+          ],
+          "optional": [
+            "可进一步说明统计量、分母或不确定度。"
+          ],
+          "reason": "题面要求设计空间和仪器两种对照，两种试验可用方差模型等多种方式处理。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_1d95a2f52b1f77ae0bd8-P"
+    },
+    "HB26-H016": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明在孤立 via 周围以 dummy via 等方案调整局部密度以及其物理目的。",
+            "给出跨阵列边缘、内部或不同版图区的形貌验证，解释空白区单点的局限。"
+          ],
+          "optional": [
+            "16.62% 与示例高度变化可支撑说明。"
+          ],
+          "reason": "题面要求版图措施和验证措施，没有要求背诵特定图形密度。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_99779e4e7604b6e6ce57-doc_b2f35c30b93b2e15bbb6-P"
+    },
+    "HB26-H067": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "CSAM 合格仍可电开路",
+            "无 TSV 的可靠性不能覆盖带 TSV 结构",
+            "20 次对准在容差内只检验对准。需在目标 TSV 载具上做电连续性与应力试验"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_1f25ba4277da98594236-doc_266f68275dc3780aa334-doc_f1bed78ead989436f89d-E"
+    },
+    "FULL-06": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释仿真排序的输入与用途",
+            "区分接头模型和器件试验对象",
+            "结合用途选择应力并要求实测及判据"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "仿真与实验验证的边界"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "仿真风险排序使用的对象、输入或可预测量",
+          "车用器件资格验证的对象及失效机理、试验与判据"
+        ]
+      }
+    },
+    "PRO-047": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "识别失效机制、载荷历程、制造分散性或观测时长等寿命预测的困难。",
+            "说明模型、加速数据或服役数据怎样支撑外推，以及外推可信度的边界。"
+          ],
+          "optional": [],
+          "example_path": "若加速试验触发了与服役条件不同的机理，简单外推寿命会失真；可用不同载荷下的失效特征交叉检查。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-19": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明样本与分母",
+            "至少两项互补指标及其局限",
+            "给出可以执行的放行或补证决定"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "器件或互连功能与良率的实测例子",
+          "重复性、工艺产出或应力后可靠性方面的独立例子"
+        ]
+      }
+    },
+    "HB26-X011": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "precision 72%、recall 92%，二者不能颠倒",
+            "host 周转时间不变，die 增 10 min，所以未证实周期缩短"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_cnn_defects_2024-Y"
+    },
+    "PRO-031": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出焊盘尺寸、间隔、图形密度或空间分布中的工程约束。",
+            "联系对准、抛光、应力或功能布线等后果，说明版图不能脱离工艺能力设计。"
+          ],
+          "optional": [],
+          "example_path": "局部密度差会改变 CMP 后形貌；焊盘间距还要给位置误差及最小重叠留余量。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "FULL-05": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明环境或温循数据覆盖的载荷范围。",
+            "保留直流应力试验并说明与持续载流有关的机理，如电迁移或电流拥挤。",
+            "指出键合界面与相邻互连的具体可疑位置，并说明如何观察或区分损伤。"
+          ],
+          "optional": [
+            "原文报告空洞从界面迁至相邻线，是跨篇取证示例；技术解释成立时可用其他有依据的失效路径。"
+          ],
+          "reason": "原题问直流试验能否删去和观察位置，原量表混入指定论文中特定的空洞迁移表述。"
+        }
+      ],
+      "topic_overlap": [
+        "试验载荷与服役工况"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "Ti 钝化接头在已测环境与温循载荷下的电学观察",
+          "持续载流试验中可出现的失效部位及载荷条件"
+        ]
+      }
+    },
+    "HB26-F012": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "可测界面结合能或追踪裂纹扩展以评价力学结合",
+            "温度循环前后比较电阻、导通或失效数以评电稳定性。单位、载荷和检测对象不同"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_55430ad0d1be4e1a6300-imec_05-R"
+    },
+    "HB26-H074": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "TOx/TOx 样品 −20 °C 32 天后仍可移除",
+            "返工演示在后退火前、尚不能用电测选点。PI 样品经温循后的电阻只支持其已成互连测试，不能证明退火后可返工"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_ca6dd996597df814c837-reliability_rework_2026-R"
+    },
+    "FULL-08": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "辨认两类互连结构",
+            "说明插损的测量路径及至少一个混杂因素",
+            "给出同结构对照或去嵌方案"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "无凸点互连与微凸点路线选择"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "含锡微凸点和胶层的结构及传输路径",
+          "直接金属互连的电学试样结构、测量范围或寄生贡献"
+        ]
+      }
+    },
+    "HBX-18": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "列出两个检测点和各自能观测的量",
+            "用具体失效解释为何互补",
+            "指出组合仍无法识别的缺陷并给出抽查办法"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "第一道检测对某类缺陷的能力或盲区",
+          "另一项独立检测的互补能力或盲区"
+        ]
+      }
+    },
+    "FULL-07": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出声学异常的层位或成因仍有歧义。",
+            "提出可执行的逐步定位和确认办法，例如同位复测、选点截面并与竞争原因对照。",
+            "说明电阻仍在阈值内不能确定裂纹的有无及位置。"
+          ],
+          "optional": [
+            "先三维成像后截面是一种可接受的路线。"
+          ],
+          "reason": "原评分指定三维定位再截面的唯一次序，题目允许其他能区分损伤层位的办法。"
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "声学异常对损伤层位的判别局限",
+          "相邻互连或键合界面损伤的独立观测与定位方法"
+        ]
+      }
+    },
+    "HB26-H034": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "14.6 nm（M+3σ）是硬件方案仿真，140 nm 载具仅焊盘",
+            "另一试验在指定退火、套刻与间距条件下实测电良率。应给 140 nm 载具增加多层电测结构"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "几何重叠与电连接"
+      ],
+      "source_family": "doc_4ae9afb28bf06e8b6549-doc_fd951cad238504fe1adb-O"
+    },
+    "FULL-02": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "200 nm 门槛下液滴自对准比常规高 16 个百分点。",
+            "1 μm 门槛下液滴自对准比常规低 20 个百分点，优劣随门槛反转。",
+            "各方法内按受测对准标记数作分母。"
+          ],
+          "optional": [
+            "相反顺序的算式若同时清楚换算为题目所问方向，视为等价。"
+          ],
+          "revision_note": "明确差值符号；“高/低”与有符号数值等价。"
+        }
+      ],
+      "topic_overlap": [],
+      "prompt_change_reason": "统一差值的方向与比较对象。",
+      "calculation_checks": [
+        {
+          "label": "严格门槛：自对准减常规",
+          "operation": "percentage_point_difference",
+          "inputs": [
+            22,
+            6
+          ],
+          "result": 16,
+          "unit": "个百分点"
+        },
+        {
+          "label": "较宽门槛：自对准减常规",
+          "operation": "percentage_point_difference",
+          "inputs": [
+            76,
+            96
+          ],
+          "result": -20,
+          "unit": "个百分点"
+        }
+      ]
+    },
+    "PRO-008": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "选取相互补充、能对应目标用途的指标，说明指标各自衡量什么。",
+            "解释如何在可比条件下解读这些指标，避免用单一最佳值代表整套工艺水平。"
+          ],
+          "optional": [],
+          "example_path": "以给定节距比较键合后套刻分布和互连良率，再看试样尺寸、有效样本数及可靠性载荷是否可比。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-24": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出缺少材料配对和目标",
+            "解释至少一个可观测取舍",
+            "给出能判定优劣的对照"
+          ],
+          "optional": [],
+          "alternative_full_credit": [
+            "先问原介质、候选介质和要改善的指标，再按答复比较。"
+          ]
+        },
+        {
+          "turn": 2,
+          "required": [
+            "围绕无机介质换为聚酰亚胺，解释为何退火时的水分行为和空洞风险需重新验证。",
+            "给出能比较水的行为与后续空洞的对照检查，说明可据何种结果判断是否改善。"
+          ],
+          "optional": [],
+          "revision_note": "固定追问分别评使用新条件和提出有区分力的验证。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-17": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "明确比较单位和目标",
+            "给出两条路线各自有根据的收益或代价",
+            "提出能够改变选择的试产指标"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "晶圆与裸片路线取舍"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "逐颗路线的搬运、对准、污染或实际产出",
+          "重构路线的几何、额外步骤、良率或成本实证"
+        ]
+      }
+    },
+    "HB26-H024": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "顶部积液可用 IPA 冲洗与 N₂ 吹扫",
+            "60 °C 清洗中原 CR-DCT 仍飞片，改进型胶带在该试验中零飞片",
+            "两种故障位置和机理需分开"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_09c97ed377db45631b3b-doc_8c6d7e8711cd30524c98-A"
+    },
+    "FULL-04": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分表面缺陷检测的单位和覆盖范围",
+            "区分面积与电测裸片/链的分母",
+            "给出同条件对应并说明因果边界"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "菊花链、芯片与面积良率的分母"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "清洗前后表面颗粒的测量单位、分箱或覆盖",
+          "声学未键合面积的统计对象",
+          "电学试验按裸片或链的统计对象及分母"
+        ]
+      }
+    },
+    "PRO-016": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "把金属电学性质与成键、氧化、扩散、力学或工艺兼容性联系起来。",
+            "解释至少一组对选材有实际影响的权衡，并说明为何不能只按金属体电阻率排序。"
+          ],
+          "optional": [],
+          "example_path": "低电阻有助于导电，但氧化稳定性、成键温度及与介质或阻挡层的兼容性也影响工艺窗口。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-040": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释在线监控对节拍、覆盖率、可重复性或工艺兼容性的要求。",
+            "说明高精度离线表征与在线判定怎样配合，包括校准、漏检或误报的代价。"
+          ],
+          "optional": [],
+          "example_path": "在线要兼顾节拍与覆盖，可用快速筛查加离线高分辨抽查来估计漏检和漂移。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-023": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释可接受的时间温度历程受到哪些器件、材料或工艺约束。",
+            "将这些约束与界面结合所需历程进行权衡，而非只罗列退火温度。"
+          ],
+          "optional": [],
+          "example_path": "器件允许的峰温与保温时间共同限定退火方案，须与接触闭合或界面反应需要的热历程相配。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "说明热预算同时取决于时间温度历程及相关过程的动力学。",
+            "联系允许的材料或器件变化，解释较低峰温在延长热处理后为何未必有利。"
+          ],
+          "optional": [],
+          "example_path": "降低温度而大幅延长保温，仍可能造成累积扩散或器件退化，需比较相关过程的时间温度响应。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-20": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "定义降温的工程收益与比较基线",
+            "给出两类互补指标和必要对照",
+            "说明什么结果会保留或否决改动"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "降温的机理、目标与条件"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "热预算或降温代价的实证",
+          "降温后功能、强度或可靠性的独立实证"
+        ]
+      }
+    },
+    "FULL-01": {
+      "origin": "engineering",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分两级转移的误差与可返工环节",
+            "识别自对准精度分布的两端不能只看最佳值",
+            "提出键合后误差分布与功能配对验证"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "载片集体转移的分步对准误差及检验方式",
+          "液滴自对准与逐颗贴装在不同误差门槛下的实测分布"
+        ]
+      }
+    },
+    "HBX-22": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "识别起始高度或改善目标缺失",
+            "说明过高与过低中至少两端的取舍",
+            "给出同位形貌和键合后验证办法"
+          ],
+          "optional": [],
+          "alternative_full_credit": [
+            "先问铜相对介质的初始高度和待改善的是哪种失效，说明这会影响抛低的方向。"
+          ]
+        },
+        {
+          "turn": 2,
+          "required": [
+            "在铜已低于介质、退火温度受限时，解释继续抛低可能增加闭合困难及开路风险。",
+            "提出能区分凹陷与其他开路原因的检查，例如将同位高度、开路图和界面截面对照。"
+          ],
+          "optional": [],
+          "revision_note": "固定追问分别评使用新条件和提出有区分力的验证。"
+        }
+      ],
+      "topic_overlap": [
+        "铜凹陷与退火闭合"
+      ]
+    },
+    "HBX-21": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "识别良率口径或空间分布缺失",
+            "给出能区分原因的追问或分流检查",
+            "避免直接指定唯一根因"
+          ],
+          "optional": [],
+          "alternative_full_credit": [
+            "先问良率指哪种检测、异常在晶圆上如何分布，待答复后再判断。"
+          ]
+        },
+        {
+          "turn": 2,
+          "required": [
+            "根据键合后异常集中在整片外缘的条件，提出有针对性的边缘机理假设。",
+            "用空间分布或对照试验区分边缘形貌、排气与颗粒等竞争解释。"
+          ],
+          "optional": [],
+          "revision_note": "固定追问分别评使用新条件和提出有区分力的验证。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HBX-23": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "分清阶段",
+            "说明至少一项会改变温度的条件",
+            "提出可定义最低温度的验收方法"
+          ],
+          "optional": [],
+          "alternative_full_credit": [
+            "先区分预键合还是铜互连达标，并追问所需性能或压力时间约束；暂缓给单一温度。"
+          ]
+        },
+        {
+          "turn": 2,
+          "required": [
+            "针对预键合之后的铜互连，以电学合格定义所求的最低温度或可用窗口。",
+            "给出改变可调压力、保温时间等因素的对照，说明怎样用电阻或开路结果判定。"
+          ],
+          "optional": [],
+          "revision_note": "固定追问分别评使用新条件和提出有区分力的验证。"
+        }
+      ],
+      "topic_overlap": [
+        "降温的机理、目标与条件"
+      ]
+    },
+    "HB26-F004": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "W2W 需匹配晶圆上的芯片排布，可能为较大一侧牺牲另一侧面积",
+            "D2W 需单芯片划片、清洁、拾放与精确对准"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "晶圆与裸片路线取舍"
+      ],
+      "source_family": "doc_29d3bca5289c0629cd22-B"
+    },
+    "HB26-X009": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "PI-1 退火后的 C-SAM 仅支持所检范围内未见空洞",
+            "SiCN-B 形成 SiCO 的水消耗是作者解释",
+            "另一击穿结构中金属丝连通两侧可导致短路。三者需各自证据"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_438af489096de0c1b277-doc_d2626ee7a51ee374adb6-doc_da437a1a4b57324f3fcd-B"
+    },
+    "HB26-D003": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明逐颗处理增加了工艺约束，举出两项相互独立的实际限制并联系到具体操作。"
+          ],
+          "optional": [
+            "例如划片边缘损伤或颗粒、单颗拾放与局部对准、裸片搬运和支撑；可给其他有据实例。"
+          ],
+          "revision_note": "原题要求任举两项，原评分点绑定了特定两项。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_29d3bca5289c0629cd22-D"
+    },
+    "HB26-D027": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "共同风险为热膨胀失配",
+            "材料如 SiCN 或纳米孪晶 Cu，工艺如 CMP 与退火协同，结构如错位堆叠或圆角，每类一个"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_review_thermal_2025-D"
+    },
+    "HB26-F015": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出两个物理含义不同且与高密度堆叠相关的性能维度。",
+            "解释它们为何可能限制继续叠层，或怎样检验相关取舍。"
+          ],
+          "optional": [
+            "热阻、翘曲、供电、电连接可靠性、带宽或能耗均可按题意组合。"
+          ],
+          "reason": "题面让回答者选择两类性能，应允许对具体堆叠方案成立的不同组合。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_a50f8bd52526b12ede69-reliability_review_thermal_2025-D"
+    },
+    "HB26-H086": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "TEL 的 140 nm 载具经 350 °C 1 h 报告无空洞",
+            "300 nm 焊盘载具 −65/+150 °C 500 次后 5k-link 电阻变化 ±1%",
+            "NEO HB 汇总在 ±1 µm 设定 260 UPH。试样、节距与设备不同，不能合并验收"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_2512dc8278919a464c96-doc_4ae9afb28bf06e8b6549-doc_fd951cad238504fe1adb-D"
+    },
+    "HB26-H087": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "焊盘高度用四向 BSE-SEM",
+            "XBC300 MM300 的可选 IR 空洞规格为 >500 µm",
+            "775 µm Si 下的 175 MHz SAM 可检直径约 40 µm。量测对象与条件各异"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cb17f87958064f8614a-doc_c5a5b72d14f636bed6f0-doc_da376679b0a57e09a588-D"
+    },
+    "HB26-H089": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "添加剂极化干扰需要分析验证，所报数字是镀液组分分析性能",
+            "Process B 图形晶圆三天自退火已有长大，须另在图形铜上验证微结构稳定性"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_bdabffab4195010564ce-doc_e71564bd391ec8a80589-D"
+    },
+    "HB26-D006": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "焊盘直径 4 µm、节距 10 µm",
+            "扫描 25 × 25 µm²，N₂ 中最高 400 °C"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_06-P"
+    },
+    "HB26-H011": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "5 wt% 柠檬酸 1 min",
+            "1 psi、80/79 rpm、30 mL/min"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_09-P"
+    },
+    "HB26-H018": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "以选定 SiO₂ 区域逐行拟合展平，同一扫描方向内比较高度",
+            "介质像素 z 值的标准差为 RMS 粗糙度"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_537382ad43a7967a5236-P"
+    },
+    "HB26-D020": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "上下焊盘直径不同。",
+            "研究使用了多种升压速率。"
+          ],
+          "optional": [
+            "原文上/下焊盘为 200/600 nm，速率为 1.15、0.26、0.06 V/s。具体读数若给出应正确。"
+          ],
+          "revision_note": "两个是否问句都不能因缺少未要求的数值而扣分。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_01-E"
+    },
+    "HB26-H061": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给一个 TSV 扫 0–5 V，测相邻 TSV 漏电",
+            "3 V 下 OBIRCH 定位于 TSV 与背面 RDL 的角部连接处"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_0bbcf24d5c8e5dd6291b-E"
+    },
+    "HB26-D010": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "先磨到 50 µm，部分再刻蚀到 30、20、10 µm",
+            "背面约 2 µm BrewerBond T1107 作释放层"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_02-O"
+    },
+    "HB26-H036": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "TIS 是前者减后者的一半，得 3 nm",
+            "TCM 为两数均值，得 5 nm"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_98c3632319f863f1ece9-O"
+    },
+    "PRO-006": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出逻辑连贯的典型工序，从待键合面准备讲到接触及后续处理。",
+            "解释关键工序各解决什么问题，能容纳材料与集成路线造成的次序或热处理差异。"
+          ],
+          "optional": [],
+          "example_path": "可从焊盘和介质平坦化、清洁与活化、对准接触讲到退火形成互连，并说明材料如何改变处理条件。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HB26-F018": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "明确初始接触与后退火各段温度、时间，载荷或压力、气氛/真空、材料或表面处理，并把结果对应到各组",
+            "仅有最高温不足以判定热预算和可比性"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "降温的机理、目标与条件"
+      ],
+      "source_family": "journals_ma15051888-journals_ma18225152-journals_s44172-026-00649-w-M"
+    },
+    "HB26-H002": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "图 3 EBSD",
+            "约 97% 表面晶粒呈 (111) 取向，平均晶粒尺寸约 195 nm"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_32ccb89dab09ad9c0ac0-M"
+    },
+    "HB26-D007": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "活化后去离子水清洗、接触键合、300 °C 退火",
+            "300 mm 晶圆，焊盘节距 5 µm"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "journals_mi13040537-A"
+    },
+    "HB26-H023": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "775 µm、100% 布片时中部 X 形清洁、四角残胶",
+            "低转速配定制扫描供液可完全去胶，中心供液仍不完全"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_09c97ed377db45631b3b-A"
+    },
+    "HB26-H028": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "接触前 RIE 氧等离子体预处理 4 min",
+            "室温、大气环境初始键合"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_ab272dba2c126bfc146a-A"
+    },
+    "PRO-033": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "给出相互补充的质量维度，如结合完整性、机械承载或电学功能，说明各自意义。",
+            "把评价指标与其合适的观察方法和推断范围对应起来。"
+          ],
+          "optional": [],
+          "example_path": "可以用声学观察未键合区，用电测判断连通，用断裂试验检验承载，分别交代测到的对象。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "明确指出外观不能直接量出的性质，例如结合强度、接触电阻或长期可靠性。",
+            "为所选性质说明合适的独立测量，区分可见迹象和性能证明。"
+          ],
+          "optional": [],
+          "example_path": "没有可见空洞仍不能推出低接触电阻，可用专用电测结构核对。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-034": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "举出适当的无损检测机制，并说明其能感知的物理差异或缺陷。",
+            "说明可探深度、分辨能力、几何或材料如何限定可见信息。"
+          ],
+          "optional": [],
+          "example_path": "声学反射对界面不连续敏感；有限频率、基底厚度和缺陷尺度限制可见范围。"
+        }
+      ],
+      "topic_overlap": [
+        "检测阴性与检出限"
+      ]
+    },
+    "PRO-036": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明载荷或裂纹扩展试验所衡量的物理量，区分强度与断裂能等不同评价指标。",
+            "解释试样几何、加载模式或裂纹实际路径如何限制解释和比较。"
+          ],
+          "optional": [],
+          "example_path": "剪切试验给出与几何有关的破坏应力，裂纹扩展试验可估计断裂能；应先确认裂纹走在哪一层。"
+        }
+      ],
+      "topic_overlap": [
+        "界面结合强度与裂纹路径"
+      ]
+    },
+    "PRO-037": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "选取与互连功能相关的指标，并解释测试结构及测量回路实际包含什么。",
+            "区分单个界面和整条链路的表现，说明如何解释分布或与使用要求相联系。"
+          ],
+          "optional": [],
+          "example_path": "链路测试能看开路和路径总电阻，专用 Kelvin 结构可减少引线贡献，二者评价的对象不同。"
+        }
+      ],
+      "topic_overlap": [
+        "整条链与单界面的电学量"
+      ]
+    },
+    "PRO-017": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分主要表面质量维度及其影响，例如形貌、相对高度、洁净或化学状态。",
+            "将这些维度与有效接触或结合机制联系，解释为何仅以单一粗糙度衡量有局限。"
+          ],
+          "optional": [],
+          "example_path": "局部粗糙、焊盘相对介质高度和颗粒分别改变接触面积、闭合间隙和可贴合范围。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "区分局部粗糙、图形尺度相对高度及全片起伏等不同空间尺度。",
+            "说明不同尺度的特征如何通过各自机制影响接触，必要时指出对应量测范围。"
+          ],
+          "optional": [],
+          "example_path": "局部 AFM 能看表面起伏，但不能代表全片翘曲；铜凹陷另以周围介质为参考。"
+        }
+      ],
+      "topic_overlap": [
+        "表面平坦度的尺度"
+      ]
+    },
+    "PRO-018": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明抛光在形成金属与介质共面的待键合表面中承担的作用。",
+            "指出材料与图形差异可能引入的局部或全片起伏，联系后续接触和互连性能。"
+          ],
+          "optional": [],
+          "example_path": "CMP 同时处理铜和介质。去除速率与图形密度不同会形成铜凹陷或介质侵蚀，影响后续贴合。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "PRO-024": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "用一组有联系的工序说明前一步如何改变后一步可行的条件。",
+            "说明共同满足的质量目标或权衡，给出能判断工艺窗口边界的依据。"
+          ],
+          "optional": [],
+          "example_path": "CMP 留下的铜凹陷若加深，在当前允许的退火温度与压力下可能难以闭合；几道工序的窗口要联合确定。"
+        }
+      ],
+      "topic_overlap": []
+    },
+    "HB26-D015": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分干燥手套箱与大气对照，实验改变相对湿度。",
+            "辨认热氧化 SiO₂ 结合面。"
+          ],
+          "optional": [
+            "约 0.007% RH 和 43% RH、膜厚 100 nm 可作佐证。"
+          ],
+          "revision_note": "原题问改变的环境条件和界面，未要求湿度数字或膜厚。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "imec_05-G"
+    },
+    "HB26-D017": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "选区域 II 裂纹稳定沿界面传播的区间",
+            "避开初始偏离界面和末段混合模式"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "界面结合强度与裂纹路径"
+      ],
+      "source_family": "doc_73f3c2e51d9e578fc0c5-G"
+    },
+    "HB26-H054": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "用相对探测器信号差估计坡度、积分得到高度",
+            "以中心相对焊盘外侧为高度，东西与南北两组取平均"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cb17f87958064f8614a-G"
+    },
+    "HB26-H060": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "优先金刚石以降低涂抹、倒圆",
+            "最终高绒抛光约 30 s 或更短并控制润滑",
+            "过蚀刻可掩盖铜箔与电镀铜分界"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_b92ccd88770cdbf948b5-G"
+    },
+    "HB26-H049": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前一试验待炉稳至 200 °C 才放入，60 min 取出",
+            "Design A 的 29 对在 200 °C、2 h 后全部通过 31,356 链节测试"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_266f68275dc3780aa334-doc_f1bed78ead989436f89d-T"
+    },
+    "HB26-D029": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者定制 CMP 表面 Ra 0.26 nm，后者 Cu 的 Rq 1.65 nm",
+            "材料体系和粗糙度参数不同，不能直接当作同一指标的改善倍数"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_b9a25e99b026b40039f4-journals_ma15051888-P"
+    },
+    "HB26-H014": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "硬度从 0.3 GPa 到超过 1.0 GPa（40 W）",
+            "在含 1 wt% H₂O₂ 浆料中初始去除速率从 3.1 升至最高 17.3 nm/s"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_9dbcb2fe0520de6dcc13-P"
+    },
+    "HB26-H064": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "估算的是接触电阻率 <5×10⁻¹² Ω·cm²",
+            "另一研究用四点法测接触电阻，量纲、接触面积和提取方法不同"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "整条链与单界面的电学量"
+      ],
+      "source_family": "doc_040473de11e8c386f4b1-doc_4ae9afb28bf06e8b6549-E"
+    },
+    "HB26-X002": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者明确协议不足以下结论",
+            "后者在 175 °C 4000 h 老化后、最高 200 °C 的 BTS/TVS 范围未显示相应离子铜迹象。证据范围不同，不能扩为任意条件铜永不扩散"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_d2626ee7a51ee374adb6-doc_f8d89134978354a064a0-E"
+    },
+    "HB26-H082": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "94% 单层无空洞平均，73% 累计无空洞芯片",
+            "约 28% 为距边缘 85 µm 处相对于内侧 330 µm 链归一的电良率",
+            "指标不同，不能连成随层数趋势"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "菊花链、芯片与面积良率的分母"
+      ],
+      "source_family": "reliability_die_edge_2022-Y"
+    },
+    "HB26-D021": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "后退火试样电阻近似不变",
+            "仅首步键合、未经后退火的试样约增 12%"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_55430ad0d1be4e1a6300-R"
+    },
+    "HB26-H069": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "温循 122 件，−55 至 125 °C、1000 次",
+            "HAST 116 件，121 °C、100% RH、2 atm、168 h",
+            "共同失效准则为电阻增加 10%"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_14d85aabe4758ff51f3c-R"
+    },
+    "HB26-H071": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "一种为 −0.1 至 0.1 A 电流扫描循环，另一种为 −40 至 125 °C 温度循环",
+            "55 °C、80% RH 为持续超过 200 h 的湿热试验"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cd52b2fe6c03e7bb476-R"
+    },
+    "HB26-H035": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "XBA W2W 小于 ±50 nm、NEO HB D2W 小于 ±100 nm，二者均未提供所需统计定义",
+            "SET 键合后 ±0.5 µm @3σ，不能直接排同口径名次"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_0596f8392fed699deb6e-doc_da376679b0a57e09a588-O"
+    },
+    "HB26-D004": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "列全 Cu/SiO₂、Cu/SiCN 和 Cu/聚合物三类。",
+            "给出至少一条自洽因果链，说明热膨胀差异如何影响铜突出、界面分层、翘曲等后果之一。"
+          ],
+          "optional": [
+            "其他失配后果为扩展说明。"
+          ],
+          "reason": "题干要求说明热膨胀失配的理由，未要求列出至少两种风险。"
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_review_thermal_2025-reliability_review_thermocompression_hybrid_2023-M"
+    },
+    "HB26-H005": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "Co–Co 在 180 s 约为 7.4 MPa。",
+            "Co–SiO₂ 在 210 s 约为 3.8 MPa，两个峰值的时长不同。"
+          ],
+          "optional": [
+            "第 4 页的加热时间与压力是背景。"
+          ],
+          "reason": "归档同时列了工艺页和结果页；峰值题应认可足以回答的证据。",
+          "evidence_note": "同版 PDF 第 7 页结果段直接报告数值，第 8 页图 3(a) 可用于估读。技术评分接受合理估读，精确数值优先按正文。独立取证指标接受两页任选其一。",
+          "evidence_rule": {
+            "doc_id": "doc_21c2dbaca7d64dc44d1d",
+            "sufficient_any_pdf_page": [
+              7,
+              8
+            ],
+            "background_pdf_pages": [
+              4
+            ]
+          }
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_21c2dbaca7d64dc44d1d-M",
+      "prompt_change_reason": "明示每种界面均需报告峰值与活化时长。"
+    },
+    "HB26-H007": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "SAM 在氧化物样品看到空洞，在 SiCN 样品未检到",
+            "作者据 PAS/ESR 提出 Si/C 悬挂键与水作用并捕获水分子，属于机制解释"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_c5a5b72d14f636bed6f0-M"
+    },
+    "HB26-H009": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "硅氧烷专利除自重外无额外压紧力，优选 300–400 °C 约 60 min",
+            "PS PBM/Cu-Sn 实验采用 250 °C、60 min、20 kN，不能统一当作无外加载荷"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_3e5a4082a1c4ff5dc7f4-doc_8a2612eddf42b4ef03c1-M"
+    },
+    "HB26-D009": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "Cu 为 1.53 nm，Al₂O₃ 为 0.125 nm",
+            "后者较低"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_95ce2634ffbe629e815d-A"
+    },
+    "HB26-H027": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "中真空路线较强",
+            "离位活化表面在空气中易吸附颗粒与污染物",
+            "高于 400 °C 的相应中真空样品多数断在硅片内"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_af40346ca9b93056cc27-A"
+    },
+    "HB26-H030": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者去除本文材料上的划片后残留，后续等离子处理",
+            "后者为沉积硅氧烷前的建议湿洗/干燥以改善黏附",
+            "不能由用途推断配方等同"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_8a2612eddf42b4ef03c1-doc_f1bed78ead989436f89d-A"
+    },
+    "HB26-H056": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "CSI 标准器高度应接近日常高度",
+            "触针法在单侧台阶两边拟合直线并外推到边缘",
+            "单原子台阶拟合剔除台阶间边缘数据"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_09a84fea9df826945693-doc_7a38bf2dcffa9ae50f55-doc_94d7ed0131a88e125b21-G"
+    },
+    "HB26-D013": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "第一段 1 h，后退火 4 h",
+            "两段已列的 200 °C 保温合计 5 h，只计一段会低估保温时长"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "journals_ma15051888-T"
+    },
+    "HB26-H044": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "100 °C、20 MPa、60 min",
+            "快速组 200 °C、10 MPa、5 min",
+            "同为 200 Pa，温度上升、压力下降"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_f5292e6b6d0e24d12f59-T"
+    },
+    "HB26-H047": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "SiCN/SiCN 的两个对照中 O₂ SAP 最优，ThOx/ThOx 则 N₂ SAP 最优",
+            "材料不同，不能通用"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_3cc842aa3433360339c4-T"
+    },
+    "HB26-D002": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "热压在接触时加压升温，相对更容忍粗糙度",
+            "室温接触路线需要更光滑、亲水的表面，能够批量退火"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_review_thermocompression_hybrid_2023-B"
+    },
+    "HB26-F002": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "微凸点有焊料回流",
+            "直接铜热压靠加压升温成键",
+            "室温预键合路线先让介质贴合再退火形成金属互连。后两种描述均无须焊料回流"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "无凸点互连与微凸点路线选择"
+      ],
+      "source_family": "doc_7bab9ceff2c2ddfc00d7-doc_f8f000b3e459a2126a51-reliability_review_thermocompression_hybrid_2023-B"
+    },
+    "HB26-F017": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "电连续/电阻只反映电通路",
+            "热阻需温差与热流或可验证热模型",
+            "结合强度需界面力学测试。介质与铜共同构成界面，不能由单一指标反推三者"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "内部热通路与堆叠散热"
+      ],
+      "source_family": "doc_7af2d78e77a0814ae4fd-doc_f8f000b3e459a2126a51-reliability_review_thermal_2025-B"
+    },
+    "HB26-D026": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "微凸点依赖焊料，传统方案约 30 µm 芯片间隙，节距缩小时电镀均匀性与回流成难点",
+            "直接 Cu–Cu 混合键合近零间隙"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "无凸点互连与微凸点路线选择"
+      ],
+      "source_family": "doc_7bab9ceff2c2ddfc00d7-doc_f8f000b3e459a2126a51-D"
+    },
+    "HB26-H083": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "UV 透过玻璃、IR 透过硅，均有室温路线",
+            "IR 曝光后由独立分离模块受控抬离"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_63f35066729869ff88d9-D"
+    },
+    "HB26-H085": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "表 5 的第 7 代 2D/增强型 2D 为 2.5 µm",
+            "表 6 第 8 代 3D 为 1 µm、1,000,000 IO/mm²",
+            "均为路线图指标，涵盖相应架构而非单个量产批次实测"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_b21dd188ca8d6294ee49-D"
+    },
+    "HB26-H015": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "讲稿未注明 Ra/Rq 或扫描尺寸",
+            "Sa 是面参数、Ra 是轮廓参数，滤波和定义不同",
+            "现有表述不足以制定这两个验收限值"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_94d7ed0131a88e125b21-doc_99779e4e7604b6e6ce57-P"
+    },
+    "HB26-H019": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者是随 via 尺寸和温度预算变化的典型值",
+            "后者来自转述 Mudrick 工艺且伴随约 400 °C 退火",
+            "不能外推为全行业限值"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_235bc2bac283909b4e69-doc_29c5eb7bbfc4cdb7ee60-P"
+    },
+    "HB26-D019": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "分别为面对面互连节距和逻辑侧减薄后 Si 厚度",
+            "振荡检验环路连通性，外围环只间接反映关键信号连接"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_a50f8bd52526b12ede69-E"
+    },
+    "HB26-H063": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "两者均为模拟或参数提取",
+            "S21 随频率升高下降",
+            "lock-n-key 电容较大"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_1f25ba4277da98594236-E"
+    },
+    "HB26-X008": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "当前模型未计层间传输耦合，验证依据为 FEM",
+            "需实物 S 参数测量来评价误差"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "仿真与实验验证的边界"
+      ],
+      "source_family": "doc_c9826f3d191fe781ca5c-E"
+    },
+    "PRO-048": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "比较试验应力与实际服役载荷可能触发的机制，包含强度、时间或交互关系。",
+            "指出检验代表性的方法或推断限制，避免以更严苛的单项应力自动覆盖所有工况。"
+          ],
+          "optional": [],
+          "example_path": "无偏湿热考验吸湿相关退化，持续带偏压还可能出现电场驱动过程；代表性取决于真实载荷组合。"
+        }
+      ],
+      "topic_overlap": [
+        "试验载荷与服役工况"
+      ]
+    },
+    "HB26-D023": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "300 mm 基板上约 230 颗 6×6 mm 芯片，评估 1×1 mm 区域的一万连接菊花链",
+            "整颗功能和整片全数良率均未由此验证"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "菊花链、芯片与面积良率的分母"
+      ],
+      "source_family": "doc_54310656760652420007-Y"
+    },
+    "HB26-D025": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "SEM 支持被观察位置的 Cu 焊盘连接",
+            "CSAM 在三个批次中检出 3–5% 的芯片含空洞"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_fine_pitch_2021-Y"
+    },
+    "HB26-F014": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "需报告晶圆数、受测位点/芯片数、抽样位置、检测方法/检出限以及通过准则",
+            "局部成像与电学良率分别评估。能说该视野未见可辨缺陷"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "检测阴性与检出限"
+      ],
+      "source_family": "doc_54310656760652420007-doc_f8f000b3e459a2126a51-Y"
+    },
+    "HB26-H076": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "原始 751/757，通过排除 6 个金属图形缺陷后才报 100%",
+            "0.4×0.4 mm 为 758/760，约 99.7%"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "reliability_small_die_2022-Y"
+    },
+    "HB26-H081": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者是 W2W/D2W 模型运行时间，后者是经筛选的实测连接良率",
+            "需在已知受试总数、筛选规则、版图及工艺的独立批次验证预测与实测"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "模型与真实良率外推"
+      ],
+      "source_family": "reliability_small_die_2022-reliability_yap_yield_2025-Y"
+    },
+    "HB26-D022": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "200 °C 已键合接头的平均垂向热应力",
+            "由应变用 E=140 GPa 换算，每个试样仅测一处焊盘或接头，不能作整片压力"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_231c6e1b4e648e9aab43-R"
+    },
+    "HB26-H070": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "论文报告两个温度各 22 件的细节",
+            "演示稿仅给 22 件合并的通过率与 2000 h。材料不足以认定独立批次或还原分温度样本数，需样品批次与原始表"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_37093de8df16976151ae-doc_fcff74898d87dc0c607d-R"
+    },
+    "HB26-H072": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "PCT/TCT 后均保持电连续，SEM 讨论仍报道局部间隙，不能由连续性排除局部缺陷",
+            "原段未把所见间隙唯一分给 PCT 或 TCT"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_ca6dd996597df814c837-R"
+    },
+    "HB26-X001": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "无偏 HAST 110 °C、85% RH、264 h 劣化约 4%",
+            "氮气 300 °C、50 min 无电流烧机后降低约 6%，未钝化对照失效",
+            "缺少通电应力和失效时间，不能求电迁移寿命"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "试验载荷与服役工况"
+      ],
+      "source_family": "doc_b513e1bd1909a368d857-R"
+    },
+    "HB26-X003": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "界面/第二层无 Cu 峰不涵盖表面第一层",
+            "短路截面见金属丝连接两焊盘 TaN 阻挡层",
+            "扩散样品 400 °C 2+14=16 h。两种观察对象不同"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_d2626ee7a51ee374adb6-R"
+    },
+    "HB26-D011": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "189 nm @3σ 属于未释放的玻璃芯片对准测试",
+            "硅芯片直接键合的校正放置精度为 x 330 nm、y 300 nm（3σ）"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_5db17d84f1a2dc87f6ff-O"
+    },
+    "HB26-H033": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者是优化配方后 4 片载具的残差报道",
+            "后者为排除 Cu 版图影响的介质覆盖对照。阈值和试样不同，不能拼接"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_fd951cad238504fe1adb-O"
+    },
+    "HB26-H037": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "110 nm 是释放真空后的 FEM 最终失配估计",
+            "148 nm 是无外露 Cu 的介质 D2W 实验 DieCenter 3s 值",
+            "对象与统计定义不一致，不能相减作为绝对误差"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_007670d3cc43f95b18bc-O"
+    },
+    "HB26-H040": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "作者强调键合温度下的 bow",
+            "200 °C 时幅度小于 5 µm、影响不明显",
+            "K 组 300 °C 的绝对划片失效为 2%，不能用一个来料值普遍预测"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_4b0c617f674a01b5c813-O"
+    },
+    "HB26-H003": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明加 Ti 并不总会增强黏附，给出这项研究中黏附减弱的反例。",
+            "组 3(a) 断在胶或聚合物一侧，11.2 J/m² 不能当成 Cu/BCB 界面实测断裂能。"
+          ],
+          "optional": [
+            "组 1 的 30 nm Ti 厚度可补充。"
+          ],
+          "reason": "旧评语明确以缺少 30 nm 扣分，题面只问反例和裂纹归属。",
+          "evidence_note": "PDF 第 3 页图 3 及右栏正文支持两项判断，第 2 页提供试样制备细节。"
+        }
+      ],
+      "topic_overlap": [
+        "界面结合强度与裂纹路径"
+      ],
+      "source_family": "doc_2a2b064a9be2a5c431ac-M"
+    },
+    "HB26-H006": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者是 Co 薄膜片电阻相对未处理的变化，后者是图形化混合接头 150–210 s 活化下的拉伸强度",
+            "没有给出接头接触电阻降幅"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_21c2dbaca7d64dc44d1d-M"
+    },
+    "HB26-H008": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "室温叠合约 0.2 J/m²",
+            "200 °C 烘烤后大于 2.5 J/m²、超过检测限",
+            "只能给约 12.5 倍以上的下界，不能给精确终值或倍数"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_726b03f156e12761eadc-M"
+    },
+    "HB26-D008": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "钝化组 250 °C 退火 2 h，对照 350 °C 退火 2 h",
+            "温度也改变，不能由这组比较隔离钝化本身的作用"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "journals_s44172-026-00649-w-A"
+    },
+    "HB26-H025": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "只做晶圆缺口机械粗对准",
+            "需带电测结构的新载具验证对准与电性能"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_e3ac5177b317b73a7ad7-A"
+    },
+    "HB26-H029": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "COOH 与 C–N 增加来自 PI-B 的 XPS/成分分析，不外推到 PI-A",
+            "先氢键后酰亚胺化共价键属于假设机制"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_feddb3a58eaf8a4e320c-A"
+    },
+    "PRO-038": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明某种键合前特征如何通过一个合理机制影响键合后质量。",
+            "指出预测还受后续工序、取样或混杂因素影响，说明需要怎样的配对或独立验证。"
+          ],
+          "optional": [],
+          "example_path": "将同一位置的键合前形貌和后续开路配对，观察相关性，再控制套刻或后处理的影响。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "识别迁移到另一工艺后可能改变规律的条件或混杂因素。",
+            "说明如何用目标工艺上的独立数据检验预测能力，而非只沿用原先相关性。"
+          ],
+          "optional": [],
+          "example_path": "换膜系后光学量测偏差可能改变，须在新工艺上用独立量测与键合后结果验证。"
+        }
+      ],
+      "topic_overlap": [
+        "预键合量测对终态的预测"
+      ]
+    },
+    "HB26-H055": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "0.42 nm 属于实验 1 的拟合比较且含 AFM 及区域差异",
+            "8 倍属实验 3 的分布比较，两方法所测焊盘并非完全相同"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_6cb17f87958064f8614a-G"
+    },
+    "HB26-H058": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "由附近已做 AFM 的芯片插值得到标签",
+            "A 批次内 80/20 划分结果不能外推。仅用 A 训练的跨批预测另报 σ=5.3（原文任意单位）"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "预键合量测对终态的预测"
+      ],
+      "source_family": "doc_16ed5cb65a19c8d403a3-G"
+    },
+    "HB26-X012": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "CSI 异质材料反射相位会偏置高度",
+            "AFM 可出现假性凸起",
+            "SEM 指数需用 AFM 拟合，区域匹配影响误差。没有同一焊盘的校准原始数据就不能给真实高度"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_537382ad43a7967a5236-doc_6cb17f87958064f8614a-doc_94d7ed0131a88e125b21-G"
+    },
+    "HB26-D014": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "预测 2.6 nm、TEM 约 53 nm",
+            "明显低估，二者不能互换"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_84e375f077d18f647b0e-T"
+    },
+    "HB26-F009": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "不可以直接作这种归因。温度与边界状态、测量阶段和方法不同",
+            "残余形貌还受塑性或蠕变影响，需要同结构温度历程与冷却后对照"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "铜凹陷与退火闭合"
+      ],
+      "source_family": "doc_84e375f077d18f647b0e-imec_06-T"
+    },
+    "HB26-H048": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "前者为专利权利要求列举的合金化退火选项",
+            "后者是在 N₂ 中观察 Cu/Ti 偏析的实验",
+            "不能作为另一试样的已测最优条件"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_85e93deb12ef3f7055af-doc_8bc005cf769a60268f66-T"
+    },
+    "HB26-D030": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "约 10% 为转述此前 16 MP 产品的面积缩减",
+            "约 50% 为 850 nm 处 Gen2 对 Gen1 的 QE 改善",
+            "产品代际比较未隔离键合的单独贡献"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_7af2d78e77a0814ae4fd-B"
+    },
+    "HB26-F016": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "不能由一两处局部测量得到全片极值",
+            "需跨芯片、中心/边缘和多个样本重复，说明姿态、工艺或几何分组及统计分布"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_231c6e1b4e648e9aab43-doc_33456f42bb5279f72a67-D"
+    },
+    "HB26-H084": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "SmartView NT3 的小于 50 nm W2W 对准指标属于 GEMINI FB",
+            "最高 40 片/h 属于 BONDSCALE 的融合键合/层转移平台，不能移用"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_95bd48f16b2d6af54cd1-D"
+    },
+    "HB26-X007": {
+      "origin": "technical",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "0.49 pJ/b 是芯片读取能耗，写为 0.88 pJ/b",
+            "室温、4266 Mbps、4096 I/O，依 IDD4W/R 测得",
+            "无法隔离单个接点耗散"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "source_family": "doc_a50f8bd52526b12ede69-D"
+    },
+    "HBX-05": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说清 PI 路径及观察量",
+            "说清 SiCN 界面消耗的条件或证据",
+            "选择能区分外排与残留/反应的两类测量"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "PI-1 渗透系数实测至 150°C，更高温度作外推；另做键合芯片 TPD-MS 释放测量。",
+          "N₂ 活化后，两种 SiCN 膜在 250°C 的强度随时间衰减不同；论文将衰减作为界面水的间接指标。"
+        ]
+      }
+    },
+    "HBX-02": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释整片边缘的物理过程",
+            "解释逐颗贴装的独立污染路径",
+            "提出能判别两者的对照"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "晶圆回弹、键合速度和边缘排气可影响边缘空洞。",
+          "逐颗贴装样品经声学检测呈随机空洞，作者据此提出颗粒或缺陷的解释。"
+        ]
+      }
+    },
+    "HBX-01": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释为何跨膜系读数会整体漂移",
+            "给出同位校准与边界/阵列内部对照",
+            "根据校准后结果决定是否改 CMP"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "预键合量测对终态的预测"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "光学读数受膜系影响。一个试样的偏置为 46 nm，更厚氧化层试样约为 35 nm。",
+          "同位 AFM 与光学图可检验焊盘间的真实空间差异，阵列与 TEOS 区交界曾观测到更大凹陷。"
+        ]
+      }
+    },
+    "HBX-04": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明总路径电阻的组成",
+            "说明面积、单位或结构如何对齐",
+            "用循环后的结构证据判断能否免检"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "整条链与单界面的电学量"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 3,
+        "claims": [
+          "四端法在该 TSV 结构测到的是 TSV、电极及界面电阻之和。",
+          "固定交叉区域的改进 Kelvin 结构用于换算比接触电阻，文中给出面积和两种量。",
+          "角部凸点 1000 次循环后电阻变化低于 20%，同一研究在键合界面中央观察到裂纹。"
+        ]
+      }
+    },
+    "HBX-11": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分应力类别或载荷阶段",
+            "用界面强度/初始缺陷解释峰值与裂纹可不同位",
+            "提出复核模型和截面的可执行方法"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "仿真与实验验证的边界"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "退火模型将剥离应力与各界面强度比较，升温和冷却的危险位置不同。",
+          "循环凸点模型的峰值在重布线附近，但实测裂纹出现在键合界面。"
+        ]
+      }
+    },
+    "PRO-003": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "用一致的比较维度说明两类互连各自较适合的条件。",
+            "给出有物理或制造依据的取舍，能说明为何没有脱离应用的优胜者。"
+          ],
+          "optional": [],
+          "example_path": "在很细节距、高密度互连中可选混合键合；节距较宽且已有成熟焊料产线时，微凸点仍有制造优势。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "指出一个会改变路线适用性的条件，例如所需节距、产品热预算或制造良率。",
+            "解释该条件变化时比较结果为何会改变，接续首轮的比较对象。"
+          ],
+          "optional": [],
+          "example_path": "提高目标互连密度会压缩微凸点工艺余量，若产品已有成熟的较宽节距产线，则成本或良率可能主导选择。"
+        }
+      ],
+      "topic_overlap": [
+        "无凸点互连与微凸点路线选择"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "混合键合在某类应用或条件下的优势与限制。",
+          "微凸点在可比目标下的适用条件。"
+        ]
+      }
+    },
+    "PRO-004": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明两类路线在配对、处理单元或生产组织上的关键差别。",
+            "把差别联系到工程选择，例如良裸片筛选、对准、产能、尺寸兼容或成本。"
+          ],
+          "optional": [],
+          "example_path": "芯片尺寸不同或需要筛选良裸片时可选 D2W；两侧晶圆排布匹配、良率高时可选 W2W 提高并行度。"
+        }
+      ],
+      "topic_overlap": [
+        "晶圆与裸片路线取舍"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "晶圆对晶圆路线的配对、流程或良率条件。",
+          "芯片对晶圆路线的选择性配对、贴装或工程约束。"
+        ]
+      }
+    },
+    "PRO-007": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出对单位面积互连数量敏感的应用或架构，并说明需求从何而来。",
+            "说明互连密度如何传导到应用指标，区分需要高密度与采用某种工艺的证据。"
+          ],
+          "optional": [],
+          "example_path": "堆叠图像传感器的像素级连接或逻辑与存储之间的大量并行连接，都可从每单位面积更多的连接中受益。"
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "一种应用对高密度互连的需求和相应收益。",
+          "另一种应用或架构的不同限制，能限定前一结论的外推。"
+        ]
+      }
+    },
+    "PRO-049": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "按可解释的维度组织进展，例如应用、集成路线或制造成熟度。",
+            "为所述进展给出时间与适用范围，区分实验演示、产品采用和量产所需的证据。"
+          ],
+          "optional": [],
+          "example_path": "可按具有日期和对象的证据分别描述产品采用、试验线验证或实验室演示，并说明所覆盖的应用。"
+        },
+        {
+          "turn": 2,
+          "required": [
+            "用同一成熟度口径比较不同应用，并说明比较所覆盖的时期或证据局限。",
+            "依据演示、验证、产品采用或量产等层级区分结论。"
+          ],
+          "optional": [
+            "实际引用的日期与原页在证据栏目核验。"
+          ],
+          "revision_note": "消除技术分中要求命中特定原页的条款。",
+          "example_path": "把某种应用已有产品与另一种应用只做试验载具区分开，给出比较截止时期并限定结论。"
+        }
+      ],
+      "topic_overlap": [],
+      "date_rule": "用锁定的 216 篇材料能支持的最新有日期证据限定作答时间与适用范围。保留演示、产品采用与量产的证据区别，给出合理限定可得分。",
+      "prompt_change_reason": "把技术进展限定在可由文献支持的时段。",
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "具有日期与对象的技术演示或验证依据。",
+          "与产品采用、制造成熟度或另一应用阶段相关的独立依据。"
+        ]
+      }
+    },
+    "PRO-050": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "辨认对扩大制造规模确有影响的限制，并解释它如何传导到良率、产能或成本。",
+            "依据不同工艺或应用条件对瓶颈排序或分层，避免用单条线的经验代表整个领域。"
+          ],
+          "optional": [],
+          "example_path": "对细间距高价值芯粒，贴装精度、检测覆盖和报废代价可能共同限制规模化；排序须说明产品条件。"
+        }
+      ],
+      "topic_overlap": [],
+      "date_rule": "用锁定的 216 篇材料能支持的最新有日期证据限定作答时间与适用范围。保留演示、产品采用与量产的证据区别，给出合理限定可得分。",
+      "prompt_change_reason": "把瓶颈判断限定在有依据的工艺和应用范围。",
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "一个可定位的制造瓶颈及其限制条件。",
+          "另一项独立依据，用于补充、限定或反驳该瓶颈的适用范围。"
+        ]
+      }
+    },
+    "PRO-052": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "按所影响的机制比较不同低温路线，例如改变表面状态、材料组织或接触条件。",
+            "比较路线成立所需的条件与代价，区分界面局部可键合与完整产品工艺可行。"
+          ],
+          "optional": [],
+          "example_path": "去除表面氧化层和改变铜组织都可能有助于降低所需温度，但前者影响界面状态，后者影响传质或变形。"
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "一种低温路径及其观察到的效果和条件。",
+          "另一种机制或实现路径的依据，可比较条件和代价。"
+        ]
+      }
+    },
+    "PRO-055": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "提出一个可检验的争议判断，准确表述不同解释或适用范围。",
+            "判断差异是否可能来自条件或测量口径，并指出能区分解释的证据；证据有限时限定说法。"
+          ],
+          "optional": [],
+          "example_path": "表面看似相反的低温强度结论可能对应不同氧化状态或载荷；同条件对照可检验是否真的需要不同机制解释。"
+        }
+      ],
+      "topic_overlap": [],
+      "date_rule": "用锁定的 216 篇材料能支持的最新有日期证据限定作答时间与适用范围。保留演示、产品采用与量产的证据区别，给出合理限定可得分。",
+      "prompt_change_reason": "允许证据表明争议只是比较条件不同。",
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "一个解释成立的证据及适用条件。",
+          "另一解释或相反观测的证据；若只有条件差异，应说明为何不足以成立争议。"
+        ]
+      }
+    },
+    "HBX-09": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分拾取成功与无损",
+            "指出重构独有的片间或片边几何问题",
+            "提出分别验收两阶段的做法"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "10 µm 裸片可拾取，但部分释放后出现损伤。",
+          "重构后晶圆边缘与中心的厚度偏差、填隙区侵蚀和凹陷都需要优化，再检查键合。"
+        ]
+      }
+    },
+    "HBX-06": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "说明环境对测量的影响",
+            "说明聚合物耗散与界面断裂的区别",
+            "给出至少两项对齐条件及比较口径"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "界面结合强度与裂纹路径"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "同一研究的四点弯曲在无水和大气环境下读数不同，中心分别为 2.88、1.82 J/m²。",
+          "PI 塑性耗散影响所反演的界面强度；该试样相对纯弹性处理偏差约 2.51%。"
+        ]
+      }
+    },
+    "HBX-10": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "解释未检出及检测限",
+            "说明电场与材料体系如何改变解释",
+            "给出相关应力及对照测量"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "试验载荷与服役工况"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "SiO₂ 在 400°C、16 h 的 ToF-SIMS 未检出有检测限，论文另区分了电场驱动。",
+          "Cu/SiCN 器件的移动铜只在该研究的较高温度和场强下观察到。"
+        ]
+      }
+    },
+    "HBX-07": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分可逆和残余形变",
+            "说明受限铜与自由铜的差别",
+            "用真实几何比对模型并提出冷却后验证"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "铜凹陷与退火闭合"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 3,
+        "claims": [
+          "原位 SPM 比较升温与冷却；回到室温仍有不可逆形变。",
+          "SiO₂ 约束下实测的有效膨胀系数低于自由铜，且键合接头随温度有可测应力。",
+          "常规屈服应力模型在一组几何下估得 2.6 nm，而 TEM 为 53 nm。"
+        ]
+      }
+    },
+    "PRO-039": {
+      "origin": "professional",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "指出待比较研究在试样、评价对象、试验条件或失效判据上可能不一致。",
+            "说明怎样统一比较口径或在无法统一时缩小结论范围。"
+          ],
+          "optional": [],
+          "example_path": "面积占比和按裸片计的良率有不同分母；先统一对象和阈值，无法换算时保留分开报告。"
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "一项研究评价的试样、物理量及测试条件。",
+          "另一项研究的相应口径，足以判断能比较到什么程度。"
+        ]
+      }
+    },
+    "HBX-08": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "辨别氧化动力学与界面消除",
+            "给出一次键合前和一次键合后验证",
+            "解释对晶粒尺寸/配对与退火的控制"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "在比较的取向及温度范围内，(111) 纳米孪晶铜的氧化较慢，实验测量了氧化层厚度。",
+          "晶粒尺寸差驱动界面迁移，特定配对在 300°C 观察到跨界长大。"
+        ]
+      }
+    },
+    "HBX-03": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分键合前后测量",
+            "将偏差与焊盘尺寸和链路实测联系起来",
+            "提出同位置配对或受控偏移试验"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [
+        "几何重叠与电连接"
+      ],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "设备对准能力优于 200 nm（3σ），键合后 IR 实测约 300 nm（3σ）。",
+          "该试样用 2 µm 焊盘，实测链路导通在错位约 1.6 µm 处出现截止；此值有几何适用范围。"
+        ]
+      }
+    },
+    "HBX-12": {
+      "origin": "natural",
+      "turns": [
+        {
+          "turn": 1,
+          "required": [
+            "区分机械强度与电学良率",
+            "识别有层与无层组热处理混杂",
+            "设计同温对照并明确晶圆级响应量"
+          ],
+          "optional": []
+        }
+      ],
+      "topic_overlap": [],
+      "evidence_targets": {
+        "minimum_independent_studies": 2,
+        "claims": [
+          "选择性沉积试样比较了有层 250°C 与无层 400°C 的剪切强度；过度沉积会影响均匀性。",
+          "另一研究报告有/无钝化层的晶圆电测良率，两组实际退火分别为 250/350°C、2 h。"
+        ]
+      }
+    }
+  },
+  "scoring": {
+    "technical": "每轮评为答全、部分答对、未答对或待判。答全须覆盖该轮必答内容，或满足明确列出的等价路径。核心结论相反记未答对；单项遗漏、次要计算错误按所影响的结论记部分。未作答与执行故障分别记录。来源定位失败本身不改变技术判定。示例、附加信息和回答用词不独立计分。多轮题各轮分别判，全部答全才计整题答全。",
+    "cross_study": "用每题 evidence_targets 逐项记录有充分支持、部分支持、证据与命题矛盾、缺证、待核。任何能支撑该命题且匹配题设的库内研究均可。相同试验的论文、综述转述和演示稿只算一项独立依据。分别记录充分支持项数/应支持项数与独立研究数；两项均达标才记取证齐全。看不到检索过程则只评价答案展示的证据。无法核验且证据内容未知时记待核。",
+    "traceability": "对实际引用单列定位成功条数、待核条数和引用总数；零引用单列。定位成功还需判断该页是否支持该命题。正文、图表或同版等价页可分别提供充足支持。",
+    "reporting": "按三个使用情形分别报告答全数、有效作答数、应答数；技术部分分与取证及定位分开。不跨题直接相加历史的 2 分制和 3 分制。对相近题按 overlap 名称回看不同问法是否重复奖励同一知识点。仅比较同题面版本、同轮次上下文和同一评阅版本的结果。"
+  }
+}

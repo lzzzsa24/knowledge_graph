@@ -317,12 +317,18 @@ def validate_previous_documents(slot,manifest):
             raise ValueError("Earlier source coverage changed: "+doc)
 
 
-def prepare_slot(pilot,manifest):
+def prepare_slot(pilot,manifest,*,text_checkpoint=None):
     root=directory(pilot)
     target=root/("index-"+str((manifest["generation"]+1)%2))
     source=(pilot/manifest["storage"]).resolve(strict=True)
     if source not in ((pilot/SOL_RUN/"storage").resolve(),(root/"index-0").resolve(),(root/"index-1").resolve()) or target.resolve()==source:
         raise ValueError("Invalid index checkpoint")
+    if text_checkpoint is not None:
+        from kg_pilot.native_text_checkpoint import DIRECTORY
+
+        source = text_checkpoint.resolve(strict=True)
+        if source != root.resolve() / DIRECTORY:
+            raise ValueError("Invalid workspace text checkpoint")
     target.mkdir(parents=True,exist_ok=True)
     files={p.name for p in source.iterdir() if p.is_file()}
     required={"graph_chunk_entity_relation.graphml","kv_store_doc_status.json","vdb_chunks.json","kv_store_text_chunks.json"}
@@ -590,9 +596,35 @@ def publish_document(pilot,doc_id,*,selection=None):
         return {"status":"published","doc_id":doc_id,"published":len(manifest["documents"]),"seconds":record["seconds"]}
 
 
+class NativeChunkIndex:
+    """Read a single published LightRAG chunk vector store and its page locators."""
+
+    def __init__(self, store):
+        from nano_vectordb import NanoVectorDB
+        path = store / "vdb_chunks.json"
+        if not path.is_file():
+            raise FileNotFoundError("Published chunk vectors are missing")
+        self.db = NanoVectorDB(1024, storage_file=str(path))
+        self.chunks = read_json(store / "kv_store_text_chunks.json")
+
+    def matches(self, vector, limit, documents, *, restricted):
+        scope = (lambda row: row.get("full_doc_id") in documents) if restricted else None
+        for raw in self.db.query(query=vector, top_k=limit, filter_lambda=scope):
+            chunk_id = raw["__id__"]
+            chunk = self.chunks[chunk_id]
+            doc = chunk["full_doc_id"]
+            if doc not in documents or raw.get("full_doc_id", doc) != doc:
+                continue
+            start = chunk.get("page_idx")
+            end = chunk.get("page_idx_end")
+            if end is None:
+                end = start
+            if type(start) is int and type(end) is int and 0 <= start <= end < documents[doc]["pages"]:
+                yield doc, start+1, end+1, float(raw["__metrics__"]), chunk_id, chunk
+
+
 def search(pilot,query,limit=8,*,encoder=None,doc_ids=None):
     """Read native chunk vectors and resolve results to the registered original PDF."""
-    from nano_vectordb import NanoVectorDB
     root=directory(pilot)
     if encoder is None:
         from sentence_transformers import SentenceTransformer
@@ -611,25 +643,16 @@ def search(pilot,query,limit=8,*,encoder=None,doc_ids=None):
                 if doc_ids is not None and not any(doc in doc_ids and info["index"]==label
                                                    for doc,info in manifest["documents"].items()):
                     continue
-                store=pilot/manifest[key]
-                if not (store/"vdb_chunks.json").is_file():
-                    raise FileNotFoundError("Published chunk vectors are missing")
-                db=NanoVectorDB(1024,storage_file=str(store/"vdb_chunks.json"))
-                chunks=read_json(store/"kv_store_text_chunks.json")
-                scope=None if doc_ids is None else lambda item: item.get("full_doc_id") in doc_ids
-                for raw in db.query(query=vector,top_k=limit,filter_lambda=scope):
-                    chunk=chunks[raw["__id__"]]
-                    doc=chunk["full_doc_id"]
-                    info=manifest["documents"].get(doc)
-                    if not info or info["index"]!=label or info["sha256"]!=papers[doc]["sha256"]:
-                        continue
-                    page=chunk.get("page_idx")
-                    end=chunk.get("page_idx_end")
-                    end=page if end is None else end
-                    if type(page) is int and type(end) is int and 0<=page<=end<info["pages"]:
-                        hits.append({"doc_id":doc,"title":info["title"],"pdf":papers[doc]["local_path"],"page":page+1,
-                                     "page_end":end+1,"pdf_sha256":info["sha256"],
-                                     "score":float(raw["__metrics__"]),"chunk_id":raw["__id__"],"excerpt":chunk["content"][:650]})
+                store = NativeChunkIndex(pilot / manifest[key])
+                documents = {d: row for d, row in manifest["documents"].items()
+                             if row["index"] == label and (doc_ids is None or d in doc_ids)}
+                for doc, page, end, score, chunk_id, chunk in store.matches(
+                        vector, limit, documents, restricted=doc_ids is not None):
+                    info = documents[doc]
+                    if info["sha256"] == papers[doc]["sha256"]:
+                        hits.append({"doc_id":doc,"title":info["title"],"pdf":papers[doc]["local_path"],"page":page,
+                                     "page_end":end,"pdf_sha256":info["sha256"],
+                                     "score":score,"chunk_id":chunk_id,"excerpt":chunk["content"][:650]})
         except (OSError,ValueError,KeyError):
             if attempt or read_json(root/"manifest.json")["generation"]==manifest["generation"]:
                 raise

@@ -14,10 +14,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageStat
 from kg_pilot.crop_audit import AUDIT_POLICY, FOLLOWUP_POLICY, review_page
 from kg_pilot.crop_geometry import bind_local_captions, candidate_boxes, item_label, label_key, overlaps, printed_labels, repair_page
 from kg_pilot.crop_edges import check_page_edges
-from kg_pilot.crop_repair import ACTIONS, POLICY as REPAIR_POLICY, repair_audit
+from kg_pilot.crop_repair import POLICY as REPAIR_POLICY, repair_audit, repair_pages
 from kg_pilot.crop_sources import ArchiveUnavailable, apply_equations, archive_figure, read_archive, same_caption
 from kg_pilot.decoration_filter import AUTHOR_TABLE_REASON, decoration_reason
 from kg_pilot.native_library import file_hash, read_json, save
+from kg_pilot.source_crop_corrections import apply_source_correction, pending_source_correction
 
 AUTHOR_TABLE_POLICY = "first-page-author-table-v1"
 CONTACT_EMAIL = re.compile(r"([\w.+-]+)\s*@\s*([\w-]+(?:\.[\w-]+)+)$")
@@ -74,9 +75,8 @@ def needs_followup(audit, sha):
 
 def needs_repair(audit, sha):
     return (audit.get("revision") == sha and audit.get("status") == "needs_review"
-            and audit.get("followup_policy") == FOLLOWUP_POLICY and audit.get("repair_policy") != REPAIR_POLICY
-            and any(type(i.get("page")) is int and (i.get("kind") or i.get("reason")) in ACTIONS
-                    for i in audit.get("held", [])))
+            and bool(pending_source_correction(audit) or
+                     audit.get("followup_policy") == FOLLOWUP_POLICY and repair_pages(audit)))
 
 
 def _finish_review(path, audit):
@@ -362,7 +362,8 @@ async def prepare_reviewed_regions(pilot,row,pdf_path,job,regions,hooks,reviewed
     if report_path.exists():
         old=read_json(report_path)
         repair_due = needs_repair(old, row["sha256"])
-        repair_done = old.get("status")=="needs_review" and old.get("repair_policy")==REPAIR_POLICY
+        repair_done = (old.get("status")=="needs_review" and bool(old.get("repair_policy"))
+                       and not repair_due and not needs_followup(old, row["sha256"]))
         if old.get("identity")==identity and (old.get("status")=="accepted" or (not cached_only and (repair_due or repair_done))):
             assets_match = all(Path(i["img_path"]).is_file() and file_hash(Path(i["img_path"]))==i["image_sha256"]
                                for i in old["items"])
@@ -371,6 +372,9 @@ async def prepare_reviewed_regions(pilot,row,pdf_path,job,regions,hooks,reviewed
                     return old["items"]
                 if repair_done:
                     raise ValueError(f"裁图待复核：{len(old['held'])} 项，见 {report_path}")
+                correction = pending_source_correction(old)
+                if correction:
+                    return _finish_review(report_path, await apply_source_correction(pdf_path, job, old, hooks, correction))
                 return _finish_review(report_path, await repair_audit(pdf_path, job, old, hooks))
         if needs_followup(old, row["sha256"]) or repair_due:
             prior_findings = old["held"]
@@ -491,5 +495,9 @@ async def prepare_reviewed_regions(pilot,row,pdf_path,job,regions,hooks,reviewed
     # repair can resume from its exact original findings and crop inventory.
     if needs_repair(audit, row["sha256"]):
         save(report_path, audit)
-        audit = await repair_audit(pdf_path, job, audit, hooks)
+        correction = pending_source_correction(audit)
+        if correction:
+            audit = await apply_source_correction(pdf_path, job, audit, hooks, correction)
+        else:
+            audit = await repair_audit(pdf_path, job, audit, hooks)
     return _finish_review(report_path, audit)

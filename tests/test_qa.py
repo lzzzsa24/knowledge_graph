@@ -415,7 +415,11 @@ def test_chinese_qa_keeps_retrieval_when_the_local_model_is_unavailable(monkeypa
 def test_answer_flow_sends_current_evidence_and_bounded_history(monkeypatch, original_evidence, configured_fake_environment):
     # All HTTP is synthetic. SQLite rehydration and QA assembly/validation are real.
     monkeypatch.setattr(qa, "retrieval_model", lambda: object())
-    monkeypatch.setattr(qa, "retrieve", lambda *args, **kwargs: [original_evidence])
+    def retrieve(query, *_):
+        assert query == "五层芯片的退火条件是什么？"
+        return [original_evidence]
+
+    monkeypatch.setattr(qa, "retrieve", retrieve)
     seen = []
 
     def handler(request):
@@ -444,6 +448,34 @@ def test_answer_flow_sends_current_evidence_and_bounded_history(monkeypatch, ori
         assert_original_sqlite_source(source)
 
 
+@pytest.mark.parametrize("rewrite", [True, False])
+def test_follow_up_retrieves_the_new_intent_and_answers_the_original_message(
+        configured_fake_environment, isolated_generation_sources, rewrite):
+    _, retrieval_calls = isolated_generation_sources
+    question = "那用的退火温度是多少？"
+    resolved = "《Low Temperature Hybrid Bonding for Die to Wafer Stacking Applications》使用的退火温度是多少？"
+    history = [{"role": "user", "content": "测试芯片的厚度是多少？"},
+               {"role": "assistant", "content": "50 μm。[S1]（当轮来源《Low Temperature Hybrid Bonding for Die to Wafer Stacking Applications》）"}]
+    calls = []
+
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        calls.append(messages)
+        current = json.loads(messages[-1]["content"])
+        assert current["question"] == question
+        if len(calls) == 1:
+            assert current["conversation"] == history and "evidence" not in current
+            content = json.dumps({"query": resolved}) if rewrite else "invalid query result"
+            return httpx.Response(200, json={"choices":[{"message":{"content":content}}]})
+        assert messages[1:-1] == history and current["evidence"]
+        assert qa.CURRENT_QUESTION_RULE in messages[0]["content"]
+        return httpx.Response(200, json=chat_completion_envelope("退火温度为 200–250 °C。[S1]"))
+
+    result = qa.answer_question(question, history, transport=httpx.MockTransport(handler))
+    assert retrieval_calls == [(resolved if rewrite else question, None)]
+    assert len(calls) == 2 and result["answer"].endswith("[S1]")
+
+
 def test_no_evidence_returns_explicit_ungenerated_insufficiency(monkeypatch, configured_fake_environment):
     monkeypatch.setattr(qa, "retrieve_sources", lambda *args: ([], []))
 
@@ -458,7 +490,7 @@ def test_no_evidence_returns_explicit_ungenerated_insufficiency(monkeypatch, con
 @pytest.mark.parametrize("endpoint", ["/api/chat", "/api/chat/configure"])
 def test_local_same_origin_web_routes_allow_valid_requests(monkeypatch, endpoint):
     calls = []
-    monkeypatch.setattr(server, "answer_question", lambda *args: calls.append("chat") or {"answerability": "insufficient", "generated": False})
+    monkeypatch.setattr(server, "answer_question", lambda *args, **kwargs: calls.append("chat") or {"answerability": "insufficient", "generated": False})
     monkeypatch.setattr(server, "configure_provider", lambda *args, **kwargs: calls.append("configure") or {"configured": True})
     body = {"question": "question"} if endpoint == "/api/chat" else {"api_key": FAKE_API_KEY}
     with TestClient(server.app, base_url=LOCAL_ORIGIN) as client:

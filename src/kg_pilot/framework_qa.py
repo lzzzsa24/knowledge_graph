@@ -214,22 +214,26 @@ def page_sources(pilot, question, history, baseline, connection, key, model, tra
     return [row[1] for row in pages], images, warnings, len(ranked)
 
 
-def bind_quotes(content, result, sources):
-    """Expose only short quotes witnessed on the page that the UI will open."""
+MANUAL_PAGE = re.compile(r"(?:PDF\s*)?第\s*[0-9一二三四五六七八九十]+\s*页|\bPDF\s*(?:p(?:age)?\.?\s*)?\d+", re.I)
+
+
+def check_answer_page_numbers(answer):
     from kg_pilot.qa import QAFormatError
-    clean = content.strip().lstrip("\ufeff").strip()
-    if clean.startswith("```"):
-        clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean, flags=re.I)
-    quotes = json.loads(clean).get("quotes", {})
-    used = set(re.findall(r"\[(S\d+)\]", result["answer"]))
+    if MANUAL_PAGE.search(answer):
+        raise QAFormatError("页码须由来源编号定位，请只在句末使用 [S编号]。", "manual_page")
+
+
+def check_page_quotes(answer, quotes, sources):
+    """Historical comparison: require all quotes to match the flattened page."""
+    check_answer_page_numbers(answer)
+    used = set(re.findall(r"\[(S\d+)\]", answer))
 
     def normalized(text):
         text = unicodedata.normalize("NFKC", text).casefold()
         return "".join(text.translate(str.maketrans("–—−", "---")).split())
 
-    if re.search(r"(?:PDF\s*)?第\s*[0-9一二三四五六七八九十]+\s*页|\bPDF\s*(?:p(?:age)?\.?\s*)?\d+", result["answer"], re.I):
-        raise QAFormatError("页码须由来源编号定位，请只在句末使用 [S编号]。", "manual_page")
     verified = {}
+    failed = []
     for source in sources:
         if source["id"] not in used:
             continue
@@ -238,8 +242,21 @@ def bind_quotes(content, result, sources):
         if (not isinstance(spans, list) or not 1 <= len(spans) <= 4 or
                 any(not isinstance(q, str) or not 4 <= len(q.strip()) <= 350 or
                     normalized(q) not in normalized(source["text"]) for q in spans)):
-            raise QAFormatError(f"{source['id']} 的短引未在该来源中匹配，请逐字复制同页连续短语。", "page_quote")
-        verified[source["id"]] = "\n…\n".join(q.strip() for q in spans)
+            failed.append(source)
+        else:
+            verified[source["id"]] = "\n…\n".join(q.strip() for q in spans)
+    return verified, failed
+
+
+def bind_quotes(content, result, sources):
+    """Keep the historical framework comparison's all-or-nothing contract."""
+    from kg_pilot.qa import QAFormatError
+    clean = content.strip().lstrip("\ufeff").strip()
+    if clean.startswith("```"):
+        clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean, flags=re.I)
+    verified, failed = check_page_quotes(result["answer"], json.loads(clean).get("quotes"), sources)
+    if failed:
+        raise QAFormatError(f"{failed[0]['id']} 的短引未在该来源中匹配，请逐字复制同页连续短语。", "page_quote")
     for source in sources:
         if source["id"] in verified:
             source["verified_quote"] = verified[source["id"]]

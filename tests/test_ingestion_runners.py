@@ -78,7 +78,7 @@ def isolated_runtime(monkeypatch, tmp_path):
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", forbidden)
     monkeypatch.setattr(runners.subprocess, "run", forbidden)
-    monkeypatch.setattr(runners.shutil, "which", lambda name: str(tmp_path / "codex.exe"))
+    monkeypatch.setattr(runners, "find_codex_cli", lambda: str(tmp_path / "codex.exe"))
 
 
 @pytest.fixture
@@ -367,7 +367,7 @@ def test_codex_status_does_not_probe_login_or_execute(monkeypatch):
     status = runners.codex_status()
     assert status["available"] is True and status["model"] == "gpt-6.1-sol"
     assert status["reasoning_effort"] == "ultra" and "实际执行" in status["message"]
-    monkeypatch.setattr(runners.shutil, "which", lambda name: None)
+    monkeypatch.setattr(runners, "find_codex_cli", lambda: None)
     assert runners.codex_status()["available"] is False
 
 
@@ -433,7 +433,7 @@ def test_codex_failures_never_expose_stderr_or_fake_success(monkeypatch, packet,
 
 
 def test_missing_codex_does_not_produce_handoff_or_fake_result(monkeypatch, packet, tmp_path):
-    monkeypatch.setattr(runners.shutil, "which", lambda name: None)
+    monkeypatch.setattr(runners, "find_codex_cli", lambda: None)
     with pytest.raises(runners.RunnerError, match="未找到"):
         runners.run_task("codex", "extract", packet, tmp_path)
     assert list(tmp_path.iterdir()) == []

@@ -1,6 +1,7 @@
 """Locate printed labels and repair ambiguous crops with independent PDF geometry."""
 from collections import defaultdict
 import hashlib
+import logging
 import os
 from pathlib import Path
 import re
@@ -176,11 +177,21 @@ def candidate_boxes(pdf_path, job, sha, tools_dir):
                     "org.allenai.pdffigures2.FigureExtractorBatchCli","-d",prefix,str(source.resolve())],
                    capture_output=True,timeout=240, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         target = Path(prefix+source.stem+".json")
+        fallback = None
         if result.returncode or not target.is_file():
-            raise RuntimeError("PDFFigures 2 未生成版面坐标：" + result.stderr.decode(errors="replace")[-320:])
+            diagnostic = result.stderr.decode(errors="replace")
+            image_page = re.search(r"OcredPdfException: (Page \d+ is an image and allow OCR is turned off)", diagnostic)
+            if not image_page:
+                error_lines = [line.strip() for line in diagnostic.splitlines() if line.strip()]
+                detail = next((line for line in error_lines if "Exception" in line), " ".join(error_lines))
+                raise RuntimeError("PDFFigures 2 未生成版面坐标：" + detail[:320])
+            fallback = image_page[1]
+            logging.getLogger(__name__).warning("PDFFigures 2 skipped for %s: %s", job.name, fallback)
+        # The primary regions still cover the original PDF. A missing auxiliary
+        # box remains a crop-review finding until verified on that physical page.
         boxes = []
         with fitz.open(pdf_path) as pdf:
-            for record in read_json(target):
+            for record in ([] if fallback else read_json(target)):
                 idx = record["page"]
                 if not 0<=idx<len(pdf) or pdf[idx].rotation:
                     continue
@@ -200,7 +211,10 @@ def candidate_boxes(pdf_path, job, sha, tools_dir):
                 if key:
                     boxes=[b for b in boxes if (b["page"],b["kind"],b["number"])!=(n,*key)]
                     boxes.append(dict(page=n,kind=key[0],number=key[1],box=list(box),source="pdf_form"))
-        save(cache,{"identity":[sha,"pdffigures2-visible-v1"],"boxes":boxes})
+        report = {"identity":[sha,"pdffigures2-visible-v1"],"boxes":boxes}
+        if fallback:
+            report["secondary_detector_error"] = fallback
+        save(cache,report)
         return boxes
 
 

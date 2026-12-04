@@ -132,6 +132,29 @@ def test_first_page_table_filters_only_verified_author_metadata(tmp_path, extra)
         assert 1 in risks
 
 
+def test_secondary_detector_image_page_error_preserves_review_of_missing_figure(tmp_path, monkeypatch):
+    from kg_pilot import crop_geometry
+    import subprocess
+
+    source = tmp_path / "paper.pdf"
+    with fitz.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((40, 500), "Figure 1. Microscope image of the interface.")
+        pdf.save(source)
+    tools = tmp_path / "tools"
+    library = tools / "pdffigures" / "lib"
+    library.mkdir(parents=True)
+    (library / "pdffigures2.jar").touch()
+    monkeypatch.setattr(crop_geometry, "visible_layout_copy", lambda *_: (None, set(), {}))
+    diagnostic = b"FigureExtractor$OcredPdfException: Page 0 is an image and allow OCR is turned off"
+    monkeypatch.setattr(subprocess, "run",
+                        lambda cmd, **_: subprocess.CompletedProcess(cmd, 1, stderr=diagnostic))
+
+    _, _, risks, held, *_ = review._prepare(source, tmp_path, {"sha256": "a" * 64}, [], tools, {}, [])
+    assert risks == {1}
+    assert any(entry.get("label") == ["image", "1"] for entry in held)
+
+
 def test_table_note_uses_revision_matched_text_near_this_table():
     from kg_pilot.native_crop_review import _bind_table_notes
     with fitz.open() as doc:
@@ -249,7 +272,7 @@ def test_pending_crop_is_rechecked_automatically_with_prior_findings(tmp_path,mo
     assert followup["status"]=="accepted" and followup["followup_policy"]==review.FOLLOWUP_POLICY
 
 
-@pytest.mark.parametrize("decision", ["confirmed", "unconfirmed", "invalid_box", "followup_repair", "invalid_review"])
+@pytest.mark.parametrize("decision", ["confirmed", "unconfirmed", "invalid_box", "retry_box", "followup_repair", "invalid_review"])
 def test_llm_crop_repair_reuses_review_checkpoint_and_requires_independent_acceptance(tmp_path, monkeypatch, decision):
     source = tmp_path / "source.pdf"
     with fitz.open() as pdf:
@@ -275,7 +298,11 @@ def test_llm_crop_repair_reuses_review_checkpoint_and_requires_independent_accep
             assert original["type"] == overlay["type"] == "image_url"
             calls.append(text["text"])
             if len(calls) == 1:
-                bbox = [185, 275, 470, 315] if decision != "invalid_box" else [185, 275, 1100, 315]
+                bbox = [185, 275, 1100, 315] if decision in {"invalid_box", "retry_box"} else [185, 275, 470, 315]
+                return json.dumps({"fixes":[{"finding":1,"outputs":[{"kind":"equation","bbox":bbox}]}]})
+            if decision in {"invalid_box", "retry_box"} and len(calls) == 2:
+                assert "裁框坐标无效" in text["text"]
+                bbox = [185, 275, 1100 if decision == "invalid_box" else 470, 315]
                 return json.dumps({"fixes":[{"finding":1,"outputs":[{"kind":"equation","bbox":bbox}]}]})
             if decision == "followup_repair" and len(calls) == 2:
                 return json.dumps({"confirmed":False, "issues":[{**issue, "labels":["Equation 2"]}]})
@@ -285,7 +312,7 @@ def test_llm_crop_repair_reuses_review_checkpoint_and_requires_independent_accep
             assert "Independent verification" in text["text"]
             if decision == "invalid_review":
                 return "invalid JSON"
-            return json.dumps({"confirmed":decision in {"confirmed", "followup_repair"}, "issues":[]})
+            return json.dumps({"confirmed":decision in {"confirmed", "retry_box", "followup_repair"}, "issues":[]})
 
     inputs = (tmp_path, row, source, tmp_path, [], Hooks(), {}, [])
     with pytest.raises(ValueError, match="裁图待复核"):
@@ -297,7 +324,7 @@ def test_llm_crop_repair_reuses_review_checkpoint_and_requires_independent_accep
         pytest.fail("Only the flagged-page repair may run against the stored checkpoint")
 
     monkeypatch.setattr(review, "_prepare", unexpected_review)
-    if decision in {"confirmed", "followup_repair"}:
+    if decision in {"confirmed", "retry_box", "followup_repair"}:
         items = asyncio.run(review.prepare_reviewed_regions(*inputs))
         assert len(items) == (2 if decision == "followup_repair" else 1)
         item = items[0]
@@ -312,7 +339,74 @@ def test_llm_crop_repair_reuses_review_checkpoint_and_requires_independent_accep
         result = json.loads(report_path.read_text("utf8"))
         assert result["held"] == old["held"] and result["items"] == []
         assert not review.needs_repair(result, row["sha256"])
-    assert len(calls) == {"invalid_box":1,"confirmed":2,"unconfirmed":2,"followup_repair":4,"invalid_review":3}[decision]
+    assert len(calls) == {"invalid_box":2,"retry_box":3,"confirmed":2,"unconfirmed":2,"followup_repair":4,"invalid_review":3}[decision]
+
+
+def test_repair_reuses_anonymous_crop_and_reads_complete_caption_from_original(tmp_path):
+    from kg_pilot.crop_repair import apply_plan
+
+    with fitz.open() as pdf:
+        page = pdf.new_page(width=400, height=600)
+        page.insert_text((52, 238), "Fig. 2. Measured resistance across pitches.")
+        page.insert_text((52, 238), "Fig. 2. Measured resistance")
+        page.insert_text((52, 252), "Panel (e) shows the fitted result.")
+        page.insert_text((100, 250), "WM", rotate=90)
+        item = {"type":"image", "page_idx":0, "source_bbox":[50, 50, 350, 210], "image_sha256":"same"}
+        findings = [{"action":"add", "regions":[], "issue":{"label":["image", "2"]}}]
+        output = {"reuse_region":1, "caption_bbox":[115, 365, 850, 435]}
+        fixes = [{"finding":1, "outputs":[output]}]
+        repaired = apply_plan(page, tmp_path, [item], findings, [], fixes)[0]
+        assert repaired["image_sha256"] == "same"
+        assert repaired["image_caption"] == [
+            "Fig. 2. Measured resistance across pitches. Panel (e) shows the fitted result."
+        ]
+        problem = [{"action":"caption", "regions":[1], "issue":{"labels":["Figure 3"]}}]
+        with pytest.raises(ValueError, match="疑点编号不符"):
+            apply_plan(page, tmp_path, [repaired], problem, [], [
+                {"finding":1, "outputs":[{"caption_bbox":output["caption_bbox"]}]}
+            ])
+
+
+def test_expand_combines_panels_and_preserves_the_shared_caption(tmp_path):
+    from kg_pilot.crop_repair import apply_plan
+
+    with fitz.open() as pdf:
+        page = pdf.new_page(width=400, height=600)
+        boxes = [[40, 60, 145, 150], [155, 60, 270, 150]]
+        for box in boxes:
+            page.draw_rect(box, fill=(0, 0, 0))
+        caption = ["Figure 6. Two panels of the same figure."]
+        items = [
+            {"type":"image", "page_idx":0, "source_bbox":boxes[0]},
+            {"type":"image", "page_idx":0, "source_bbox":boxes[1], "image_caption":caption},
+        ]
+        findings = [{"action":"expand", "regions":[1, 2], "issue":{"labels":["Figure 6"]}}]
+        fix = {"finding":1, "outputs":[{"kind":"image", "bbox":[96, 95, 686, 254]}]}
+        (image,) = apply_plan(page, tmp_path, items, findings, [], [fix])
+        assert image["image_caption"] == caption
+        assert image["source_bbox"] == pytest.approx([38.4, 57, 274.4, 152.4])
+        assert Path(image["img_path"]).is_file()
+        missing_panel = {"finding":1, "outputs":[{"kind":"image", "bbox":[90, 90, 370, 260]}]}
+        with pytest.raises(ValueError, match="未保留全部原裁图"):
+            apply_plan(page, tmp_path, items, findings, [], [missing_panel])
+        items[0]["image_caption"] = ["Figure 5. A separate figure."]
+        with pytest.raises(ValueError, match="具有不同图注"):
+            apply_plan(page, tmp_path, items, findings, [], [fix])
+
+
+def test_repair_upgrade_retries_only_pages_affected_by_the_panel_issue():
+    from kg_pilot.crop_repair import MULTI_CROP_FAILURE, PREVIOUS_POLICY, repair_pages
+
+    audit = {
+        "revision":"sha", "status":"needs_review", "repair_policy":PREVIOUS_POLICY,
+        "followup_policy":review.FOLLOWUP_POLICY,
+        "held":[{"page":2, "kind":"cut"}, {"page":3, "kind":"missing"}],
+        "llm_repair":{"pages":[{"page":2, "reason":MULTI_CROP_FAILURE}, {"page":3, "reason":"方案未能解决该页疑点"}]},
+    }
+    assert review.needs_repair(audit, "sha")
+    assert repair_pages(audit) == {2}
+    assert not review.needs_repair({**audit, "held":audit["held"][1:]}, "sha")
+    assert not review.needs_repair({**audit, "repair_policy":review.REPAIR_POLICY}, "sha")
 
 
 def test_new_logos_require_context_and_scientific_evidence_survives(tmp_path,monkeypatch):

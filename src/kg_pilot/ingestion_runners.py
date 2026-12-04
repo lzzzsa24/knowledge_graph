@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 import time
 import uuid
@@ -18,6 +17,7 @@ from pathlib import Path
 from kg_pilot.pipeline import PILOT
 from kg_pilot import qa
 from kg_pilot import llm_provider as llm
+from kg_pilot.codex_subscription import find_codex_cli
 from kg_pilot.qa import protect_secret
 
 BASE_URL = llm.PARATERA_BASE_URL
@@ -225,7 +225,7 @@ def configure_provider(api_key: str, model: str = "", *, reuse_qa_key: bool = Fa
 
 
 def codex_status() -> dict:
-    available = bool(shutil.which("codex"))
+    available = bool(find_codex_cli())
     return {"available": available, "model": CODEX_MODEL, "reasoning_effort": CODEX_REASONING_EFFORT,
             "message": "已检测到 Codex CLI；登录、模型权限与额度在实际执行时验证。" if available else
             "未找到 Codex CLI，请先安装并登录后使用此模式。"}
@@ -532,7 +532,7 @@ def _codex_usage(stdout):
 
 
 def _codex_task(task: str, packet: dict, workdir: Path) -> dict:
-    executable = shutil.which("codex")
+    executable = find_codex_cli()
     if not executable:
         raise RunnerError("未找到 Codex CLI，请安装并登录后重试。")
     # A native executable is required on Windows: do not hand a .cmd/.bat shim

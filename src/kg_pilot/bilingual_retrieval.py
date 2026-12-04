@@ -267,14 +267,16 @@ def _quantity_bridge(intent: str, claims) -> list[Concept]:
 
 def plan_query(query: str, papers=(), claims=()) -> QueryPlan:
     papers = papers if isinstance(papers, dict) else {p["doc_id"]: p for p in papers}
-    # Latest explicit identity supersedes older conversation identities. Without
-    # a new identity, retain user history for ordinary follow-up pronouns.
+    # A new exact title or identifier can change the scope of a follow-up.
+    # A name alias alone can also be a technical term, so keep any exact titles.
     lines = [line for line in query.splitlines() if line.strip()]
     latest = lines[-1] if lines else query
     latest_titles, latest_intent = title_documents(latest, papers)
-    latest_entities = _identity_documents(latest_intent, papers)[0] | _identifier_documents(latest_intent, papers)[0] | latest_titles
-    scope_query = latest if latest_entities else query
-    title_docs, intent = title_documents(scope_query, papers)
+    title_docs, intent = title_documents(query, papers)
+    if latest_titles or _identifier_documents(latest_intent, papers)[0] or (
+        not title_docs and _identity_documents(latest_intent, papers)[0]
+    ):
+        title_docs, intent = latest_titles, latest_intent
     entities, identity_phrases = _identity_documents(intent, papers)
     identifier_docs, identifiers = _identifier_documents(intent, papers)
     entities |= identifier_docs

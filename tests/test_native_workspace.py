@@ -146,6 +146,129 @@ def test_pause_keeps_the_published_generation_and_resumes_both_revisions(tmp_pat
     assert workspace.publish_workspace(tmp_path, rows)["published"] == []
 
 
+def test_text_checkpoint_restores_both_documents_before_multimodal_work(tmp_path, monkeypatch):
+    from lightrag.kg.shared_storage import finalize_share_data
+    import networkx as nx
+    from raganything.document_context import get_document_source
+    from raganything.modalprocessors import EquationModalProcessor
+    from kg_pilot import native_text_checkpoint
+    from kg_pilot.native_vector_storage import StreamingNanoVectorDB
+
+    finalize_share_data()
+    root = lib.directory(tmp_path)
+    active = root / "index-0"
+    lib.save(active / "kv_store_doc_status.json", {})
+    lib.save(active / "kv_store_text_chunks.json", {})
+    nx.write_graphml(nx.Graph(), active / "graph_chunk_entity_relation.graphml")
+    StreamingNanoVectorDB(1024, storage_file=str(active / "vdb_chunks.json")).save()
+    manifest = {"generation": 2, "storage": str(active.relative_to(tmp_path)),
+                "storage_sha256": lib.storage_signature(active), "documents": {}}
+    lib.save(root / "manifest.json", manifest)
+    rows = [{"id": key, "sha256": key, "title": key, "group": 1, "prebuilt": False, "pages": 1}
+            for key in ("alpha", "beta")]
+    lib.save(root / "queue.json", {"documents": rows})
+    for row in rows:
+        job = root / "documents" / row["id"]
+        lib.save(job / "crop-review.json", {})
+        lib.save(job / "mixed-parse.json", {})
+        ready_fixture(job, row["sha256"])
+
+    def items(key):
+        text = [{"type": "text", "page_idx": 0, "text": f"{key} was bonded at 200 degrees."}]
+        return text + [{"type": "equation", "page_idx": 0, "latex": "x=2"}] if key == "beta" else text
+
+    async def pages(pilot, row, *_args, **_options):
+        return {"items": items(row["id"]), "identity": {"policy": "fixture"},
+                "pages": [{"source": "pdf"}], "skipped_decorations": [], "transcription": {}}
+
+    class Encoder:
+        identity = {"device": "cpu"}
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def encode(self, texts):
+            return np.ones((len(texts), 1024), dtype=np.float32)
+
+        def metrics(self):
+            return self.identity
+
+        def close(self):
+            pass
+
+    async def complete(*_, **__):
+        return "entity<|#|>Bonding<|#|>Method<|#|>Attaches terminals.\n<|COMPLETE|>"
+
+    first_attempt = True
+    equation_calls = []
+    visits = Counter()
+    native_app = lib.native_app
+
+    async def describe_equation(processor, *args, **kwargs):
+        source, _ = get_document_source(processor)
+        assert source == items("beta")
+        equation_calls.append(True)
+        return "Equation describes the bonding process.", {
+            "entity_name": "Bonding Equation", "entity_type": "equation", "summary": "Bonding equation."
+        }
+
+    def factory(*args, **kwargs):
+        app = native_app(*args, **kwargs)
+        insert = app.insert_content_list
+        multimodal = app._process_multimodal_content
+
+        async def track(content, *, file_path, doc_id):
+            visits[doc_id] += 1
+            return await insert(content, file_path=file_path, doc_id=doc_id)
+
+        async def interrupt(*args, **kwargs):
+            assert native_text_checkpoint.read_receipt(root)
+            if first_attempt:
+                raise RuntimeError("simulated interruption before multimodal work")
+            return await multimodal(*args, **kwargs)
+
+        app.insert_content_list = track
+        app._process_multimodal_content = interrupt
+        return app
+
+    monkeypatch.setattr(lib, "verify_source", lambda *_: tmp_path / "input.pdf")
+    monkeypatch.setattr(native_pages, "mixed_pages", pages)
+    monkeypatch.setattr(native_embeddings, "NativeEncoder", Encoder)
+    monkeypatch.setattr(lib.SubscriptionHooks, "complete", complete)
+    monkeypatch.setattr(lib, "native_app", factory)
+    monkeypatch.setattr(EquationModalProcessor, "generate_description_only", describe_equation)
+
+    try:
+        assert workspace.publish_workspace(tmp_path, rows)["published"] == []
+        assert lib.read_json(root / "manifest.json") == manifest
+        assert lib.storage_signature(active) == manifest["storage_sha256"]
+        assert native_text_checkpoint.resume_rows(root, list(reversed(rows)), 2) == list(reversed(rows))
+        saved = root / native_text_checkpoint.DIRECTORY
+        docs = lib.read_json(saved / "kv_store_doc_status.json")
+        assert all(not docs[row["id"]].get("multimodal_processed") for row in rows)
+        assert {chunk["full_doc_id"] for chunk in lib.read_json(saved / "kv_store_text_chunks.json").values()} == {"alpha", "beta"}
+        source = saved / "kv_store_text_chunks.json"
+        expected = native_text_checkpoint.identity(root, manifest, rows)
+        original = source.read_bytes()
+        source.write_bytes(b"{}")
+        assert native_text_checkpoint.load(root, expected) is None
+        source.write_bytes(original)
+        lib.save(root / "index-1" / "kv_store_text_chunks.json", {})
+        finalize_share_data()
+        first_attempt = False
+        result = workspace.publish_workspace(tmp_path, rows)
+        assert result["published"] == ["alpha", "beta"], result
+        assert visits == {"alpha": 1, "beta": 1}
+        assert equation_calls == [True]
+        committed = lib.checked_generation(tmp_path, root / "manifest.json")
+        assert committed["generation"] == 3
+        assert committed["documents"]["beta"]["multimodal"] == {"equation": 1}
+        assert lib.read_json(root / "documents/beta/lane-publish.json")["text_checkpoint"] == "resumed"
+        assert not native_text_checkpoint.resume_rows(root, rows, 2)
+    finally:
+        finalize_share_data()
+
+
 def test_queue_pairs_similar_remaining_work_without_losing_skipped_rows(tmp_path, monkeypatch):
     from scripts import run_native_library as runner
 
@@ -189,7 +312,8 @@ def test_queue_pairs_similar_remaining_work_without_losing_skipped_rows(tmp_path
         return {"data": {}}
 
     result, deferred = asyncio.run(runner.ingest_workspace_batches(root, rows, call))
-    assert result == 1 and [item["doc_id"] for item in deferred] == ["held"]
+    assert result == 0
+    assert [item["doc_id"] for item in deferred] == ["held"]
     assert batches == [["anchor", "matching"], ["large", "fresh"]]
 
 

@@ -86,6 +86,15 @@ def test_latest_explicit_identity_supersedes_history(corpus):
     assert "良率" not in plan.intent
 
 
+def test_title_on_separate_line_survives_author_surname_in_technical_term():
+    title = "Material-Mechanistic Interplay in SiCN Wafer Bonding for 3D Integration"
+    papers = {"sicn": {"title": title}, "other": {"authors": ["Alice Bond"]}}
+    question = f"Studies for this question\n{title}\n\nWhat was the post-bond anneal ambient?"
+    plan = plan_query(question, papers)
+    assert plan.title_docs == {"sicn"}
+    assert "post-bond anneal ambient" in plan.intent
+
+
 def test_quantity_bridge_uses_labels_not_numeric_answers_or_quotes():
     claim = {"quantity": "偏振角度_polarization_angle", "value_text": "73 degrees",
              "statement": "任意陈述", "evidence": [{"quote": "Secret answer is 73 degrees."}]}

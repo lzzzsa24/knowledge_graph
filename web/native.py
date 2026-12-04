@@ -5,10 +5,12 @@ import base64
 import hashlib
 import json
 import random
+import re
 import subprocess
 import sys
 import threading
 from functools import lru_cache
+from itertools import zip_longest
 from pathlib import Path
 
 import psutil
@@ -17,12 +19,15 @@ import pymupdf
 from kg_pilot import native_library
 from kg_pilot import decoration_filter
 from kg_pilot import qa
+from kg_pilot import numbered_objects
+from kg_pilot import cross_paper
 from kg_pilot.effective_evidence import FIELD, load_effective_evidence
-from kg_pilot.framework_qa import bind_quotes
+from kg_pilot.framework_qa import MANUAL_PAGE
+from kg_pilot.page_quotes import check_spans, merge_repair, text_blocks
 from kg_pilot.native_pages import page_plan
 from kg_pilot.native_readiness import preflight_receipt
 from kg_pilot.pipeline import read_json
-from kg_pilot.qa import QAError, SYSTEM_PROMPT, _pack_answer_evidence, _requested_papers, normalize_history, validate_answer
+from kg_pilot.qa import QAError, _requested_papers, normalize_history, validate_answer
 from kg_pilot.retrieval import retrieval_model
 
 
@@ -101,7 +106,7 @@ def region_list(pilot, doc_id):
     reviewed = read_json(Path(decoration_filter.__file__).with_name("publication_decorations.json"))
     templates = decoration_filter.visual_templates(reviewed)
     for item in regions:
-        public = {k:v for k,v in item.items() if k not in {"path","footnote"}}
+        public = {k:v for k,v in item.items() if k not in {"path","footnote","grid_text"}}
         if item.get("footnote"):
             note=item["footnote"]
             public["footnote"]=" ".join(note) if isinstance(note,list) else note
@@ -134,12 +139,15 @@ def _indexed_regions(path, sha, modified):
                         "caption":" ".join(captions) if isinstance(captions, list) else str(captions),
                         "path":Path(item["img_path"]), "reason":item.get("reason") or item.get("filter_reason"),
                         "footnote":item.get(kind + "_footnote"),
+                        "grid_text":item.get("table_body"),
                         "preview_source":item.get("preview_source")})
     return regions
 
 
-def region_bytes(pilot, doc_id, digest):
-    _, manifest_path, regions = _document_regions(pilot, doc_id)
+def region_bytes(pilot, doc_id, digest, revision=None):
+    row, manifest_path, regions = _document_regions(pilot, doc_id)
+    if revision is not None and row["sha256"] != revision:
+        raise ValueError("PDF revision mismatch")
     item = next((r for r in regions if r["sha256"] == digest), None)
     if item is None:
         raise FileNotFoundError
@@ -150,6 +158,56 @@ def region_bytes(pilot, doc_id, digest):
     if hashlib.sha256(content).hexdigest() != digest:
         raise ValueError("Crop hash mismatch")
     return content
+
+
+def numbered_targets(pilot, question, papers, documents):
+    requested = numbered_objects.labels(question)
+    if not requested:
+        return []
+    catalog = {d:papers[d] for d in documents if d in papers and papers[d]["sha256"] == documents[d]["sha256"]}
+    targets = []
+    for doc in numbered_objects.ranked_papers(question, catalog):
+        sha = catalog[doc]["sha256"]
+        path = _gallery_path(native_library.directory(pilot), doc, sha)
+        try:
+            regions = _indexed_regions(path, sha, path.stat().st_mtime_ns)
+        except (FileNotFoundError, ValueError):
+            regions = []
+        table_path = pilot / "parsed" / doc / "tables.json"
+        tables = read_json(table_path) if any(k == "table" for k,_ in requested) and table_path.is_file() else []
+        for kind, num in requested:
+            label = ("图 " if kind == "image" else "表 ") + num
+            selected = {}
+            for region in regions:
+                if region["kind"] != kind or region["reason"] or (kind,num) not in numbered_objects.labels(region["caption"], caption=True):
+                    continue
+                # Use the same revision, directory and byte checks as the gallery.
+                try:
+                    image = region_bytes(pilot, doc, region["sha256"], sha)
+                except (OSError, ValueError):
+                    continue
+                grids = numbered_objects.markdown_grids(region["grid_text"]) if kind == "table" else []
+                selected.setdefault(region["page"], []).append(dict(caption=region["caption"], digest=region["sha256"],
+                    image=image, grids=grids, cells=numbered_objects.cell_records(grids)))
+            for table in tables:
+                if table.get("document_sha256") != sha or table.get("doc_id") != doc or (
+                    kind, num) not in numbered_objects.labels(table.get("table_label") or table.get("table_caption"), caption=True):
+                    continue
+                grid = [table.get("columns") or [], *(table.get("rows") or [])]
+                if not grid[0] or any(len(r)!=len(grid[0]) for r in grid):
+                    continue
+                items = selected.setdefault(table["pdf_page"], [])
+                if not items:
+                    items.append(dict(caption=table.get("table_caption") or label))
+                if len(items) == 1:
+                    items[0].update(grids=[grid], cells=numbered_objects.cell_records([grid], table.get("cell_bboxes")))
+            if not selected:
+                for n, caption in numbered_objects.caption_pages(pilot/"parsed"/doc/"elements.jsonl", doc, sha, (kind,num)):
+                    selected[n] = [dict(caption=caption)]
+            for page, items in selected.items():
+                for item in items:
+                    targets.append(dict(doc_id=doc, pdf_page=page, label=label, kind=kind, **item))
+    return targets
 
 
 def _paper_elapsed(job, sha, lane, published, observed):
@@ -269,7 +327,7 @@ def status(pilot, *, progress=False):
     with _control_lock:
         if _commands.get("pause") and _commands["pause"].poll() is None:
             phase = "pausing"
-        elif phase in {"paused", "idle", "pass_complete", "interrupted"} and _commands.get("resume") and _commands["resume"].poll() is None:
+        elif phase in {"paused", "idle", "pass_complete", "waiting_for_review", "needs_attention", "interrupted"} and _commands.get("resume") and _commands["resume"].poll() is None:
             phase = "starting"
     docs = manifest["documents"]
     active = [lane for lane in state.get("queue_lanes", []) if lane.get("doc_id") not in docs
@@ -307,7 +365,7 @@ def status(pilot, *, progress=False):
         finish = None
         if phase in {"running","pausing","waiting_for_subscription_reset"}:
             finish = observed
-        elif scheduler.get("status") in {"pass_complete","paused","needs_attention"}:
+        elif scheduler.get("status") in {"pass_complete","paused","needs_attention","waiting_for_review"}:
             finish = scheduler.get("at")
         if not selection and phase not in {"running","pausing","waiting_for_subscription_reset"}:
             for name in ("selected-progress.json","crop-progress.json"):
@@ -362,7 +420,7 @@ def document_graph(pilot, doc):
 
 
 _SEARCH_LOCK = threading.Lock()
-_ANSWER_LOCK = threading.Lock()
+PDF_LOCK = threading.Lock()
 
 
 def search(pilot, query, limit, *, doc_ids=None):
@@ -370,7 +428,7 @@ def search(pilot, query, limit, *, doc_ids=None):
         return native_library.search(pilot, query, limit, encoder=retrieval_model(), doc_ids=doc_ids)
 
 
-def source_pages(pilot, hits, *, with_images=True):
+def source_pages(pilot, hits, *, with_images=True, page_limit=6, with_quote_blocks=True, visual_pages=()):
     pages, images, seen, pdf_bytes = [], {}, set(), {}
     reading_copies = {}
     view = load_effective_evidence(pilot)
@@ -384,7 +442,7 @@ def source_pages(pilot, hits, *, with_images=True):
             if hashlib.sha256(raw).hexdigest() != hit["pdf_sha256"]:
                 raise QAError("原 PDF 版本已变更，请更新索引再提问。")
             pdf_bytes[doc] = raw
-        with pymupdf.open(stream=pdf_bytes[doc], filetype="pdf") as pdf:
+        with PDF_LOCK, pymupdf.open(stream=pdf_bytes[doc], filetype="pdf") as pdf:
             for n in range(hit["page"], min(hit["page_end"], len(pdf)) + 1):
                 if (doc, n) in seen:
                     continue
@@ -395,19 +453,23 @@ def source_pages(pilot, hits, *, with_images=True):
                     if doc not in reading_copies:
                         reading_copies[doc] = page_plan(pilot / "parsed" / doc, {"sha256": hit["pdf_sha256"], "pages": len(pdf)})
                     body = reading_copies[doc][n - 1]
-                    if not body:
+                    if not body and (doc, n) not in visual_pages:
                         continue
                 source = view.source({"doc_id": doc, "title": hit["title"], "pdf_page": n,
                                       "pdf_sha256": hit["pdf_sha256"], "text": body,
                                       "evidence_id": f"{doc}:page:{n}", "framework_page": True})
                 if any(q.get("status") == "stale" for q in source.get(FIELD, [])):
                     continue
+                if with_quote_blocks:
+                    source["reading_order"] = page.get_text().strip() or body
+                    source["quote_blocks"] = text_blocks(page)
+                    source["page_transform"] = (tuple(page.rotation_matrix), page.rect.width, page.rect.height)
                 pages.append(source)
-                if with_images:
+                if with_images and len(images) < 6:
                     scale = 1400 / max(page.rect.width, page.rect.height)
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
                     images[doc, n] = base64.b64encode(pix.tobytes("jpeg", jpg_quality=85)).decode("ascii")
-                if len(pages) == 6:
+                if page_limit is not None and len(pages) == page_limit:
                     return pages, images
     return pages, images
 
@@ -422,42 +484,502 @@ def idea_sources(pilot, focus, count):
         scope = {doc for doc, _ in selected}
         focus = "；".join(row["title"] for _, row in selected)
     hits = search(pilot, focus, 10, doc_ids=scope)["hits"]
-    pages, _ = source_pages(pilot, hits, with_images=False)
+    pages, _ = source_pages(pilot, hits, with_images=False, with_quote_blocks=False)
     return pages, focus
 
 
-def answer(pilot, question, history, *, channel="subscription"):
-    if not _ANSWER_LOCK.acquire(blocking=False):
-        raise QAError("已有一条原生索引问答正在生成，请稍后重试。")
+_NATIVE_PROMPT = """用中文先回答用户当前的问题。利用检索到的知识图谱和论文片段，区分试验对象、条件、阶段、数值及单位。
+即使没有可定位的 PDF 原页，也回答能确定的定义、原理、工程取舍或诊断思路。明确区分框架材料中的陈述和补充的通用知识。
+框架图谱若已明确给出对象、数值和条件，即使另附的 PDF 页不含该段，也应按框架材料报告并标注【原页未定位】。
+论文特有的数据、图表读数、实验结论或逐字引文只能按实际提供的材料陈述；遇到冲突应说明，不编造数值、作者或来源。
+仅输出一个 JSON 对象，包含 answer、answerability（supported、partial 或 insufficient）和 quotes。
+只在有对应原页的论断后使用本轮提供的 [S编号]，每个编号在 quotes 中给出该页的 1 至 4 个连续原文短引，每段 4 至 350 字符。保留原文语言。
+仅由框架片段支持且没有原页的论断在相关段末写【原页未定位】。补充的通用解释明确写为通用知识。无可用编号时 quotes 返回空对象，不填写页码或借用历史编号。
+answerability 按问题的实质内容能回答多少填写；仅缺页码不降低该字段。
+优先复制能支持所述事实的最短完整短语或句子，保留数字、单位和实验条件。分散在页内不同位置的依据分别摘录。
+框架上下文
+{context_data}"""
+
+
+def _retrieved_crop(pilot, doc, page, sha, digest, with_images):
+    path = _gallery_path(native_library.directory(pilot), doc, sha)
     try:
-        status, connection, key = qa.generation_settings(channel)
-        history = normalize_history(history)
-        allowed = _requested_papers(question)
-        if allowed is not None:
-            history = []
-        previous = [m["content"] for m in history if m["role"] == "user"][-1:]
-        result = search(pilot, "\n".join([*previous, question]), 10, doc_ids=allowed)
-        pages, images = source_pages(pilot, result["hits"], with_images=channel == "subscription")
-        sources, contexts, attachments, count = _pack_answer_evidence([], pages, images)
-        response = {"provider": status["provider"], "model": status["model"], "warnings": [], "sources": [],
-                    "retrieval": {"mode": "native", "pages": count, "generation": result["generation"]}}
-        if not sources:
-            return {**response, "answerability": "insufficient", "answer": "已发布索引中未找到可以核对原文短引的 PDF 页。"}
-        instruction = SYSTEM_PROMPT + ("\n正文用 [S编号] 引用，页码由界面显示。JSON 另含 quotes 对象："
-            "每个被引用的编号对应从同一编号的 text 中逐字复制的 1 至 4 个连续短引，每段 4 至 350 字符。"
-            "有附图时结合原页图核对数据、单位和图表。")
-        payload = json.dumps({"question": question, "evidence": contexts}, ensure_ascii=False)
-        messages = [{"role": "system", "content": instruction}, *history,
-                    {"role": "user", "content": [{"type": "text", "text": payload}, *attachments] if attachments else payload}]
-        raw = qa.generate_completion(connection, key, {"model": status["model"], "messages": messages, "stream": False})
-        choice = raw["choices"][0]
-        if choice.get("finish_reason") == "length":
-            raise QAError("模型回答已被截断，请缩小问题范围后重试。")
-        content = choice["message"]["content"]
-        validated = validate_answer(content, sources)
-        bind_quotes(content, validated, sources)
-        cited = [{k: source[k] for k in ("id", "title", "doc_id", "pdf_page", "pdf_sha256", "verified_quote")}
-                 for source in sources if "verified_quote" in source]
-        return {**response, **validated, "sources": cited}
-    finally:
-        _ANSWER_LOCK.release()
+        regions = _indexed_regions(path, sha, path.stat().st_mtime_ns)
+        region = next((r for r in regions if r["sha256"] == digest and r["page"] == page and not r["reason"]), None)
+        if region is None:
+            return None
+        image = region_bytes(pilot, doc, digest, sha) if with_images else None
+    except (OSError, ValueError):
+        return None
+    kind, caption = region["kind"], region["caption"]
+    labels = numbered_objects.labels(caption, caption=True)
+    label = {"image": "图", "table": "表", "equation": "公式"}[kind]
+    label += " " + labels[0][1] if labels and labels[0][0] == kind else ""
+    grids = numbered_objects.markdown_grids(region["grid_text"]) if kind == "table" else []
+    return dict(doc_id=doc, pdf_page=page, kind=kind, label=label, caption=caption, digest=digest,
+                image=image, cells=numbered_objects.cell_records(grids))
+
+
+def _page_supplement(question, system, locators, papers, documents, pilot, with_images, targets=(), comparisons=(),
+                     native_sources=None, scoped_doc=None):
+    import tiktoken
+    from kg_pilot.bilingual_retrieval import plan_query
+
+    # Read only the framework's reference list. Arbitrary strings in a paper
+    # cannot add a document to the evidence set.
+    if native_sources is None:
+        # Older callers supply the native formatted prompt only. Never parse
+        # source-looking strings outside its final reference list.
+        _, heading, refs = system.rpartition("Reference Document List (")
+        native_sources = [dict(location=locators[key], reference=ref, graph=False, crop=None)
+                          for ref, key in re.findall(r"^\[(\d+)\] (KGREF\d+)\s*$", refs, re.M)
+                          if heading and key in locators]
+    hits, ranges = [], []
+    for target in targets:
+        doc, n = target["doc_id"], target["pdf_page"]
+        paper = papers[doc]
+        if not any(h["doc_id"] == doc and h["page"] == n for h in hits):
+            hits.append(dict(doc_id=doc, pdf_sha256=documents[doc]["sha256"], pdf=paper["local_path"],
+                             title=paper["title"], page=n, page_end=n, chunk_id="numbered-object"))
+    # Interleave subjects before the model's page-image and text budgets are spent.
+    for entries in zip_longest(*(item["pages"] for item in comparisons)):
+        for entry in entries:
+            if entry:
+                doc, n = entry
+                hits.append(dict(doc_id=doc, pdf_sha256=documents[doc]["sha256"], pdf=papers[doc]["local_path"],
+                                 title=papers[doc]["title"], page=n, page_end=n, chunk_id="comparison"))
+    graph_targets = []
+    known_crops = {t.get("digest") for t in targets}
+    for origin in native_sources:
+        doc, start, end, chunk = origin["location"]
+        if doc not in documents:
+            continue
+        paper = papers[doc]
+        if paper["sha256"] != documents[doc]["sha256"]:
+            raise QAError("目录中的原件版本与已发布索引不一致。")
+        path = Path(paper["local_path"])
+        if not path.is_absolute() and not path.is_file():
+            path = pilot / "collection" / (doc + ".pdf")
+        hits.append({"doc_id": doc, "pdf_sha256": paper["sha256"], "pdf": path, "title": paper["title"],
+                     "page": start, "page_end": end, "chunk_id": chunk, "graph_source": origin["graph"]})
+        ref = origin["reference"]
+        ranges.append((ref or "图谱来源", doc, start, end))
+        digest = origin["crop"]
+        if digest and digest not in known_crops and len(graph_targets) < 3 and start == end:
+            crop = _retrieved_crop(pilot, doc, start, paper["sha256"], digest, with_images)
+            if crop:
+                graph_targets.append(crop)
+                known_crops.add(digest)
+    supplemental_pages = set()
+    if scoped_doc and native_sources and hits:
+        # When native hits already cover at least half of a named paper, give
+        # its first missing pages a small share of the existing context budget.
+        covered = {n for hit in hits for n in range(hit["page"], hit["page_end"] + 1)}
+        missing = sorted(set(range(1, documents[scoped_doc]["pages"] + 1)) - covered)
+        if len(missing) <= len(covered):
+            origin = hits[0]
+            hits.extend(dict(origin, page=n, page_end=n, chunk_id="scoped-paper-page", graph_source=False)
+                        for n in missing[:3])
+            supplemental_pages.update((scoped_doc, n) for n in missing[:3])
+    page_images_needed = not targets or any(not t.get("image") and not t.get("cells") for t in targets)
+    visual_pages = {(t["doc_id"], t["pdf_page"]) for t in (*targets, *graph_targets) if t.get("image") or t.get("cells")}
+    pages, images = source_pages(pilot, hits, with_images=with_images and page_images_needed, page_limit=None,
+                                 visual_pages=visual_pages)
+    numbers = {}
+    for i, page in enumerate(pages, 1):
+        page["id"] = f"S{i}"
+        numbers[page["doc_id"], page["pdf_page"]] = page["id"]
+    mapping = ["框架片段引用与可核对原页的对应关系"]
+    focus_by_page = {}
+    for item in comparisons:
+        labels = []
+        for doc, n in item["pages"]:
+            if (doc, n) in numbers:
+                labels.append(f"{numbers[doc,n]} {papers[doc]['title']} · PDF {n}")
+                focus_by_page.setdefault((doc, n), set()).update(re.findall(r"[a-z0-9-]{3,}", item["lookup"].casefold()))
+        mapping.append(f"比较对象 {item['identity']} 的候选原页：" + ("；".join(labels) or "未找到"))
+    if comparisons:
+        mapping.append("逐个比较对象核对来源并分别引用。确认作者、样品及研究归属；参考文献列表不能证明被引论文的结果。缺少某一侧的实证时请注明并用 partial。")
+    for ref, doc, start, end in ranges:
+        ids = [numbers[doc, n] for n in range(start, end + 1) if (doc, n) in numbers]
+        mapping.append(f"{ref} → {papers[doc]['title']} " + " ".join(ids))
+    tokenizer = tiktoken.get_encoding("o200k_base")
+    encode = tokenizer.encode_ordinary
+    header = "\n".join(mapping)
+    budget = max(0, 8000 - len(encode(system + header)) - 70)
+    terms = {term.casefold() for c in plan_query(question).concepts for term in c.phrases}
+    terms.update(re.findall(r"[a-z0-9][a-z0-9.-]+", question.casefold()))
+    supplemental_focus = set()
+    if supplemental_pages:
+        # A trailing question often asks for conditions omitted by result pages.
+        last_question = re.split(r"[?？。]", question.rstrip().rstrip("?？。"))[-1]
+        supplemental_focus = {term.casefold() for c in plan_query(last_question).concepts for term in c.phrases}
+    excerpts, attachments = [], []
+    for index, page in enumerate(pages):
+        # Give each returned physical page some room; favor verbatim windows
+        # containing the terms of the question. The full page verifies quotes.
+        source_id = page["id"]
+        text = page["text"]
+        windows = [text[i:i + 1500] for i in range(0, len(text), 1100)]
+        limits = " ".join(q["usage_limit"] for q in page.get(FIELD, []) if q.get("usage_limit"))
+        page_key = (page["doc_id"], page["pdf_page"])
+        focus = supplemental_focus if page_key in supplemental_pages else set()
+        page_terms = terms | focus | focus_by_page.get(page_key, set())
+        best = max(windows, key=lambda w: (sum(t in w.casefold() for t in focus),
+                                           sum(t in w.casefold() for t in page_terms)), default="")
+        excerpt = tokenizer.decode(encode(f"[{source_id}] {limits}\n{best}")[:budget // (len(pages) - index)])
+        excerpts.append(excerpt)
+        budget -= len(encode(excerpt))
+        img = images.get((page["doc_id"], page["pdf_page"]))
+        if img and not targets and (page["doc_id"], page["pdf_page"]) not in visual_pages and len(attachments) < 2 * (6 - len(graph_targets)):
+            attachments.extend([{"type": "text", "text": f"[{source_id}] {page['title']}"},
+                                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + img}}])
+    by_page = {(p["doc_id"],p["pdf_page"]):p for p in pages}
+    extras = []
+    for t in (*targets, *graph_targets):
+        original = by_page.get((t["doc_id"], t["pdf_page"]))
+        if not original:
+            continue
+        sid = f"S{len(pages)+1}"
+        visual = {k:t[k] for k in ("label","kind","caption","digest") if k in t}
+        source = dict(original, id=sid, visual=visual, cells=t.get("cells", {}))
+        # Send only cells actually offered to the model; the backend builds the
+        # selected cell from local values rather than accepting returned coordinates.
+        lines = []
+        cell_budget = 6000
+        offered = {}
+        for cell_id, cell in source["cells"].items():
+            entry = f"{cell_id} {cell['row_label']} | {cell['column']} | {cell['value']}"
+            if len(entry) > cell_budget:
+                break
+            offered[cell_id] = cell
+            lines.append(entry)
+            cell_budget -= len(entry)
+        source["cells"] = offered
+        full_page = images.get((t["doc_id"], t["pdf_page"])) if not t.get("image") else None
+        visual["image_sent"] = bool(with_images and len(attachments) < 12 and (t.get("image") or full_page))
+        pages.append(source)
+        extras.append(f"[{sid}] {original['title']} · {t['label']} · {t['caption']}\n" + "\n".join(lines))
+        if visual["image_sent"]:
+            visual["image_kind"] = "crop" if t.get("image") else "page"
+            url = ("data:image/jpeg;base64," + full_page) if full_page else (
+                "data:image/png;base64," + base64.b64encode(t["image"]).decode())
+            attachments.extend([{"type":"text", "text":f"[{sid}] {t['label']} · {t['caption']}"},
+                                {"type":"image_url","image_url":{"url":url}}])
+    if extras:
+        excerpts.extend(["以下编号直接对应图或表，回答其读数时使用该编号。图中估读值注明约数。"
+                         "未收到图片时只能使用给出的图注、原文和单元格，勿猜测图中数值。"
+                         "图表编号允许省略逐字短引。引用表内数值时在 JSON 的 cells 对象中按来源编号列出对应的单元格 ID，"
+                         '例如 "cells":{"S8":["G1R2C3"]}。', *extras])
+    return pages, header + "\n" + "\n".join(excerpts), attachments, hits
+
+
+def _quote_map(quotes, cited_ids=()):
+    if not isinstance(quotes, list):
+        return quotes
+    grouped = {}
+    for item in quotes:
+        if isinstance(item, str):
+            labelled = re.fullmatch(r"\s*\[(S\d+)\]\s*[:：]\s*(.+)", item, re.S)
+            if labelled:
+                key, value = labelled.groups()
+            elif len(cited_ids) == 1:
+                key, value = next(iter(cited_ids)), item
+            else:
+                continue
+        elif not isinstance(item, dict):
+            continue
+        elif len(item) == 1:
+            key, value = next(iter(item.items()))
+        else:
+            key, value = item.get("source", item.get("reference_id", item.get("id"))), item.get("text")
+        if not isinstance(key, str):
+            continue
+        grouped.setdefault(key, []).extend(value if isinstance(value, list) else [value])
+    return grouped
+
+
+def _completion(status, connection, key, messages, stage, trace):
+    payload = {"model": status["model"], "messages": messages, "stream": False}
+    if connection.get("provider_id") == "paratera" and "v4" in status["model"].lower():
+        payload.update(temperature=0, max_tokens=4096, thinking={"type": "disabled"},
+                       response_format={"type": "json_object"})
+    raw = qa.generate_completion(connection, key, payload)
+    choice = raw["choices"][0]
+    if trace is not None:
+        trace.setdefault("calls", []).append({"stage": stage, "messages": messages,
+            "usage": raw.get("usage"), "raw": choice["message"]["content"]})
+    if choice.get("finish_reason") == "length":
+        raise QAError("模型回答已被截断。")
+    return choice["message"]["content"]
+
+
+def verified_answer(content, sources, question, status, connection, key, trace=None, *, suggest_title=False, bind_names=True, region_sources=(), supplemental_sources=()):
+    if bind_names and any(s.get("visual") for s in sources):
+        try:
+            raw = json.loads(re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", content.strip().lstrip("\ufeff").strip(), flags=re.I))
+        except ValueError:
+            raw = None
+        if isinstance(raw, dict) and isinstance(raw.get("answer"), str):
+            raw["answer"] = numbered_objects.link_named_objects(raw["answer"], sources)
+            content = json.dumps(raw, ensure_ascii=False)
+    validated = validate_answer(content, sources, allow_unknown_citations=True, require_citations=False,
+                                include_title=suggest_title)
+    answer = validated["answer"] = MANUAL_PAGE.sub(lambda m: m[0] + "【页码未经核验】", validated["answer"])
+    body = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip().lstrip("\ufeff").strip(), flags=re.I))
+    used = dict.fromkeys(re.findall(r"\[(S\d+)\]", answer))
+    used.update(dict.fromkeys(supplemental_sources))
+    quotes = _quote_map(body.get("quotes"), used)
+    checks = {p["id"]: check_spans(quotes.get(p["id"]) if isinstance(quotes, dict) else None, p)
+              for p in sources if p["id"] in used}
+    failed = [p for p in sources if p["id"] in checks and p["id"] not in region_sources and not (p.get("visual") and not checks[p["id"]]) and
+              (not checks[p["id"]] or not all(s["matched"] for s in checks[p["id"]]))]
+    if failed:
+        import tiktoken
+        encoder = tiktoken.get_encoding("o200k_base")
+        pages = []
+        for p in failed:
+            spans = checks[p["id"]]
+            page = {"id": p["id"], "text": encoder.decode(encoder.encode_ordinary(p["text"])[:7800 // len(failed)])}
+            if spans:
+                page["unmatched_slots"] = {str(i): span["text"] for i, span in enumerate(spans, 1) if not span["matched"]}
+            pages.append(page)
+        messages = [{"role": "system", "content":
+            '为已有回答核对引文。只输出 JSON，例如 {"quotes":{"S1":["verbatim text"]}}。'
+            '带 unmatched_slots 的来源只修列出的槽位，返回 {"quotes":{"S1":{"2":"替换第2段的连续原文"}}}；'
+            '无法为该槽位的陈述找到依据时留空。'
+            '对每个编号，找出该物理页中直接支持对应陈述的1至4条连续原文，每条4至350字符。'
+            '表格可分成几条连续短引。该页不能支持陈述就返回空数组。不得改写答案、替换页码或拼接原文。'},
+            {"role": "user", "content": json.dumps({"question": question, "answer": answer,
+                                                    "pages": pages}, ensure_ascii=False)}]
+        try:
+            corrected = _completion(status, connection, key, messages, "quote_check", trace)
+            quotes = _quote_map(json.loads(corrected)["quotes"], [p["id"] for p in failed])
+        except (QAError, KeyError, IndexError, TypeError, ValueError):
+            # The optional repair cannot invalidate a match from the first pass.
+            quotes = {}
+        for p in failed:
+            sid = p["id"]
+            checks[sid] = merge_repair(checks[sid], quotes.get(sid) if isinstance(quotes, dict) else None, p)
+
+    cited, issues = [], []
+    for source in sources:
+        sid = source["id"]
+        if sid not in checks:
+            continue
+        spans = checks[sid]
+        ref = {k: source[k] for k in ("id", "title", "doc_id", "pdf_page", "pdf_sha256")}
+        ref["quote_checks"] = spans
+        matched = [s["text"] for s in spans if s["matched"]]
+        if source.get("visual"):
+            vis = dict(source["visual"])
+            ids = body.get("cells", {})
+            picked = ids.get(sid, []) if isinstance(ids, dict) else []
+            picked = [picked] if isinstance(picked, str) else picked
+            ids_valid = isinstance(picked, list) and all(isinstance(k,str) and k in source["cells"] for k in picked)
+            vis["cells"] = [dict(source["cells"][k], id=k) for k in dict.fromkeys(
+                k for k in (picked if isinstance(picked,list) else []) if isinstance(k,str) and k in source["cells"])]
+            if not ids_valid:
+                vis["cell_warning"] = "有单元格编号未匹配到此表。"
+            elif source["cells"] and not vis["cells"]:
+                vis["cell_warning"] = "本次回答只定位到表格，未指定单元格。"
+            for cell in vis["cells"]:
+                box = cell.pop("pdf_bbox", None)
+                if box and source.get("page_transform"):
+                    matrix,w,h = source["page_transform"]
+                    rect = (pymupdf.Rect(box) * pymupdf.Matrix(*matrix)) & pymupdf.Rect(0,0,w,h)
+                    if not rect.is_empty:
+                        cell["box"] = [v/size for v,size in zip(rect,(w,h,w,h))]
+            ref["visual"] = vis
+            if matched:
+                ref["verified_quote"] = "\n…\n".join(matched)
+            if len(matched) < len(spans):
+                ref["quote_issue"] = "partial_quote" if matched else "unmatched_quote"
+            cited.append(ref)
+            continue
+        if sid in region_sources:
+            ref["page_region"] = True
+        if matched or sid in region_sources:
+            ref["verified_quote"] = "\n…\n".join(matched)
+            if len(matched) < len(spans):
+                ref["quote_issue"] = "partial_quote"
+            cited.append(ref)
+        else:
+            issues.append({**ref, "quote_issue": "unmatched_quote"})
+    known_ids = {s["id"] for s in sources}
+    issues.extend({"id": sid, "quote_issue": "unknown_source"}
+                  for sid in used if sid not in known_ids)
+    return {**validated, "sources": cited, "citation_issues": issues}
+
+
+def _claim_markers(body, claims, links, issues, pages):
+    by_claim = {}
+    for link in links:
+        by_claim.setdefault(link["n"], {})[link["id"]] = None
+    missing = {issue.get("n") for issue in issues}
+    text = body
+    pending = {}
+    unresolved = 0
+    unlinked = []
+    for claim in reversed(claims):
+        n = claim["n"]
+        if n in by_claim:
+            labels = "".join(f"[{sid}]" for sid in by_claim[n])
+        elif claim["hints"]:
+            labels = "".join(f"【候选:{sid}】" for sid in claim["hints"])
+            for sid in claim["hints"]:
+                source = pages[sid]
+                pending[sid] = {key:source[key] for key in
+                                ("id", "title", "doc_id", "pdf_page", "pdf_sha256", "visual") if key in source}
+            unresolved += 1
+        elif n in missing:
+            labels = "【此处引文未核验】"
+            unresolved += 1
+        else:
+            unlinked.append(body[claim["start"]:claim["end"]])
+            continue
+        offset = claim["end"]
+        text = text[:offset] + labels + text[offset:]
+    return text, list(pending.values()), unresolved, list(reversed(unlinked))
+
+
+def answer(pilot, question, history, *, channel="subscription", allowed_docs=None, index_pilot=None, trace=None,
+           model=None, suggest_title=False, on_body=None):
+    from web import anchored_citations, citation_review
+    from kg_pilot.native_query import QUERY_ENGINE, reader
+    from lightrag.prompt import PROMPTS
+
+    status, connection, key = qa.generation_settings(channel, model) if model else qa.generation_settings(channel)
+    history = normalize_history(history)
+    allowed = _requested_papers(question)
+    if allowed is not None:
+        history = []
+    index_pilot = index_pilot or pilot
+    manifest = read_json(native_library.directory(index_pilot) / "manifest.json")
+    documents = {doc: row for doc, row in manifest["documents"].items()
+                 if (allowed is None or doc in allowed) and (allowed_docs is None or doc in allowed_docs)}
+    papers = {r["doc_id"]: r for r in read_json(pilot / "catalog/papers.json")}
+    query = qa.follow_up_query(question, history, connection, key, status["model"]) if documents else question
+    if trace is not None:
+        trace["retrieval_query"] = query
+    comparisons = []
+    if cross_paper.comparison_candidate(query, (), len(documents)):
+        messages = [{"role": "system", "content": cross_paper.PLAN_INSTRUCTION}, {"role": "user", "content": query}]
+        facets = cross_paper.subjects(_completion(status, connection, key, messages, "comparison_plan", trace))
+        if facets:
+            comparisons = cross_paper.evidence(index_pilot, manifest, documents, papers, facets)
+            if trace is not None:
+                trace["comparison_subjects"] = comparisons
+    targets = numbered_targets(pilot, query, papers, documents)
+    scoped_doc = None
+    if not comparisons and allowed is None and not re.search(r"跨文献|其他研究|其他论文|other (?:papers|studies)", question, re.I):
+        from kg_pilot.bilingual_retrieval import plan_query
+        plan = plan_query(question, {d:papers[d] for d in documents if d in papers})
+        if len(plan.title_docs) == 1:
+            scoped_doc, = plan.title_docs
+            documents = {d:documents[d] for d in plan.title_docs}
+            targets = [t for t in targets if t["doc_id"] in documents]
+    sources = []
+    evidence_for_links = None
+    failure = []
+    response = {"provider": status["provider"], "model": status["model"], "warnings": [], "sources": [],
+                "retrieval": {"mode": "native", "engine": QUERY_ENGINE, "pages": 0,
+                              "generation": manifest["generation"]}}
+
+    def complete(prompt, system, previous, locators, *, framework_context=True, native_sources=None):
+        nonlocal evidence_for_links
+        try:
+            attachments = []
+            if system:
+                pages, supplement, attachments, hits = _page_supplement(
+                    query, system, locators, papers, documents, pilot, channel == "subscription", targets, comparisons,
+                    native_sources=native_sources, scoped_doc=scoped_doc)
+                sources[:] = pages
+                response["retrieval"]["pages"] = len({(p["doc_id"],p["pdf_page"]) for p in pages})
+                if trace is not None:
+                    trace.update(hits=[{k: v for k, v in h.items() if k != "pdf"} for h in hits],
+                                 pages=[(p["id"], p["doc_id"], p["pdf_page"]) for p in pages])
+                    trace["visuals"] = [{**p["visual"],"id":p["id"],"doc_id":p["doc_id"],"page":p["pdf_page"]}
+                                        for p in pages if p.get("visual")]
+                basis = "original_pages" if pages else "framework_context" if framework_context else "general_knowledge"
+                response["retrieval"]["answer_basis"] = basis
+                if not pages:
+                    supplement = ("本轮没有可引用的物理页编号。请根据所提供的框架上下文作答，标明未定位的部分。"
+                                  if framework_context else "本轮在限定范围内没有取得可用于回答的检索材料。"
+                                  "可回答通用原理并说明具体研究的哪些信息无法确认。不要暗示答案来自某篇论文。")
+                prompt = question + "\n\n" + supplement
+            messages = ([{"role": "system", "content": system}] if system else []) + previous
+            messages.append({"role": "user", "content": [{"type": "text", "text": prompt}, *attachments]
+                             if attachments else prompt})
+            if on_body and system:
+                messages = anchored_citations.body_messages(messages, previous)
+                evidence_for_links = messages[-1]["content"]
+            return _completion(status, connection, key, messages, "answer" if system else "keywords", trace)
+        except Exception as exc:
+            failure.append(exc)
+            raise
+
+    instruction = _NATIVE_PROMPT
+    if history:
+        instruction += "\n\n" + qa.CURRENT_QUESTION_RULE
+    if suggest_title and not on_body:
+        instruction += qa.TITLE_INSTRUCTION
+    content = reader.query(index_pilot, manifest, documents, query, history, complete, instruction) if documents else PROMPTS["fail_response"]
+    if failure:
+        raise failure[0]
+    if content == PROMPTS["fail_response"]:
+        content = complete(question, instruction.replace("{context_data}", "框架未返回上下文。"), history, {},
+                           framework_context=False)
+    if not isinstance(content, str) or not content.strip():
+        raise QAError("框架原生查询未返回答案，请检查索引与生成服务。")
+    if on_body:
+        by_id = {p["id"]: p for p in sources}
+        content, claims, invalid = anchored_citations.parse_draft(content, by_id)
+        response["retrieval"]["citation_mode"] = "claim_hints"
+        preview = {**response, "answer": content, "answerability": "unassessed", "citation_issues": []}
+        on_body(preview)
+        try:
+            audit = citation_review.review(pilot, question, content, claims, by_id, evidence_for_links,
+                anchored_citations.expansion_scope(question, documents), papers,
+                lambda msgs, stage: _completion(status, connection, key, msgs, stage, trace))
+            links, rejected = audit["links"], audit["rejected"]
+            sources[:] = by_id.values()
+            response["retrieval"]["pages"] = len({(p["doc_id"],p["pdf_page"]) for p in sources})
+            response["retrieval"]["added_pages"] = audit["added"]
+            response["warnings"].extend(audit["warnings"])
+            quotes, cells = {}, {}
+            for link in links:
+                sid = link["id"]
+                if link.get("quote"):
+                    quotes.setdefault(sid, []).append(link["quote"])
+                if link.get("cell"):
+                    cells.setdefault(sid, []).append(link["cell"])
+            display, pending, unresolved, unlinked = _claim_markers(content, claims, [l for l in links if not l.get("supplement")], invalid + rejected, by_id)
+            formatted = json.dumps(dict(answer=display, quotes=quotes, cells=cells), ensure_ascii=False)
+            regions = {l["id"] for l in links if l.get("region", {}).get("kind") == "page"}
+            verified = verified_answer(formatted, sources, question, status, connection, key, trace,
+                                       bind_names=False, region_sources=regions,
+                                       supplemental_sources={l["id"] for l in links if l.get("supplement")})
+            guidance = [{"text":content[claims[t["n"]-1]["start"]:claims[t["n"]-1]["end"]], **t} for t in audit["advice"]]
+            verified.update(original_answer=content, citation_links=links, citation_candidates=pending,
+                            unlinked_passages=unlinked, engineering_advice=guidance)
+            if unresolved:
+                response["warnings"].append(f"有 {unresolved} 处陈述的候选引用未通过原页核对。")
+            elif invalid or rejected:
+                response["warnings"].append("已略去未匹配的候选引用。")
+        except Exception:
+            display, pending, _, unlinked = _claim_markers(content, claims, [], invalid, by_id)
+            return {**preview, "original_answer": content, "answer": display, "citation_candidates": pending, "unlinked_passages": unlinked,
+                    "warnings": ["引用核验未完成，正文已保留。"]}
+    else:
+        verified = verified_answer(content, sources, question, status, connection, key, trace, suggest_title=suggest_title)
+    basis = response["retrieval"].get("answer_basis")
+    if basis == "framework_context":
+        response["warnings"].append("本轮提供了框架检索上下文，引用尚未定位到 PDF 原页。")
+    elif basis == "general_knowledge":
+        response["warnings"].append("本轮没有检索到可用材料，回答中的通用解释未经本库文献核对。")
+    elif not verified["sources"] and not verified["citation_issues"]:
+        response["warnings"].append("本轮找到了候选原页，回答未给出可核验的原文引用。")
+    if comparisons and not cross_paper.covers_subjects(comparisons, verified["sources"]):
+        response["warnings"].append("未能把已核验的原页引用分别对应到每个比较对象，请检查各项来源。")
+    return {**response, **verified}

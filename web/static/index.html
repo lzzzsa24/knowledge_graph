@@ -8,7 +8,7 @@
     // Apply the saved theme before first paint to avoid a light/dark flash.
     try { const t = localStorage.getItem("kg-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (_) {}
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=20261122ui1">
+  <link rel="stylesheet" href="/static/styles.css?v=20261201practical">
 </head>
 <body>
   <div class="shell">
@@ -39,6 +39,7 @@
         <a href="#/library" data-route="library"><svg viewBox="0 0 24 24"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>文献库</a>
         <a href="#/search" data-route="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>全文检索</a>
         <a href="#/ingestion" data-route="ingestion"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 14v6h16v-6"/></svg>文献入库</a>
+        <a href="#/evaluation" data-route="evaluation"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="m9 13.5 2 2 4-4.5"/></svg>问答对照</a>
         <a href="#/report" data-route="report"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg>项目概况</a>
       </nav>
       <div class="sidebar-foot" id="sidebar-foot">
@@ -68,6 +69,7 @@
   <script src="/static/ingestion.js?v=20261122ui1"></script>
   <script src="/static/report.js?v=20261122ui1"></script>
   <script src="/static/innovation.js?v=20261122ui1"></script>
-  <script src="/static/app.js?v=20261122ui1"></script>
+  <script src="/static/evaluation.js?v=20261202pilotComparison"></script>
+  <script src="/static/app.js?v=20261202pilotComparison"></script>
 </body>
 </html>

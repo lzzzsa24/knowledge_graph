@@ -31,11 +31,13 @@
   const ui = { claims: { q: "", stage: null, material: "", doc: "", type: "" },
                library: { l1: "category", l2: "routes", a: "", b: "", q: "" },
                search: { q: "", mode: "auto", limit: 10, results: null, selected: 0, executed: "" },
-               ask: { draft: "", turns: [], sortOrder: "latest", nextTurnNumber: 1, status: null, statusError: "", statusLoading: false, statusVersion: 0,
+               ask: { draft: "", turns: [], nextTurnNumber: 1, historyVersion: 0, status: null, statusError: "", statusLoading: false, statusVersion: 0,
                       busy: false, pendingQuestion: "", error: "", controller: null, requestVersion: 0, render: null,
                       configureBusy: false, configOpen: false, configError: "", availableModels: [],
                       connectionDraft: null, connectionEdited: false } };
   const chatSessions = new Map();
+  const chatStoragePrefix = "kg-chat-v1:";
+  let activeChatId = "", refreshChatList = null;
   const nativeSearch = { ...ui.search, mode: "native" };
   const archNames = { demo: "旧版 Demo", raganything: "RAG-Anything" };
   // RAG-Anything is the main library; the self-built Demo stays available for comparison.
@@ -44,10 +46,55 @@
     if (localStorage.getItem("kg-arch") === "demo") arch = "demo";
     if (localStorage.getItem("kg-channel") === "api") channel = "api";
   } catch (_) {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(chatStoragePrefix)) continue;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        const id = key.slice(chatStoragePrefix.length);
+        if (!/^[a-f0-9]{32}$/.test(id) || !Object.hasOwn(archNames, saved.arch) || !["api", "subscription"].includes(saved.channel)) continue;
+        const { title, draft, turns, nextTurnNumber, historyVersion = 0, models, updated } = saved;
+        if (!Array.isArray(turns) || !models || typeof models !== "object" || typeof draft !== "string" || !Number.isInteger(nextTurnNumber)) continue;
+        chatSessions.set(id, { ...ui.ask, id, arch: saved.arch, channel: saved.channel, title, draft, turns,
+          nextTurnNumber, historyVersion, models, updated, availableModels: [] });
+      } catch (_) {}
+    }
+  } catch (_) {}
+  function syncChatHistory(s) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(chatStoragePrefix + s.id));
+      if (saved?.historyVersion > s.historyVersion && Array.isArray(saved.turns)) {
+        const { historyVersion, turns, nextTurnNumber, title } = saved;
+        Object.assign(s, { historyVersion, turns, nextTurnNumber, title });
+      }
+    } catch (_) {}
+  }
+  function saveChat(s) {
+    syncChatHistory(s);
+    const { arch, channel, title, draft, turns, nextTurnNumber, historyVersion, models, updated } = s;
+    try {
+      localStorage.setItem(chatStoragePrefix + s.id, JSON.stringify({ arch, channel, title,
+        draft: s.pendingQuestion || draft, turns, nextTurnNumber, historyVersion, models, updated }));
+      s.storageError = false;
+    } catch (_) {
+      s.storageError = true;
+    }
+  }
+  function newChat(architecture, via) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+    const s = { ...ui.ask, id, arch: architecture, channel: via, title: "", models: {},
+      turns: [], availableModels: [], updated: Date.now() };
+    chatSessions.set(id, s);
+    return s;
+  }
   function chatSession() {
-    const key = arch + "/" + channel;
-    if (!chatSessions.has(key)) chatSessions.set(key, { ...ui.ask, turns: [], availableModels: [] });
-    return chatSessions.get(key);
+    const current = chatSessions.get(activeChatId);
+    if (current?.arch === arch && current.channel === channel) return current;
+    return [...chatSessions.values()].filter(s => s.arch === arch && s.channel === channel).sort((a, b) => b.updated - a.updated)[0];
+  }
+  function chatHref(s) {
+    return modeHref("ask", new URLSearchParams({ chat: s.id }), s.arch, s.channel);
   }
   function modeHref(path, params = new URLSearchParams(), architecture = arch, via = channel) {
     const query = new URLSearchParams(params);
@@ -81,8 +128,8 @@
     const effort = status?.effort ? String(status.effort).replace(/^./, (c) => c.toUpperCase()) : "";
     return [status?.provider || "本机 CLI", status?.model, effort].filter(Boolean).join(" · ");
   }
-  function paperFor(id) {
-    return arch === "raganything" ? state.nativePapers?.get(id) : state.paperById[id];
+  function paperFor(id, architecture = arch) {
+    return architecture === "raganything" ? state.nativePapers?.get(id) : state.paperById[id];
   }
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -157,6 +204,38 @@
     }
     return res.json();
   }
+  async function answerFirst(options, onBody) {
+    const res = await fetch("/api/native/chat/answer-first", options);
+    if (!res.ok) throw new Error("问答服务返回 " + res.status);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = "", preview;
+    function consume(line) {
+      if (!line.trim()) return;
+      const { event, data } = JSON.parse(line);
+      if (event === "error") throw new Error(data);
+      if (typeof data?.answer !== "string") throw new Error("回答格式异常");
+      if (event === "body") { preview = data; onBody(data); }
+      if (event === "complete") return data;
+    }
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        pending += decoder.decode(value, { stream: !done });
+        const lines = pending.split("\n");
+        pending = lines.pop();
+        if (done && pending) lines.push(pending);
+        for (const line of lines) {
+          const result = consume(line);
+          if (result) return result;
+        }
+        if (done) throw new Error("引用核验连接已结束");
+      }
+    } catch (err) {
+      if (!preview) throw err;
+      return { ...preview, warnings: ["引用核验未完成，正文已保留。"] };
+    } finally { reader.releaseLock(); }
+  }
   const nativeStatusRequests = {};
   function readNativeStatus(progress = false) {
     const url = "/api/native/status" + (progress ? "?progress=true" : "");
@@ -216,8 +295,8 @@
   }
 
   /* ---------- page viewer ---------- */
-  function pageViewer(docId, page, { pages = null, pageCount = null, pdfHash = "" } = {}) {
-    const paper = paperFor(docId) || {};
+  function pageViewer(docId, page, { pages = null, pageCount = null, pdfHash = "", quoteBoxes = [], architecture = arch } = {}) {
+    const paper = paperFor(docId, architecture) || {};
     pdfHash ||= paper.pdf_sha256 || "";
     const total = pageCount || paper.page_count || 1;
     const el = h(`<div class="viewer">
@@ -247,7 +326,20 @@
       const url = `/api/papers/${encodeURIComponent(docId)}/pages/${n}.png${revision}`;
       function load(attempt) {
         const img = new Image();img.alt = `${docId} PDF 第 ${n} 页`;
-        img.onload = () => { if (request === generation) box.replaceChildren(img); };
+        // Moving the loaded image into the highlight frame can fire load again.
+        img.addEventListener("load", () => {
+          if (request !== generation) return;
+          if (n !== page || !quoteBoxes.length) { box.replaceChildren(img); return; }
+          const frame = h('<div class="viewer-quote-page"></div>');
+          frame.append(img);
+          for (const [x0, y0, x1, y1] of quoteBoxes) {
+            const mark = h('<span class="viewer-quote-line" aria-hidden="true"></span>');
+            Object.assign(mark.style, { left: `${100*x0}%`, top: `${100*y0}%`,
+              width: `${100*(x1-x0)}%`, height: `${100*(y1-y0)}%` });
+            frame.append(mark);
+          }
+          box.replaceChildren(frame);
+        }, { once: true });
         img.onerror = () => {
           if (request !== generation || !el.isConnected) return;
           if (attempt < 2) { retryTimer=setTimeout(()=>{if (request===generation && el.isConnected) load(attempt+1);},200*(attempt+1)); return; }
@@ -352,7 +444,7 @@
     openDrawer(`知识记录 · ${id}`, claimDetail(c), list && { ids: list, current: id, open: (next) => openClaim(next, list) });
   }
 
-  function paperReader(paper, { mode = paper.has_markdown ? "markdown" : "pdf", page = 1 } = {}) {
+  function paperReader(paper, { mode = paper.has_markdown ? "markdown" : "pdf", page = 1, architecture = arch } = {}) {
     const docId = encodeURIComponent(paper.doc_id);
     const el = h(`<section class="paper-reader" aria-label="文献全文阅读">
       <div class="paper-reader-head"><h3>全文阅读</h3><div class="links">
@@ -366,7 +458,7 @@
     </section>`);
     const markdown = $(".markdown-content", el);
     const pdf = $("[data-reader-pdf]", el);
-    const viewer = pageViewer(paper.doc_id, page);
+    const viewer = pageViewer(paper.doc_id, page, { architecture });
     pdf.append(viewer);
     let loaded = false, loading = false;
     const loadMarkdown = async () => {
@@ -460,11 +552,12 @@
     return el;
   }
   function openPaper(id, ids = null, readerOptions = {}) {
-    const p = paperFor(id);
+    const { architecture = arch } = readerOptions;
+    const p = paperFor(id, architecture);
     if (!p) return;
-    if (arch === "raganything") {
+    if (architecture === "raganything") {
       const detail = h(`<div class="detail"><h2>${esc(p.title)}</h2><p class="count">${p.pages} 页 · ${p.chunks} 个索引片段</p></div>`);
-      detail.append(pageViewer(id, readerOptions.page || 1));
+      detail.append(pageViewer(id, readerOptions.page || 1, { architecture }));
       openDrawer("RAG-Anything · 原始文献", detail);
       return;
     }
@@ -475,59 +568,171 @@
 
   /* ---------- live paper questions ---------- */
   const CHAT_HISTORY_LIMIT = 6;
-  const CHAT_EXAMPLES = [
-    "铜焊盘下凹与退火条件有什么关系？请区分仿真与实验结果。",
-    "低温 Cu/SiO2 混合键合有哪些工艺条件？请保留样品和工艺阶段。",
-    "PI–PI 与 Cu/PI 混合键合的后退火时长是否相同？",
-    "现有论文能保证混合键合连续服役十年吗？还有哪些证据缺口？",
-  ];
 
-  function openChatSource(source, context = "回答") {
-    const paper = paperFor(source.doc_id);
+  function quoteStatus(source) {
+    if (source.quote_issue === "candidate_only") return "候选原页 · 引文未核验";
+    if (source.quote_issue === "partial_quote") {
+      const spans = source.quote_checks || [];
+      return `${spans.filter(s => s.matched).length}/${spans.length} 段已核验`;
+    }
+    return source.quote_issue ? "引文未核验" : "";
+  }
+
+  function openChatSource(source, context = "回答", architecture = arch) {
+    const paper = paperFor(source.doc_id, architecture);
     const page = Number(source.pdf_page);
     const linked = (Array.isArray(source.claim_ids) ? source.claim_ids : [])
       .map((id) => state.claimById[id]).filter(Boolean);
     const el = h(`<div class="detail">
       <div class="chips"><span class="chip mono">[${esc(source.id)}]</span><span class="chip">PDF 第 ${Number.isInteger(page) && page > 0 ? page : "未标明"} 页</span></div>
       <h2 class="chat-source-title"></h2>
-      <h4>原文摘录</h4><blockquote class="quote chat-source-quote"></blockquote>
+      <h4>${esc(quoteStatus(source) || "原文摘录")}</h4><blockquote class="quote chat-source-quote"></blockquote>
       <p class="muted chat-evidence-note">引用编号对应本轮${esc(context)}，下方可查看完整原页。</p>
       <div class="chat-source-links links"></div>
       ${linked.length ? `<h4>关联知识记录</h4><ul class="side-list">${linked.map((c) => `<li><button type="button" class="chat-claim-link" data-claim="${esc(c.claim_id)}">${esc(c.claim_id)} · ${esc(c.statement)}</button></li>`).join("")}</ul>` : ""}
       <h4>PDF 实际原页</h4>
     </div>`);
     $(".chat-source-title", el).textContent = source.title || paper?.title || source.doc_id || "来源文献";
-    $(".chat-source-quote", el).textContent = String(source.verified_quote || source.text || "此来源未返回引文，请查看原页。");
+    const regions = source.regions || [];
+    for (const region of regions) {
+      const note = document.createElement("p");
+      note.textContent = region.label + " · 图像读数：" + region.readout;
+      $(".chat-source-links", el).before(note);
+    }
+    if (source.visual) {
+      const v = source.visual;
+      const panel = h('<section class="chat-visual-source"><h4></h4><p class="chat-figure-caption"></p></section>');
+      $("h4", panel).textContent = v.label + " · PDF 第 " + page + " 页";
+      $(".chat-figure-caption", panel).textContent = v.caption;
+      if (v.cells?.length) {
+        const table = h('<table class="citation-cells"><thead><tr><th>行</th><th>列</th><th>引用值</th></tr></thead><tbody></tbody></table>');
+        for (const cell of v.cells) {
+          const tr = document.createElement("tr");
+          for (const value of [[cell.group_header, cell.row_label || `第 ${cell.row} 行`].filter(Boolean).join(" · "),
+                                cell.column || `第 ${cell.col} 列`, cell.value]) {
+            const td = document.createElement("td"); td.textContent = value; tr.append(td);
+          }
+          $("tbody", table).append(tr);
+        }
+        panel.append(table);
+      }
+      if (v.cell_warning) {
+        const note = h('<p class="notice"></p>'); note.textContent = v.cell_warning; panel.append(note);
+      }
+      if (v.digest) {
+        const img = new Image();
+        img.alt = v.label + " 原始裁图";
+        img.onerror = () => {
+          const note = h('<p class="notice"></p>'); note.textContent = "裁图暂时无法加载，可在下方查看原页。";
+          img.replaceWith(note);
+        };
+        img.src = `/api/native/documents/${encodeURIComponent(source.doc_id)}/regions/${encodeURIComponent(v.digest)}.png?revision=${encodeURIComponent(source.pdf_sha256)}`;
+        const crop = h('<div class="citation-crop"></div>');
+        crop.append(img);
+        for (const region of regions.filter(r => r.kind === "crop")) {
+          const [x, y, right, bottom] = region.box;
+          const mark = h('<span class="citation-crop-mark"></span>');
+          Object.assign(mark.style, {left:x*100+"%", top:y*100+"%", width:(right-x)*100+"%", height:(bottom-y)*100+"%"});
+          crop.append(mark);
+        }
+        panel.append(crop);
+      }
+      $(".chat-source-title", el).after(panel);
+    }
+    $(".chat-source-quote", el).textContent = source.quote_issue
+      ? "这条引文未能与本页文字匹配，可在下方核对原页。"
+      : String(source.verified_quote || source.text || "此来源未返回引文，请查看原页。");
+    const spans = source.quote_checks || [];
+    if (spans.length) {
+      const list = h('<ol class="chat-quote-list"></ol>');
+      for (const span of spans) {
+        const entry = document.createElement("li");
+        const status = document.createElement("strong");
+        status.textContent = span.matched ? (span.supplemental ? "补核新增 · 已匹配" : "已匹配") : "未匹配 · 模型提交";
+        entry.classList.toggle("unmatched", !span.matched);
+        entry.append(status, document.createTextNode(span.text || "未提供有效短引"));
+        list.append(entry);
+      }
+      $(".chat-source-quote", el).replaceWith(list);
+    } else if (source.visual || regions.length) {
+      const emptyQuote = $(".chat-source-quote", el);
+      emptyQuote.previousElementSibling.remove(); emptyQuote.remove();
+    }
     if (paper) {
       const button = h(`<button class="btn" type="button">${icon("doc")}文献详情</button>`);
-      button.onclick = () => openPaper(paper.doc_id);
+      button.onclick = () => openPaper(paper.doc_id, null, { architecture });
       $(".chat-source-links", el).append(button);
     }
     el.querySelectorAll("[data-claim]").forEach((button) => (button.onclick = () => openClaim(button.dataset.claim)));
     if (paper && Number.isInteger(page) && page > 0 && page <= paper.page_count) {
-      el.append(pageViewer(paper.doc_id, page, { pdfHash: source.pdf_sha256 }));
+      const quoteBoxes = spans.filter(s => s.matched).flatMap(s => s.boxes || []);
+      quoteBoxes.push(...regions.filter(r => r.kind === "page").map(r => r.box));
+      for (const cell of source.visual?.cells || []) if (cell.box) quoteBoxes.push(cell.box);
+      el.append(pageViewer(paper.doc_id, page, { pdfHash: source.pdf_sha256, quoteBoxes, architecture }));
+    } else if (source.doc_id && Number.isInteger(page) && page > 0) {
+      const link = h('<a class="btn" target="_blank" rel="noopener">打开 PDF 原页</a>');
+      const revision = source.pdf_sha256 ? `?revision=${encodeURIComponent(source.pdf_sha256)}` : "";
+      link.href = `/api/papers/${encodeURIComponent(source.doc_id)}/pdf${revision}#page=${page}`;
+      el.append(link);
     } else {
       el.append(h('<div class="notice">此来源的文献或实际页码无法定位，不能视为已完成原页追溯。</div>'));
     }
     openDrawer(`${context}来源 · ${source.id}`, el);
   }
 
-  function appendCitedText(container, answer, sources, onSource = openChatSource) {
+  function appendCitedText(container, answer, sources, onSource = openChatSource, links = [], candidates = []) {
     // Model output is always plain text. Only known [S1]-style references become
     // buttons; no model-supplied HTML, Markdown links or event handlers execute.
     const byId = new Map(sources.map((source) => [source.id, source]));
     const text = String(answer || "");
-    const pattern = /\[(S\d+)\]/g;
+    // One physical page can support several distinct claims. Keep each button's
+    // quoted text and table cells separate, even when its label repeats.
+    const candidateById = new Map(candidates.map(s => [s.id, s]));
+    const claimsBySource = new Map();
+    for (const link of [...links].sort((a, b) => a.end - b.end)) {
+      if (!claimsBySource.has(link.id)) claimsBySource.set(link.id, []);
+      const groups = claimsBySource.get(link.id);
+      if (groups.at(-1)?.[0].end !== link.end) groups.push([]);
+      groups.at(-1).push(link);
+    }
+    const pattern = /\[(S\d+)\]|【候选:(S\d+)】|【此处引文未核验】/g;
     let cursor = 0;
     for (const match of text.matchAll(pattern)) {
       container.append(document.createTextNode(text.slice(cursor, match.index)));
-      const source = byId.get(match[1]);
-      if (source) {
+      let source = byId.get(match[1]);
+      const group = claimsBySource.get(match[1])?.shift();
+      if (source && group) {
+        const quotes = group.filter(link => link.quote).map(link => ({text: link.quote, matched: true, boxes: link.boxes}));
+        const cells = new Set(group.map(link => link.cell).filter(Boolean));
+        source = {...source, regions: group.filter(link => link.region).map(link => link.region), quote_checks: quotes, verified_quote: quotes.map(span => span.text).join("\n…\n")};
+        if (source.visual) source.visual = {...source.visual, cells: (source.visual.cells || []).filter(cell => cells.has(cell.id))};
+      }
+      if (match[2] && candidateById.has(match[2])) {
+        const candidate = {...candidateById.get(match[2]), quote_issue: "candidate_only"};
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "chat-citation";
-        button.textContent = source.verified_quote ? `[${source.id} · PDF 第 ${source.pdf_page} 页]` : match[0];
-        button.setAttribute("aria-label", `查看来源 ${source.id}：${source.title || source.doc_id}`);
+        button.className = "chat-citation chat-citation-issue";
+        button.textContent = '[候选第 ' + candidate.pdf_page + ' 页 · 引文未核验]';
+        button.onclick = () => onSource(candidate);
+        container.append(button);
+      } else if (!match[1]) {
+        const label = document.createElement("span");
+        label.className = "chat-citation chat-citation-issue";
+        label.textContent = "此处引文未核验";
+        container.append(label);
+      } else if (source?.quote_issue === "unknown_source") {
+        const label = document.createElement("span");
+        label.className = "chat-citation chat-citation-issue";
+        label.textContent = `[${source.id} · 来源编号无对应原页]`;
+        container.append(label);
+      } else if (source) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = source.quote_issue ? "chat-citation chat-citation-issue" : "chat-citation";
+        button.textContent = source.visual ? `[${source.id} · ${source.visual.label} · 第 ${source.pdf_page} 页${source.quote_issue ? " · "+quoteStatus(source) : ""}]` :
+          source.quote_issue ? `[${source.id} · ${quoteStatus(source)}]` :
+          source.verified_quote || source.regions?.length || source.page_region ? `[${source.id} · PDF 第 ${source.pdf_page} 页]` : match[0];
+        button.setAttribute("aria-label", `${source.quote_issue ? quoteStatus(source) + "，查看原页" : "查看来源"} ${source.id}：${source.title || source.doc_id}`);
         button.onclick = () => onSource(source);
         container.append(button);
       } else {
@@ -540,17 +745,41 @@
 
   function chatTurn(turn, number) {
     const answerLabels = { partial: "部分问题尚不能确定", insufficient: "资料不足" };
-    const el = h(`<article class="card chat-turn" data-chat-turn="${number}">
-      <div class="chat-question-head"><span class="chat-role">提问 ${number}</span></div>
-      <div class="chat-question"></div>
-      <div class="chat-answer-head"><span class="chat-role">回答</span>${answerLabels[turn.answerability] ? `<span class="chip chat-answerability ${esc(turn.answerability)}">${esc(answerLabels[turn.answerability])}</span>` : ""}</div>
-      <div class="chat-answer"></div><div class="chat-warnings"></div>
-      <div class="chat-sources"></div><p class="chat-model count"></p>
+    const el = h(`<article class="chat-turn" data-chat-turn="${number}">
+      <div class="chat-user" aria-label="提问"><div class="chat-question"></div></div>
+      <div class="chat-reply">
+        <div class="chat-answer-head"><span class="chat-role">回答</span>${answerLabels[turn.answerability] ? `<span class="chip chat-answerability ${esc(turn.answerability)}">${esc(answerLabels[turn.answerability])}</span>` : ""}</div>
+        <div class="chat-answer"></div><div class="chat-warnings"></div>
+        <div class="chat-sources"></div><p class="chat-model count"></p>
+      </div>
     </article>`);
     $(".chat-question", el).textContent = turn.question;
-    appendCitedText($(".chat-answer", el), turn.answer, turn.sources);
+    const issues = turn.citationIssues || [];
+    const references = [...turn.sources, ...issues];
+    const openReference = source => openChatSource(source, "回答", turn.arch);
+    const links = turn.citationLinks || [];
+    appendCitedText($(".chat-answer", el), turn.answer, references, openReference, links.filter(l => !l.supplement), turn.citationCandidates);
+    const supplements = links.filter(l => l.supplement);
+    if (supplements.length) {
+      const extra = h('<section><h4>原页补证</h4></section>');
+      for (const link of supplements) {
+        const line = document.createElement("p");
+        appendCitedText(line, link.supplement + " [" + link.id + "]", references, openReference, [link]);
+        extra.append(line);
+      }
+      $(".chat-answer", el).after(extra);
+    }
+    if (turn.engineeringAdvice?.length) {
+      const details = h('<details><summary>工程建议的依据与适用条件</summary><ul></ul></details>');
+      for (const item of turn.engineeringAdvice) {
+        const li = document.createElement("li");
+        li.textContent = item.text + "　依据：" + item.basis + "　适用条件：" + item.condition;
+        $("ul", details).append(li);
+      }
+      $(".chat-sources", el).after(details);
+    }
     const warnings = [...turn.warnings];
-    const sourceIds = new Set(turn.sources.map((source) => source.id));
+    const sourceIds = new Set(references.map((source) => source.id));
     if ([...turn.answer.matchAll(/\[(S\d+)\]/g)].some((match) => !sourceIds.has(match[1]))) {
       warnings.push("回答包含未关联到返回证据的来源编号，请勿把该编号视为可追溯引用。");
     }
@@ -561,37 +790,70 @@
     }
     const sources = $(".chat-sources", el);
     if (turn.sources.length) {
-      const label = document.createElement("p");
-      label.className = "count";
-      label.textContent = `参考来源 · ${turn.sources.length} 处（点击查看原文）`;
-      sources.append(label);
+      const details = h('<details><summary class="count"></summary><div class="chat-source-list"></div></details>');
+      $("summary", details).textContent = `参考来源 · ${turn.sources.length} 处`;
+      const list = $(".chat-source-list", details);
       for (const source of turn.sources) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "chat-source-button";
         button.textContent = `[${source.id}] ${source.title || source.doc_id} · PDF 第 ${source.pdf_page} 页`;
-        button.onclick = () => openChatSource(source);
-        sources.append(button);
+        if (source.visual) button.textContent += " · " + source.visual.label;
+        if (source.quote_issue) button.textContent += " · " + quoteStatus(source);
+        button.onclick = () => openReference(source);
+        list.append(button);
       }
-    } else {
-      sources.textContent = "暂无可查看的原文来源。";
+      sources.append(details);
+    } else if (issues.length || !turn.retrieval?.answer_basis) {
+      sources.textContent = issues.length ? "本次回答的引用均未通过原文核验。" : "暂无可查看的原文来源。";
       sources.classList.add("count");
+    }
+    if (turn.unlinkedPassages?.length) {
+      const details = h('<details><summary class="count"></summary><ul></ul></details>');
+      $("summary", details).textContent = "未关联原页的正文 · " + turn.unlinkedPassages.length + " 段";
+      for (const passage of turn.unlinkedPassages) {
+        const item = document.createElement("li");
+        item.textContent = passage;
+        $("ul", details).append(item);
+      }
+      sources.append(details);
     }
     const retrieval = turn.retrieval;
     const usage = retrieval?.usage;
     const tokens = usage?.reported_tokens ? ` · ${usage.reported_tokens.toLocaleString()} tokens${usage.unreported_calls ? "（部分调用）" : ""}` : "";
-    const detail = retrieval?.mode === "native" ? ` · RAG-Anything · 核对 ${retrieval.pages} 个原页` :
+    const detail = retrieval?.mode === "native" ? ` · RAG-Anything · 候选原页 ${retrieval.pages} 页` :
       retrieval?.mode === "framework" ? ` · 全库＋框架 · ${retrieval.pages} 个原页 · ${retrieval.images} 张页图${tokens}` : "";
     $(".chat-model", el).textContent = `模型：${turn.provider || "未报告提供方"} / ${turn.model || "未报告模型"}${detail}`;
     return el;
   }
 
-  function askView(params = new URLSearchParams()) {
-    const native = arch === "raganything", via = channel, subscription = via === "subscription";
-    const s = chatSession();
+  function chatHistory(session) {
+    return (session?.turns || []).slice(-CHAT_HISTORY_LIMIT).flatMap((turn) => {
+      const issues = new Map([...turn.sources, ...(turn.citationIssues || [])]
+        .filter(s => s.quote_issue).map(s => [s.id, quoteStatus(s)]));
+      const refs = new Map(turn.sources.map(source => [source.id, source]));
+      let answer = turn.originalAnswer || turn.answer.replace(/\[(S\d+)\]/g, (ref, id) => {
+        const source = refs.get(id);
+        const issue = issues.has(id) ? `（${issues.get(id)}）` : "";
+        const title = typeof source?.title === "string" && source.title.trim();
+        const location = title ? `（当轮来源《${title.slice(0, 240)}》）` : "";
+        return ref + issue + location;
+      });
+      const notes = [...new Set((turn.citationLinks || []).map(l => l.supplement).filter(Boolean))];
+      if (notes.length) answer += "\n原页补证：" + notes.join("\n");
+      return [{ role: "user", content: turn.question }, { role: "assistant", content: answer }];
+    });
+  }
+
+  function askView() {
+    let s;
     const el = h(`<div class="page ask-page">
-      <div class="page-head"><div><h1>论文问答</h1><p>${native ? `${archNames.raganything} · ${state.native?.published ?? 0} 篇已发布文献 · 回答引用 PDF 原页` : `${archNames.demo} · ${state.summary.papers} 篇文献 · 回答引用原文与知识记录`}</p></div>
-        <button class="btn" type="button" data-chat-clear>清空会话</button></div>
+      <div class="chat-layout">
+      <aside class="chat-sidebar" aria-label="问答会话">
+        <button class="btn chat-new" type="button" data-chat-new><span aria-hidden="true">＋</span> 新建对话</button>
+        <nav class="chat-session-list" aria-label="对话列表"></nav>
+        <p class="count chat-storage-error" role="status" hidden>浏览器暂时无法保存此对话，刷新后可能丢失。</p>
+      <details class="chat-model-panel"><summary>模型连接</summary>
       <section class="card chat-status" aria-live="polite"><div class="chat-status-copy"></div><div class="links"><button class="btn" type="button" data-chat-settings>模型设置</button><button class="btn" type="button" data-chat-refresh>重新检查连接</button></div></section>
       <section class="card chat-config" hidden>
         <h2>连接模型 API</h2>
@@ -608,65 +870,166 @@
         </form>
         <div class="chat-config-error" role="alert"></div>
       </section>
+      </details>
+      </aside>
+      <div class="chat-main">
+      <div class="page-head chat-header"><div><h1 class="chat-title"></h1><p class="chat-library-summary"></p></div>
+        <button class="btn" type="button" data-chat-clear>清空对话</button></div>
+      <div class="chat-scroll" tabindex="0" aria-label="对话消息">
+        <div class="chat-empty">${icon("ask")}<strong>想从文献中了解什么？</strong></div>
+        <section class="chat-history" aria-label="问答记录"></section>
+        <div class="chat-pending" role="status" aria-live="polite"></div>
+        <div class="chat-error" role="alert"></div>
+      </div>
       <form class="card chat-composer">
-        <label for="chat-question-input">你想了解什么？</label>
-        <textarea id="chat-question-input" name="question" maxlength="3000" rows="4" placeholder="例如：铜焊盘下凹怎样影响退火条件？请保留材料、样品与阶段信息。" required></textarea>
-        <div class="chat-compose-footer"><span class="count">Enter 换行 · Ctrl / ⌘ + Enter 发送</span><button class="btn primary" type="submit">${icon("ask")}提问</button></div>
+        <textarea id="chat-question-input" name="question" maxlength="3000" rows="2" placeholder="输入问题或追问…" required></textarea>
+        <label class="sr-only" for="chat-question-input">提问或追问</label>
+        <div class="chat-compose-footer">
+          <div class="chat-compose-options">
+            <label>架构 <select class="select" data-chat-arch><option value="raganything">RAG-Anything</option><option value="demo">旧版 Demo</option></select></label>
+            <label>通道 <select class="select" data-chat-channel><option value="api">通用 API</option><option value="subscription">CLI 订阅</option></select></label>
+            <label>模型 <select class="select" data-chat-model></select></label>
+          </div>
+          <button class="btn primary" type="submit" title="Ctrl / ⌘ + Enter">${icon("ask")}提问</button>
+        </div>
       </form>
-      <div class="chat-examples" aria-label="示例问题"></div>
-      <p class="count chat-session-note">保留本页会话内最近 ${CHAT_HISTORY_LIMIT} 轮问答，刷新后清空；后续问题会携带最近对话。点击回答中的 [S1] 可查看原文与 PDF 实际页。</p>
-      <div class="chat-history-toolbar"><span class="count">问答顺序</span><div class="segmented" role="group" aria-label="问答顺序"><button type="button" data-chat-sort="latest">最新在前</button><button type="button" data-chat-sort="earliest">最早在前</button></div></div>
-      <div class="chat-error" role="alert"></div>
-      <div class="chat-pending" role="status" aria-live="polite"></div>
-      <section class="chat-history" aria-label="最近问答"></section>
+      </div></div>
     </div>`);
     const form = $(".chat-composer", el), input = $("textarea", el), send = $("button[type=submit]", form);
-    $(".chat-status", el).prepend(channelPicker());
+    const archSelect = $("[data-chat-arch]", form), channelSelect = $("[data-chat-channel]", form), chatModel = $("[data-chat-model]", form);
+    const sessionList = $(".chat-session-list", el), storageError = $(".chat-storage-error", el);
     const statusBox = $(".chat-status-copy", el), refresh = $("[data-chat-refresh]", el);
     const clear = $("[data-chat-clear]", el), history = $(".chat-history", el);
+    const scrollbox = $(".chat-scroll", el), empty = $(".chat-empty", el);
+    const modelPanel = $(".chat-model-panel", el);
+    modelPanel.open = !matchMedia("(max-width: 760px)").matches;
+    const scrollToBottom = () => { scrollbox.scrollTop = scrollbox.scrollHeight; };
+    const isNearBottom = () => scrollbox.scrollHeight - scrollbox.clientHeight - scrollbox.scrollTop < 56;
     const config = $(".chat-config", el), settings = $("[data-chat-settings]", el);
     const keyForm = $(".chat-key-form", el), keyInput = $("#chat-api-key", el), connect = $("button[type=submit]", keyForm);
     const providerInput = $("#chat-provider", el), baseInput = $("#chat-base-url", el), modelSelect = $("#chat-model-select", el);
     const defaultBase = "https://llmapi.paratera.com/v1";
+    function renderLibrarySummary() {
+      const native = s.arch === "raganything";
+      const count = native ? state.native?.published : state.summary?.papers;
+      $(".chat-library-summary", el).textContent = count == null ? archNames[s.arch] :
+        `${count} 篇${native ? "已发布文献" : "文献"}`;
+    }
+    function loadChatLibrary() {
+      const selected = s.arch;
+      const request = selected === "raganything" ? (!state.native && readNativeStatus()) : (!state.summary && refreshLibrary());
+      if (request) request.then(() => {
+        if (el.isConnected && s.arch === selected) renderLibrarySummary();
+      }).catch(() => {});
+    }
+    function statusMessage() {
+      if (s.statusError) return s.statusError;
+      if (s.status?.configured) {
+        const subscription = s.channel === "subscription";
+        const evidence = s.arch === "raganything" ? (subscription ? "命中页的文字与图像" : "命中 PDF 页的文字") : "检索到的证据文本";
+        return `提问会将问题、最近对话及${evidence}发送至${subscription ? " OpenAI" : "所配置的 API"}。`;
+      }
+      return s.status?.message || (s.statusLoading ? "请稍候。" : "请先配置可用的问答模型。");
+    }
+    function renderSessions() {
+      const sessions = [...chatSessions.values()].sort((a, b) => b.updated - a.updated);
+      const focusedId = sessionList.contains(document.activeElement) ? document.activeElement.dataset.chatId : null;
+      let focusedLink;
+      sessionList.replaceChildren(...sessions.map(session => {
+        const link = h('<a class="chat-session"><strong></strong><small></small></a>');
+        link.dataset.chatId = session.id;
+        link.href = chatHref(session);
+        if (session.id === focusedId) focusedLink = link;
+        if (session === s) link.setAttribute("aria-current", "page");
+        $("strong", link).textContent = session.title || "新对话";
+        const settings = [archNames[session.arch], session.models[session.channel]].filter(Boolean).join(" · ");
+        $("small", link).textContent = session.busy ? `${settings} · 回答中` : settings;
+        return link;
+      }));
+      focusedLink?.focus({ preventScroll: true });
+      storageError.hidden = !s.storageError;
+    }
+    refreshChatList = renderSessions;
+    $("[data-chat-new]", el).onclick = () => {
+      const session = newChat(s.arch, s.channel);
+      session.focusOnOpen = true;
+      saveChat(session);
+      location.hash = chatHref(session);
+    };
+    archSelect.onchange = () => {
+      const selected = archSelect.value;
+      if (s.busy || s.configureBusy || selected === s.arch) return;
+      s.arch = arch = selected;
+      saveChat(s);
+      window.history.replaceState(window.history.state, "", chatHref(s));
+      syncWorkspaceMode("ask");
+      renderLibrarySummary();
+      $("p", statusBox).textContent = statusMessage();
+      renderSessions();
+      loadChatLibrary();
+    };
+    channelSelect.onchange = () => {
+      if (s.busy || s.configureBusy) return;
+      s.channel = channelSelect.value;
+      send.disabled = true;
+      saveChat(s);
+      location.hash = chatHref(s);
+    };
+    chatModel.onchange = () => {
+      if (s.busy) return;
+      s.models[s.channel] = chatModel.value;
+      saveChat(s);
+      updateSend();
+      renderSessions();
+    };
     const connectionFrom = (value) => {
       const hasConnection = value?.has_saved_config ?? (!!value?.configured || !!value?.model);
       return hasConnection
         ? { provider: value.provider_id || "paratera", base_url: value.base_url || (value.provider_id === "openai_compatible" ? "" : defaultBase), model: value.model || "" }
         : { provider: "openai_compatible", base_url: "", model: "" };
     };
-    s.connectionDraft ||= connectionFrom(s.status);
-    function syncConnection(value) {
+    function syncConnection(s, value) {
       s.connectionDraft = connectionFrom(value);
       s.connectionEdited = false;
     }
-    function connectionChanged() {
+    function connectionChanged(s) {
       const saved = connectionFrom(s.status), draft = s.connectionDraft;
       return saved.provider !== draft.provider || saved.base_url.replace(/\/+$/, "") !== draft.base_url.trim().replace(/\/+$/, "");
     }
-    const examples = $(".chat-examples", el);
-    CHAT_EXAMPLES.forEach((question) => {
-      const button = document.createElement("button");
-      button.className = "chat-example";
-      button.type = "button";
-      button.textContent = question;
-      button.onclick = () => { if (!s.busy) { s.draft = question; render(); input.focus(); } };
-      examples.append(button);
-    });
-    const updateSend = () => { send.disabled = s.busy || s.configureBusy || s.statusLoading || s.status?.configured !== true || !s.draft.trim(); };
+    const updateSend = () => { send.disabled = s.busy || s.configureBusy || s.statusLoading || s.status?.configured !== true ||
+      chatModel.selectedOptions[0]?.disabled || !s.draft.trim(); };
+    let renderedTurns;
     function render() {
+      const atBottom = isNearBottom();
+      const via = s.channel, subscription = via === "subscription";
       if (input.value !== s.draft) input.value = s.draft;
       input.disabled = s.busy;
       send.innerHTML = s.busy ? '<span class="spinner"></span>等待回答' : `${icon("ask")}提问`;
+      $(".chat-title", el).textContent = s.title || "新对话";
+      renderLibrarySummary();
+      archSelect.value = s.arch;
+      channelSelect.value = via;
+      archSelect.disabled = channelSelect.disabled = s.busy || s.configureBusy;
+      chatModel.disabled = s.busy || s.configureBusy || s.status?.configured !== true;
+      const modelOptions = [new Option(s.status?.model || "默认模型", ""),
+        ...s.availableModels.filter(name => name !== s.status?.model).map(name => new Option(name, name))];
+      const selectedModel = s.models[via] === s.status?.model ? "" : s.models[via] || "";
+      if (selectedModel && !modelOptions.some(option => option.value === selectedModel)) {
+        const unavailable = new Option(`${selectedModel} · 当前不可选`, selectedModel);
+        unavailable.disabled = true;
+        modelOptions.push(unavailable);
+      }
+      chatModel.replaceChildren(...modelOptions);
+      chatModel.value = selectedModel;
       updateSend();
       clear.disabled = !s.busy && !s.turns.length && !s.draft && !s.error;
       refresh.disabled = s.statusLoading || s.configureBusy;
       settings.disabled = s.configureBusy;
-      examples.querySelectorAll("button").forEach((button) => { button.disabled = s.busy; });
       statusBox.replaceChildren();
       const label = document.createElement("strong"), message = document.createElement("p");
       const configured = s.status?.configured === true;
       label.textContent = s.statusLoading ? "正在检查问答模型……" : configured ? "问答模型已配置" : "问答模型尚不可用";
-      message.textContent = s.statusError || s.status?.message || (s.statusLoading ? "请稍候。" : configured ? "已连接模型，可开始问答和生成研究候选。" : "尚未接入可用模型；当前不会生成答案。可继续使用全文检索查看证据。");
+      message.textContent = statusMessage();
       statusBox.append(label, message);
       if (configured) {
         const model = document.createElement("small");
@@ -676,10 +1039,9 @@
       $(".chat-status", el).classList.toggle("unavailable", !configured && !s.statusLoading);
       settings.hidden = subscription;
       config.hidden = subscription || (configured && !s.configOpen);
+      refresh.textContent = subscription ? "刷新状态" : "重新检查连接";
       if (subscription) {
         label.textContent = s.statusLoading ? "正在读取订阅状态…" : configured ? `${s.status?.provider || "CLI"} 订阅问答` : "订阅问答暂不可用";
-        message.textContent = s.statusError || s.status?.message || "正在读取状态…";
-        refresh.textContent = "刷新状态";
       }
       keyInput.disabled = s.configureBusy || s.busy;
       connect.disabled = s.configureBusy || s.busy;
@@ -693,7 +1055,7 @@
       $("#chat-connection-hint", el).textContent = s.connectionDraft.provider === "paratera"
         ? "并行使用固定服务地址；模型可留空自动选择，也可填写平台支持的完整模型名。"
         : "填写服务商提供的 API 基础地址（如以 /v1 结尾）。可直接输入完整模型名；留空时仅在服务支持 /models 的情况下自动选择。";
-      keyInput.required = !configured || connectionChanged();
+      keyInput.required = !configured || connectionChanged(s);
       keyInput.placeholder = keyInput.required ? "粘贴此服务的 API key" : "留空保留当前密钥，可直接修改模型";
       $("#chat-model-options", el).replaceChildren(...s.availableModels.map((name) => {
         const option = document.createElement("option"); option.value = name; option.textContent = name; return option;
@@ -706,51 +1068,82 @@
       if (s.error) { const note = h('<div class="notice"></div>'); note.textContent = s.error; errorBox.append(note); }
       const pending = $(".chat-pending", el);
       pending.replaceChildren();
-      if (s.busy) {
-        const wait = h('<div class="card chat-wait"><span class="spinner"></span><div><strong>正在检索文献并等待模型回答……</strong><p></p><small>切换页面后仍保留本轮请求；清空会话会停止本页等待。</small></div></div>');
-        $("p", wait).textContent = s.pendingQuestion;
+      if (s.busy && s.pendingQuestion) {
+        const question = h('<div class="chat-user" aria-label="提问"><div class="chat-question"></div></div>');
+        $(".chat-question", question).textContent = s.pendingQuestion;
+        const wait = h('<div class="chat-wait"><span class="spinner"></span>正在检索文献并等待模型回答…</div>');
+        pending.append(question);
         pending.append(wait);
       }
-      el.querySelectorAll("[data-chat-sort]").forEach((button) => {
-        const selected = button.dataset.chatSort === s.sortOrder;
-        button.classList.toggle("on", selected);
-        button.setAttribute("aria-pressed", String(selected));
-      });
-      // Reverse only a display copy; request history stays chronological.
-      const displayTurns = s.sortOrder === "latest" ? s.turns.slice().reverse() : s.turns;
-      history.replaceChildren(...displayTurns.map((turn) => chatTurn(turn, turn.number)));
-      if (!s.turns.length && !s.busy) {
-        history.append(h('<div class="chat-empty">可以询问概念、工艺参数或实验结果。点击回答中的引用，即可查看论文原文。</div>'));
+      if (renderedTurns !== s.turns) {
+        history.replaceChildren(...s.turns.map((turn) => chatTurn(turn, turn.number)));
+        renderedTurns = s.turns;
       }
+      empty.hidden = !!(s.turns.length || s.busy || s.error);
+      if (atBottom) scrollToBottom();
+      renderSessions();
     }
-    s.render = render;
-    el.querySelectorAll("[data-chat-sort]").forEach((button) => (button.onclick = () => {
-      s.sortOrder = button.dataset.chatSort;
+    function leaveSession() {
+      s.scrollPosition = isNearBottom() ? null : scrollbox.scrollTop;
+      saveChat(s);
+      s.render = null;
+    }
+    el.showChatSession = session => {
+      if (s === session && s.statusChannel === s.channel) return;
+      const entering = !s;
+      if (s) {
+        leaveSession();
+        keyInput.value = "";
+        closeDrawer();
+      }
+      s = session;
+      syncChatHistory(s);
+      if (s.statusChannel !== s.channel) {
+        s.statusVersion += 1;
+        Object.assign(s, { statusChannel: s.channel, status: null, statusError: "", statusLoading: false, availableModels: [],
+          connectionDraft: null, connectionEdited: false, configOpen: false, configError: "" });
+      }
+      s.connectionDraft ||= connectionFrom(s.status);
+      s.render = render;
       render();
-    }));
+      if (s.scrollPosition == null) scrollToBottom();
+      else scrollbox.scrollTop = s.scrollPosition;
+      if (s.focusOnOpen) {
+        s.focusOnOpen = false;
+        input.focus({ preventScroll: true });
+      }
+      loadChatLibrary();
+      if (entering || !s.status) refreshStatus(s);
+    };
+    el.dispose = () => {
+      if (s) leaveSession();
+      if (refreshChatList === renderSessions) refreshChatList = null;
+    };
 
-    async function refreshStatus() {
+    async function refreshSubscriptionModels(s, version) {
+      try {
+        const result = await api("/api/chat/models");
+        if (version !== s.statusVersion || !Array.isArray(result?.models)) return;
+        s.availableModels = [...new Set(result.models.filter(name => typeof name === "string"))];
+        s.render?.();
+      } catch (_) { /* The configured default is still available. */ }
+    }
+
+    async function refreshStatus(s) {
       if (s.statusLoading || s.configureBusy) return;
+      const subscription = s.channel === "subscription";
       const statusVersion = ++s.statusVersion;
       s.statusLoading = true;
       s.statusError = "";
       s.render?.();
       try {
-        let status;
-        if (subscription) {
-          status = await api("/api/chat/status?channel=subscription");
-          if (status.configured) status.message = native ? "提问会将问题、最近对话和命中页的文字与图像发送给 OpenAI。" :
-            "提问会将问题、最近对话和检索到的证据文本发送给 OpenAI。";
-        } else {
-          status = await api("/api/chat/status");
-          if (status.configured) status.message = native ? "提问会将问题、最近对话及命中 PDF 页的文字发送至下方 API。" :
-            "提问会将问题、最近对话及检索到的证据文本发送至下方 API。";
-        }
+        const status = await api(subscription ? "/api/chat/status?channel=subscription" : "/api/chat/status");
         if (statusVersion !== s.statusVersion) return;
         if (typeof status?.configured !== "boolean") throw new Error("模型状态响应格式不完整，请检查问答服务。");
         s.status = status;
         if (Array.isArray(status.models)) s.availableModels = [...new Set(status.models.filter((name) => typeof name === "string"))];
-        if (!s.connectionEdited) syncConnection(status);
+        if (!s.connectionEdited) syncConnection(s, status);
+        if (subscription && status.configured) refreshSubscriptionModels(s, statusVersion);
       } catch (error) {
         if (statusVersion !== s.statusVersion) return;
         s.status = null;
@@ -762,7 +1155,7 @@
         }
       }
     }
-    refresh.onclick = refreshStatus;
+    refresh.onclick = () => refreshStatus(s);
     settings.onclick = () => { s.configOpen = !s.configOpen; render(); if (!config.hidden) providerInput.focus(); };
     providerInput.onchange = () => {
       keyInput.value = "";
@@ -773,14 +1166,14 @@
     baseInput.oninput = () => {
       keyInput.value = "";
       s.connectionDraft.base_url = baseInput.value; s.connectionEdited = true;
-      keyInput.required = !s.status?.configured || connectionChanged();
+      keyInput.required = !s.status?.configured || connectionChanged(s);
       keyInput.placeholder = keyInput.required ? "粘贴此服务的 API key" : "留空保留当前密钥，可直接修改模型";
     };
     modelSelect.oninput = () => { s.connectionDraft.model = modelSelect.value; s.connectionEdited = true; };
-    async function configureModel(apiKey) {
+    async function configureModel(s, apiKey) {
       if (s.configureBusy || s.busy) return;
       const { provider, base_url, model } = s.connectionDraft;
-      if (!apiKey && (!s.status?.configured || connectionChanged())) { s.configError = "首次连接或更换服务地址时，请填写该服务的 API key。"; render(); keyInput.focus(); return; }
+      if (!apiKey && (!s.status?.configured || connectionChanged(s))) { s.configError = "首次连接或更换服务地址时，请填写该服务的 API key。"; render(); keyInput.focus(); return; }
       if (!base_url.trim()) { s.configError = "请填写 API base URL。"; render(); baseInput.focus(); return; }
       s.statusVersion += 1;
       s.statusLoading = false;
@@ -797,14 +1190,22 @@
         });
         if (result?.configured !== true) throw new Error(result?.message || "平台连接尚未就绪，请检查密钥后重试。");
         // Never copy the credential into state, storage, messages or error output.
-        keyInput.value = "";
+        if (s.render === render) keyInput.value = "";
         s.status = { configured: true, provider: result.provider, provider_id: result.provider_id || provider, base_url: result.base_url || base_url.trim(), model: result.model,
                      message: apiKey ? String(result.message || "连接成功。").split(apiKey).join("[已隐藏]") : result.message };
         s.statusError = "";
         s.availableModels = [...new Set((Array.isArray(result.models) ? result.models : [])
           .filter((name) => typeof name === "string"))];
-        syncConnection(s.status);
+        syncConnection(s, s.status);
         s.configOpen = false;
+        for (const other of chatSessions.values()) {
+          if (other === s || other.statusChannel !== "api") continue;
+          other.statusVersion += 1;
+          other.status = null;
+          other.statusLoading = false;
+          other.availableModels = [];
+          if (other.render) refreshStatus(other);
+        }
       } catch (error) {
         const message = timedOut ? "等待平台连接验证超时，请稍后重新检查连接。" : String(error.message || "连接失败，请稍后重试。");
         s.configError = apiKey ? message.split(apiKey).join("[已隐藏]") : message;
@@ -815,8 +1216,9 @@
         s.render?.();
       }
     }
-    keyForm.onsubmit = (event) => { event.preventDefault(); configureModel(keyInput.value.trim()); };
+    keyForm.onsubmit = (event) => { event.preventDefault(); configureModel(s, keyInput.value.trim()); };
     input.oninput = () => { s.draft = input.value; updateSend(); clear.disabled = false; };
+    input.onblur = () => { if (!s.busy) saveChat(s); };
     input.onkeydown = (event) => {
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
         event.preventDefault();
@@ -824,41 +1226,76 @@
       }
     };
     clear.onclick = () => {
+      syncChatHistory(s);
       s.requestVersion += 1;
       s.controller?.abort();
-      Object.assign(s, { turns: [], nextTurnNumber: 1, draft: "", error: "", busy: false, pendingQuestion: "", controller: null });
+      Object.assign(s, { turns: [], title: "", nextTurnNumber: 1, draft: "", error: "", busy: false, pendingQuestion: "", controller: null });
+      s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
+      saveChat(s);
       closeDrawer();
       s.render?.();
       input.focus();
     };
-    form.onsubmit = async (event) => {
-      event.preventDefault();
+    async function submitQuestion(s) {
       const question = s.draft.trim();
-      if (!question || s.busy || s.status?.configured !== true) return;
-      const recent = s.turns.slice(-CHAT_HISTORY_LIMIT).flatMap((turn) => [
-        { role: "user", content: turn.question }, { role: "assistant", content: turn.answer },
-      ]);
+      if (!question || send.disabled) return;
+      syncChatHistory(s);
+      const recent = chatHistory(s);
+      const suggestTitle = s.turns.length === 0;
+      const architecture = s.arch;
+      const via = s.channel;
+      const selectedModel = chatModel.value;
       const requestVersion = ++s.requestVersion;
       const controller = new AbortController();
       let timedOut = false;
-      const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, subscription ? 660000 : 180000);
+      const expire = () => { timedOut = true; controller.abort(); };
+      let timeout = setTimeout(expire, via === "subscription" ? 660000 : 180000);
       Object.assign(s, { busy: true, pendingQuestion: question, draft: "", error: "", controller });
+      s.title ||= question.replace(/\s+/g, " ").slice(0, 64);
+      s.updated = Date.now();
+      saveChat(s);
       s.render?.();
-      if (el.isConnected) $(".chat-pending", el).scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (el.isConnected) scrollToBottom();
       try {
-        const result = await api(native ? "/api/native/chat" : "/api/chat", {
+        const options = {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-          body: JSON.stringify({ question, history: recent, channel: via }),
-        });
+          body: JSON.stringify({ question, history: recent, channel: via, conversation_id: s.id,
+            model: selectedModel || undefined, suggest_title: suggestTitle || undefined }),
+        };
+        const trial = architecture === "raganything" && via === "subscription"
+          && [window.location.search, window.location.hash.split("?")[1]].some(
+            query => new URLSearchParams(query).get("citations") === "deferred");
+        let previewNumber = null;
+        const result = trial ? await answerFirst(options, (preview) => {
+          if (requestVersion !== s.requestVersion) return;
+          clearTimeout(timeout);
+          timeout = setTimeout(expire, 3 * 660000);
+          syncChatHistory(s);
+          previewNumber = s.nextTurnNumber++;
+          s.pendingQuestion = "";
+          s.turns = [...s.turns, { number: previewNumber, arch: architecture, question, answer: preview.answer,
+            sources: [], citationIssues: [], model: preview.model, provider: preview.provider, retrieval: preview.retrieval,
+            warnings: ["正文已生成，引用尚未核验。"] }];
+          s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
+          saveChat(s);
+          s.render?.();
+        }) : await api(architecture === "raganything" ? "/api/native/chat" : "/api/chat", options);
         if (requestVersion !== s.requestVersion) return;
         if (typeof result?.answer !== "string" || !result.answer.trim() || !Array.isArray(result.sources)) {
           throw new Error("问答服务未返回完整的答案与来源结构，请重试。");
         }
         const sources = result.sources.filter((source) => source && typeof source.id === "string" && /^S\d+$/.test(source.id));
-        s.turns.push({ number: s.nextTurnNumber++, question, answer: result.answer, sources, provider: result.provider, model: result.model,
+        syncChatHistory(s);
+        if (suggestTitle && !s.turns.length && typeof result.title === "string" && result.title.trim()) {
+          s.title = result.title.trim().slice(0, 64);
+        }
+        const completedTurn = { number: previewNumber ?? s.nextTurnNumber++, arch: architecture, question, answer: result.answer, sources, citationLinks: result.citation_links, citationCandidates: result.citation_candidates, unlinkedPassages: result.unlinked_passages, engineeringAdvice: result.engineering_advice, originalAnswer: result.original_answer, provider: result.provider, model: result.model,
+                       citationIssues: Array.isArray(result.citation_issues) ? result.citation_issues : [],
                        answerability: result.answerability, retrieval: result.retrieval,
-                       warnings: Array.isArray(result.warnings) ? result.warnings : [] });
-        s.turns = s.turns.slice(-CHAT_HISTORY_LIMIT);
+                       warnings: Array.isArray(result.warnings) ? result.warnings : [] };
+        s.turns = previewNumber === null ? [...s.turns, completedTurn]
+          : s.turns.map(turn => turn.number === previewNumber ? completedTurn : turn);
+        s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
       } catch (error) {
         if (requestVersion !== s.requestVersion) return;
         s.draft = question;
@@ -868,15 +1305,13 @@
         clearTimeout(timeout);
         if (requestVersion === s.requestVersion) {
           Object.assign(s, { busy: false, pendingQuestion: "", controller: null });
-          s.render?.();
-          if (el.isConnected && !s.error) {
-            $(`[data-chat-turn="${s.nextTurnNumber - 1}"]`, el)?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          saveChat(s);
+          if (s.render) s.render();
+          else refreshChatList?.();
         }
       }
-    };
-    render();
-    refreshStatus();
+    }
+    form.onsubmit = event => { event.preventDefault(); submitQuestion(s); };
     return el;
   }
 
@@ -924,7 +1359,7 @@
   function nativeLibraryView(params, graph = false) {
     const docs = [...state.nativePapers.values()].sort((a, b) => a.title.localeCompare(b.title));
     const el = h(`<div class="page library-page"><div class="page-head"><div><h1>文献库</h1>
-      <p>${graph ? `${archNames.raganything} · 每篇文献抽取的实体与关系，点击实体查看与它相连的关系` : `${archNames.raganything} · ${docs.length} 篇已发布文献`}</p></div>${libraryTabs(graph ? "claims" : "library")}</div></div>`);
+      <p>${graph ? `${archNames.raganything} · 按实体浏览已发布图谱，点击连线核对 PDF 原页` : `${archNames.raganything} · ${docs.length} 篇已发布文献`}</p></div>${libraryTabs(graph ? "claims" : "library")}</div></div>`);
     if (!docs.length) { el.append(h(emptyState("RAG-Anything 索引尚未发布文献。"))); return el; }
     if (!graph) {
       const panel = h(`<section class="card card-pad">${searchInput("data-filter-native", "按文献标题筛选")}<ul class="native-documents"></ul></section>`);
@@ -941,49 +1376,26 @@
       return el;
     }
     const bar = h(`<div class="card filter-bar"><div class="toolbar">
-        <select class="select graph-doc" aria-label="文献">${docs.map(d => `<option value="${esc(d.doc_id)}">${esc(d.title)}</option>`).join("")}</select>
-        ${searchInput("data-graph-filter", "筛选实体…")}
-        <a class="btn" data-graph-pdf>${icon("pdf")}打开原页</a>
+        <select class="select graph-doc" aria-label="文献范围"><option value="">全部文献</option>${docs.map(d => `<option value="${esc(d.doc_id)}">${esc(d.title)}</option>`).join("")}</select>
+        <a class="btn" data-graph-pdf>${icon("pdf")}打开文献</a>
       </div></div>`);
-    const counts = h('<div class="count-row"><span class="count" role="status" aria-live="polite"></span><button class="btn sm ghost" type="button" data-graph-clear hidden>' + icon("clear") + '取消选择</button></div>');
-    const body = h('<div class="graph-layout" aria-live="polite"></div>');
-    el.append(bar, counts, body);
-    const pick = $("select", bar), filter = $("[data-graph-filter]", bar), pdf = $("[data-graph-pdf]", bar);
+    const frame = h('<iframe class="card native-graph-frame" title="LightRAG 实体与关系图谱" allowfullscreen></iframe>');
+    el.append(bar, frame);
+    const pick = $("select", bar), pdf = $("[data-graph-pdf]", bar);
     if (state.nativePapers.has(params.get("doc"))) pick.value = params.get("doc");
-    let version = 0, data = null, selected = "";
-    const render = () => {
-      if (!data) return;
-      const term = filter.value.trim().toLowerCase();
-      // Rank entities by how many relations they take part in, so the central concepts come first.
-      const degree = new Map(data.entities.map(n => [n, 0]));
-      data.relations.forEach(([a, b]) => { degree.set(a, (degree.get(a) || 0) + 1); degree.set(b, (degree.get(b) || 0) + 1); });
-      const names = [...degree.keys()].filter(n => n.toLowerCase().includes(term))
-        .sort((a, b) => degree.get(b) - degree.get(a) || a.localeCompare(b));
-      if (selected && !degree.has(selected)) selected = "";
-      const pairs = selected ? data.relations.filter(pair => pair.includes(selected)) : data.relations;
-      $(".count", counts).textContent = `${degree.size} 个实体 · ${data.relations.length} 条关系${selected ? ` · 已选“${selected}”，相连关系 ${pairs.length} 条` : ""}`;
-      $("[data-graph-clear]", counts).hidden = !selected;
-      body.innerHTML = `<section class="card graph-entities"><h3>实体<span>${names.length}</span></h3>
-          <ul>${names.map(n => `<li><button type="button" class="${n === selected ? "on" : ""}" data-entity="${esc(n)}"><span>${esc(n)}</span><small>${degree.get(n)}</small></button></li>`).join("") || '<li class="muted">没有匹配的实体。</li>'}</ul></section>
-        <section class="card graph-relations"><h3>${selected ? `与“${esc(selected)}”相连的关系` : "全部关系"}<span>${pairs.length}</span></h3>
-          <ul>${pairs.map(([a, b]) => `<li><span>${esc(a)}</span><i aria-hidden="true">↔</i><span>${esc(b)}</span></li>`).join("") || '<li class="muted">没有关系记录。</li>'}</ul></section>`;
-      body.querySelectorAll("[data-entity]").forEach(b => (b.onclick = () => { selected = selected === b.dataset.entity ? "" : b.dataset.entity; render(); }));
+    const load = () => {
+      const id = pick.value;
+      pdf.style.display = id ? "" : "none";
+      if (id) pdf.href = modeHref("papers", new URLSearchParams({doc:id, read:"pdf"}));
+      frame.src = "/static/lightrag-graph/index.html" + (id ? `?${new URLSearchParams({doc:id})}` : "");
     };
-    const load = async () => {
-      const id = pick.value, request = ++version;
-      pdf.href = modeHref("papers", new URLSearchParams({doc:id, read:"pdf"}));
-      data = null; selected = "";
-      body.innerHTML = '<div class="card loading"><span class="spinner"></span> 正在读取文献图谱…</div>';
-      try {
-        const result = await api("/api/native/documents/" + encodeURIComponent(id) + "/graph");
-        if (version !== request) return;
-        data = result; render();
-      } catch (error) { if (request === version) body.innerHTML = `<div class="notice">${icon("warn")}${esc(error.message)}</div>`; }
+    pick.onchange = () => {
+      const scope = new URLSearchParams();
+      if (pick.value) scope.set("doc", pick.value);
+      history.replaceState(null, "", modeHref("claims", scope));
+      load();
     };
-    filter.oninput = render;
-    $("[data-graph-clear]", counts).onclick = () => { selected = ""; render(); };
-    pick.onchange = () => { history.replaceState(null, "", modeHref("claims", new URLSearchParams({doc:pick.value}))); load(); };
-    el.dispose = () => { version++; }; load();
+    load();
     return el;
   }
 
@@ -1443,7 +1855,7 @@
         <div data-native-current></div>
         <details data-ready hidden><summary></summary><ul class="native-waiting-list"></ul></details>
         <section class="native-review" data-review hidden><h3></h3>
-          <p>复核后仍有疑点的页面会进入自动修复和复验。查看每篇文献的处理结果与剩余疑点。</p>
+          <p>查看每篇文献的处理结果和剩余疑点。通过验收后即可进入正式入库。</p>
           <ul class="native-waiting-list"></ul></section>
         <form class="native-settings" hidden><label>每批处理的文献数 <select data-native-width></select></label>
           <button type="submit" class="btn sm" disabled>保存</button>
@@ -1451,7 +1863,8 @@
         <details data-waiting hidden><summary></summary><ul class="native-waiting-list"></ul></details>` : ""}
       <details data-published><summary>查看已发布文献</summary><ul class="native-documents"></ul></details></section>`);
     const phases = { paused: "已暂停", pausing: "正在暂停", starting: "正在启动", running: "入库中", idle: "待运行",
-      pass_complete: "本轮结束", interrupted: "运行已中断", needs_attention: "需要处理",
+      pass_complete: "本轮结束", interrupted: "运行已中断", needs_attention: "运行失败",
+      waiting_for_review: "等待复核",
       waiting_for_subscription_reset: "等待订阅额度恢复" };
     let disposed = false, timer, savedWidth, savingWidth = false, refreshId = 0;
     const form = $(".native-settings", panel);
@@ -1479,7 +1892,7 @@
           <div class="native-metrics">${metrics.map(([n, label, tone]) => `<div${tone ? ` class="is-${tone}"` : ""}><strong>${n}</strong><span>${label}</span></div>`).join("")}</div>
           ${detailed ? nativeBar(data, counts) + `<p class="native-bar-note">清单共 ${data.catalog} 篇 PDF</p>`
             : `<progress aria-label="原生入库进度" value="${data.published}" max="${Math.max(data.catalog, 1)}"></progress>`}
-          <div class="native-queue"><span class="chip${["needs_attention","interrupted"].includes(data.phase) ? " warn" : ""}">${esc(phases[data.phase] || "队列状态待确认")}</span>
+          <div class="native-queue"><span class="chip${["needs_attention","interrupted","waiting_for_review"].includes(data.phase) ? " warn" : ""}">${esc(phases[data.phase] || "队列状态待确认")}</span>
             ${scoped ? `<span class="chip">仅处理指定文献</span>` : ""}
             <span>${esc(cliLabel(data))}</span>
             ${controls && Number.isFinite(data.run_elapsed_seconds) ? `<span>本轮用时 ${elapsedTime(data.run_elapsed_seconds)}</span>` : ""}</div>
@@ -1492,7 +1905,8 @@
         if (controls) {
           const alerts = [];
           if (data.phase === "interrupted") alerts.push("入库程序已退出，本批未发布的进度保存在检查点中。点“继续文献入库”会从检查点接着处理。");
-          if (data.phase === "needs_attention") alerts.push("调度器停在需要处理的状态，暂时不会自动继续。请查看下方文献的阶段，或让后端检查入库日志。");
+          if (data.phase === "needs_attention") alerts.push("本轮入库遇到运行错误。可查看入库日志和已保存的检查点。");
+          if (data.phase === "waiting_for_review") alerts.push(`本轮已处理完可入库的文献。剩余 ${counts.review.length} 篇需解决复核疑点，验收通过后可继续发布。`);
           if (data.phase === "waiting_for_subscription_reset") alerts.push(`${data.provider || "CLI"} 订阅额度已用完，额度恢复后会自动接着处理同一批文献。`);
           if (scoped && data.global_queue_paused) alerts.push("当前只处理指定的文献，完整队列仍保持暂停。");
           $("[data-native-alerts]", panel).innerHTML = alerts.map(text => `<p class="notice">${esc(text)}</p>`).join("");
@@ -1692,9 +2106,7 @@
       request: api, icon, copyText, toast, openSource,
       arch, channel, configHref: modeHref("ask"), channelPicker,
       appendCitedText: (container, text, sources) => appendCitedText(container, text, sources, openSource),
-      getChatHistory: () => session.turns.slice(-CHAT_HISTORY_LIMIT).flatMap((turn) => [
-        { role: "user", content: turn.question }, { role: "assistant", content: turn.answer },
-      ]),
+      getChatHistory: () => chatHistory(session),
     });
     return el;
   }
@@ -1704,8 +2116,12 @@
     el.querySelectorAll("[data-app]").forEach(link => link.href = modeHref(link.dataset.app));
     return el;
   }
-  const routes = { ask: askView, ideas: ideasView, library: libraryView, claims: claimsView, ingestion: ingestionView, search: searchView, report: reportView };
-  const ROUTE_LABELS = { ask: "论文问答", ideas: "创新点生成", library: "文献库", claims: "知识记录", ingestion: "文献入库", search: "全文检索", report: "项目概况" };
+  function evaluationView(params) {
+    // Evaluation archives are frozen per run and do not depend on the selected architecture.
+    return window.KGEvaluation.mount(document.createElement("div"), { api, icon, openDrawer, params });
+  }
+  const routes = { ask: askView, ideas: ideasView, library: libraryView, claims: claimsView, ingestion: ingestionView, search: searchView, evaluation: evaluationView, report: reportView };
+  const ROUTE_LABELS = { ask: "论文问答", ideas: "创新点生成", library: "文献库", claims: "知识记录", ingestion: "文献入库", search: "全文检索", evaluation: "问答对照", report: "项目概况" };
   // Older links (#/overview, #/papers, #/graph) all land on the library.
   const ROUTE_ALIASES = { overview: "library", papers: "library", graph: "library" };
   let viewKeyHandler = null;
@@ -1722,6 +2138,20 @@
   }
   window.addEventListener("resize", moveNavIndicator);
 
+  function syncWorkspaceMode(name) {
+    try { localStorage.setItem("kg-arch", arch); localStorage.setItem("kg-channel", channel); } catch (_) {}
+    $("#workspace-arch").value = arch;
+    $("#workspace-arch").onchange = e => switchMode(e.target.value, channel);
+    document.querySelectorAll(".workspace-options button").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.arch === arch));
+      button.onclick = () => { if (button.dataset.arch !== arch) switchMode(button.dataset.arch, channel); };
+    });
+    $("#nav").querySelectorAll("[data-route]").forEach(a => a.href = modeHref(a.dataset.route));
+    $(".brand").href = modeHref("ask");
+    document.title = `${name === "claims" && arch === "raganything" ? "实体与关系" : ROUTE_LABELS[name]} · ${archNames[arch]} · 混合键合资料知识库`;
+    renderSidebarSummary();
+  }
+
   async function route() {
     const version = ++routeVersion;
     const leavingIngestion = !!disposeIngestion;
@@ -1734,34 +2164,50 @@
     else if (params.get("source") === "api" || (path === "papers" && params.get("read") === "markdown")) arch = "demo";
     if (["api","subscription"].includes(params.get("channel"))) channel = params.get("channel");
     else if (params.get("source") === "api") channel = "api";
-    try { localStorage.setItem("kg-arch", arch); localStorage.setItem("kg-channel", channel); } catch (_) {}
     const name = routes[path] ? path : ROUTE_ALIASES[path] || "ask";
+    document.body.classList.toggle("question-workspace", name === "ask");
+    let session;
+    if (name === "ask") {
+      session = chatSessions.get(params.get("chat")) || chatSession() || newChat(arch, channel);
+      activeChatId = session.id;
+      params.set("chat", session.id);
+      arch = session.arch;
+      channel = session.channel;
+    }
     const canonical = modeHref(path || "ask", params);
     if (location.hash !== canonical) history.replaceState(null, "", canonical);
-    $("#workspace-arch").value = arch;
-    $("#workspace-arch").onchange = e => switchMode(e.target.value, channel);
-    document.querySelectorAll(".workspace-options button").forEach(b => {
-      b.setAttribute("aria-pressed", String(b.dataset.arch === arch));
-      b.onclick = () => { if (b.dataset.arch !== arch) switchMode(b.dataset.arch, channel); };
-    });
-    $("#nav").querySelectorAll("[data-route]").forEach(a => a.href = modeHref(a.dataset.route));
-    $(".brand").href = modeHref("ask");
+    syncWorkspaceMode(name);
     const navName = name === "claims" ? "library" : name;
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === navName));
+    const currentView = view.firstElementChild;
+    if (session && currentView?.showChatSession) {
+      currentView.showChatSession(session);
+      return;
+    }
     moveNavIndicator();
-    document.title = `${name === "claims" && arch === "raganything" ? "实体与关系" : ROUTE_LABELS[name]} · ${archNames[arch]} · 混合键合资料知识库`;
-    view.firstElementChild?.dispose?.();
+    currentView?.dispose?.();
     closeDrawer();
     viewKeyHandler = null;
-    view.innerHTML = '<div class="page"><div class="loading">正在载入…</div></div>';
-    renderSidebarSummary();
     try {
-      if (arch === "raganything" && name !== "ingestion") await readNativeStatus();
+      if (session) {
+        const chat = askView();
+        chat.classList.add("page-enter");
+        view.replaceChildren(chat);
+        chat.showChatSession(session);
+        view.scrollTop = 0;
+        return;
+      }
+      view.innerHTML = '<div class="page"><div class="loading">正在载入…</div></div>';
+      // Evaluation archives are frozen per run: only the sidebar counts read the library, and the page never waits on it.
+      const standalone = name === "evaluation";
+      if (standalone) arch === "raganything" ? readNativeStatus().catch(() => {}) : state.summary || refreshLibrary();
+      else if (arch === "raganything" && name !== "ingestion") await readNativeStatus();
       if (version !== routeVersion) return;
-      if (arch === "demo" && (leavingIngestion || !state.summary || previousArch !== arch)) await refreshLibrary();
+      if (standalone) { /* nothing to wait for */ }
+      else if (arch === "demo" && (leavingIngestion || !state.summary || previousArch !== arch)) await refreshLibrary();
       else if (arch === "raganything" && name === "library" && !state.summary) await refreshLibrary();
       if (version !== routeVersion) return;
-      if (arch === "demo" && name !== "ingestion" && !state.summary) {
+      if (arch === "demo" && !standalone && name !== "ingestion" && !state.summary) {
           view.innerHTML = '<div class="page"><div class="notice"><span>文献库正在更新或暂不可读取。<a href="#/ingestion?source=api" data-ingestion-recovery-link>查看旧库批次与恢复</a>，完成后可重新打开本页。</span></div></div>';
           return;
       }
@@ -1789,6 +2235,11 @@
       view.innerHTML = `<div class="page"><div class="notice">${icon("warn")}${esc(err.message)}</div></div>`;
     }
   }
+
+  window.addEventListener("pagehide", () => {
+    const current = chatSessions.get(activeChatId);
+    if (current?.render) saveChat(current);
+  });
 
   /* ---------- theme ---------- */
   const THEMES = { auto: ["跟随系统", "auto"], light: ["浅色", "sun"], dark: ["深色", "moon"] };

@@ -1,0 +1,3252 @@
+{
+  "version": "hybrid-bonding-qa-v1",
+  "status": "本地修订版",
+  "corpus_documents": 216,
+  "corpus_pages": 2805,
+  "corpus_sha256": "3767f9c0735962df07df74c50af15bc9b2948c69d930430fe6b402b0366a8b9f",
+  "scope_path": "pilot/evaluation/private/hb_216_20261201/scope.json",
+  "scope_file_sha256": "3767f9c0735962df07df74c50af15bc9b2948c69d930430fe6b402b0366a8b9f",
+  "question_count": 238,
+  "turns_per_backend": 265,
+  "source_files": {
+    "hb216-20261201": {
+      "questions_path": "pilot/evaluation/private/hb_216_20261201/questions.json",
+      "questions_sha256": "ab460f9f07e60ca6d7a82a1f16b069c4e665517efc550a57fd26e5cb804c12a5",
+      "grading_key_path": "pilot/evaluation/private/hb_216_20261201/grading_key.json",
+      "grading_key_sha256": "67789d372176318fe4be5596384cf1125c075c0f62b22536b026ca41d25ada79"
+    },
+    "professional-v1-20261201": {
+      "questions_path": "pilot/evaluation/private/professional_v1_20261201/questions.json",
+      "questions_sha256": "760c0eb52d30c4ac0620e205bf275ebc946ba3cbd58261b8ffdb5ba1f784d4e2",
+      "grading_key_path": "pilot/evaluation/private/professional_v1_20261201/grading_key.json",
+      "grading_key_sha256": "76586be19ebf41dd3f686b2c519d2b1f8e3108bcb8cf2c1bf3a9eb35a9b972e7"
+    }
+  },
+  "questions": [
+    {
+      "id": "HB26-F005",
+      "ability": "原理与机理",
+      "subject": "CMP、凹陷与形貌",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "“铜凹陷 7 nm”和“铜表面粗糙度 7 nm”是否表示同一种几何缺陷？请描述各自的参考面，并说明为什么一种量合格仍要检查另一种。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F011",
+      "ability": "原理与机理",
+      "subject": "互连电学",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "在含 TSV 的堆叠里，证明某条测试环路导通，能否同时证明每个键合界面的接触电阻都足够低？请解释还缺什么测量。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-041",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合互连的主要失效模式有哪些？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-042",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "温度循环会通过哪些机制影响键合界面？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-043",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "高密度混合键合互连的载流可靠性受哪些因素支配？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-044",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合对堆叠芯片的散热有怎样的影响？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-045",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "界面空洞会怎样影响器件的长期表现？",
+        "为什么相似的空洞面积占比可能对应不同的失效风险？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-046",
+      "ability": "原理与机理",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合结构的机械可靠性与电学可靠性有什么联系？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-13",
+      "ability": "原理与机理",
+      "subject": "分清金属互连与介质贴合的作用",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "大家说的混合键合，到底是哪两部分接在一起？芯片里的电是从哪里过去的？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "PRO-025",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合的互连节距继续缩小时，哪些因素会成为限制？",
+        "为什么不同工艺路线对节距极限的判断会不同？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-026",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "对准精度和金属互连的有效接触面积有什么关系？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-027",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "晶圆翘曲会怎样影响整片键合？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-028",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "键合接触前沿的传播与界面质量有什么关系？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-029",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "互连结构的几何尺度如何影响局部应力？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-030",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "裸片减薄为什么会改变键合的力学条件？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-032",
+      "ability": "原理与机理",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "如何把单个焊盘的力学行为与整片晶圆的表现联系起来？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-14",
+      "ability": "原理与机理",
+      "subject": "区分不同空间尺度的形貌",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "为什么做混合键合的人总在说表面要平？“平”到底指什么？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-16",
+      "ability": "原理与机理",
+      "subject": "区分可见缺陷与器件失效",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "界面上看见一个空洞，这个芯片还能用吗？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HB26-F008",
+      "ability": "原理与机理",
+      "subject": "对准、套刻与变形",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "对于上下同直径的圆形焊盘，为什么“错位小于节距”仍不足以保证充分的金属接触？一个套刻结果至少还应交代哪些尺寸或统计信息？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X010",
+      "ability": "原理与机理",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nWafer-to-Wafer Alignment for Three-Dimensional Integration: A Review\nInvestigation and Effects of Wafer Bow in 3D Integration Bonding Schemes\n\nWhy are incoming wafer bow and room-temperature alignment insufficient to predict bonding results? Give two distinct temperature-dependent effects."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-001",
+      "ability": "原理与机理",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合的核心特征是什么？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-002",
+      "ability": "原理与机理",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "先进封装为什么会采用混合键合？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-005",
+      "ability": "原理与机理",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合在三维集成架构中承担什么作用？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-051",
+      "ability": "原理与机理",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合的制造成本主要由什么决定？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-053",
+      "ability": "原理与机理",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "仿真在混合键合研究中适合回答哪些问题？",
+        "哪些模型结论尤其需要实验验证？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-054",
+      "ability": "原理与机理",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "为什么研究混合键合需要考虑多物理场耦合？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-056",
+      "ability": "原理与机理",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "从机械工程角度看，混合键合有哪些值得研究的问题？",
+        "哪些问题可以提出具有区分力的实验或模型预测？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-15",
+      "ability": "原理与机理",
+      "subject": "把几何问题讲清楚",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "焊盘排得更密，为什么对准就更难？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HB26-H001",
+      "ability": "原理与机理",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nLow-temperature direct copper-to-copper bonding enabled by creep on highly (111)-oriented Cu surfaces\n\n高度 (111) 取向的两块铜表面在压合时仍留有纳米空隙。按蠕变解释，驱动力是什么？物质向哪里输运？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H004",
+      "ability": "原理与机理",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCosputtered Cu/Ti Bonded Interconnects With a Self-Formed Adhesion Layer for Three-Dimensional Integration Applications\n\n共溅射 Cu/Ti 在热处理中形成自粘附层。EPMA 的 Ti 分布如何支持这个设计？作者还赋予 Ti 层哪种功能？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F007",
+      "ability": "原理与机理",
+      "subject": "清洗、活化与接触",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "为什么少量颗粒或有机残留，也可能让远大于颗粒本身的工艺问题出现？请分别说明对初始接触和后续界面的影响。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H021",
+      "ability": "原理与机理",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nKey Atmospheric Plasma Solutions Lead Reliable Hybrid Bonding\n\nMF AP-DBD 铜片去氧化实验怎样定义“充分还原”？在给出的扫描速度下，需要怎样的气量与功率？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-009",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合界面是怎样形成的？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-010",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合的低温化受哪些界面机制制约？",
+        "不同材料体系下，主导限制会怎样变化？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-011",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "铜的微观组织如何影响键合行为？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-012",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "介质材料的选择会怎样改变界面结合的过程？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-013",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "表面氧化对铜互连的形成有什么影响？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-014",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "界面扩散在铜键合中起什么作用？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-015",
+      "ability": "原理与机理",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "材料之间的热膨胀差异如何影响混合键合？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-035",
+      "ability": "原理与机理",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合缺陷为什么会被漏检？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-019",
+      "ability": "原理与机理",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "铜焊盘的表面形貌与界面接触有什么关系？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-020",
+      "ability": "原理与机理",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合为什么对表面污染敏感？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-021",
+      "ability": "原理与机理",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "表面活化如何改变后续的键合行为？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-022",
+      "ability": "原理与机理",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "表面处理的效果为什么会随键合前的等待时间变化？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HB26-F010",
+      "ability": "原理与机理",
+      "subject": "计量与误差",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "报告结合能时用 J/m²，报告表面粗糙度时用 nm。这两个数分别描述什么？单凭表面更平滑能推出确定的结合能吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D001",
+      "ability": "原理与机理",
+      "subject": "键合原理与互连结构",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSecond Generation Small Pixel Technology Using Hybrid Bond Stacking\nState-of-the-Art and Outlooks of Chiplets Heterogeneous Integration and Hybrid Bonding\n\n一名同学把混合键合描述为把两层绝缘膜贴在一起。以堆叠图像传感器为例，还漏掉哪一对界面？两类界面分别承担什么作用？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F001",
+      "ability": "原理与机理",
+      "subject": "键合原理与互连结构",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "为什么有的 Cu/介质工艺可以先在室温贴合，随后才退火？请按时间顺序说明两种材料各自发生什么。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H090",
+      "ability": "原理与机理",
+      "subject": "键合原理与互连结构",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nHYBRID BONDING METHOD FOR SEMICONDUCTOR WAFERS AND RELATED THREE-DIMENSIONAL INTEGRATED DEVICE\nLow-temperature direct copper-to-copper bonding enabled by creep on highly (111)-oriented Cu surfaces\n\n“靠聚合物固化收缩的混合键合”和“靠铜扩散蠕变的直接键合”描述的是同一种成键机理吗？分别说明前者的共平面结构和后者的物质输运。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X006",
+      "ability": "原理与机理",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nThermal Issues Related to Hybrid Bonding of 3D-Stacked High Bandwidth Memory: A Comprehensive Review\n\n有人认为提高外置散热器能力即可完全消除高层 HBM 的堆叠热阻。按综述给出的传热路径，为什么还要优化内部键合界面？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H013",
+      "ability": "图表与公式解读",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nChemical Mechanical Polishing of Plasma-Modiﬁed Cu/Polymer Interfaces for Advanced Hybrid Bonding\n\nCu/BCB 等离子 CMP 实验的图 4 同时用了 AFM 和 EDS。哪一结果能说明表面变平，哪一结果涉及元素迁移？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H020",
+      "ability": "图表与公式解读",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\n在线 SEM 焊盘高度论文的表 3.1 有合并单元格。实验 2 一片芯片取几张图？实验 3 每片晶圆测几颗芯片、每颗取几张图？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H077",
+      "ability": "图表与公式解读",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDeep Convolution Neural Networks for Automatic Detection of Defects which Impact Hybrid Bonding Yield\n\nAI 缺陷检测的 host wafer 表里，CNN 比人工多报多少个外来物位点？总缺陷位点多多少？两者不相等说明什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H079",
+      "ability": "图表与公式解读",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nYAP+: Pad-Layout-Aware Yield Modeling and Simulation for Hybrid Bonding\n\nYAP+ 式 (30) 怎样由套刻、Cu 凹陷和颗粒三个分项得到 D2W 总良率？若三项为 0.99、0.98、0.97，算出结果并说出模型假设。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H080",
+      "ability": "图表与公式解读",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nYAP+: Pad-Layout-Aware Yield Modeling and Simulation for Hybrid Bonding\n\nIn YAP+ Table I, interpret the two numbers in the random misalignment entry, report the die dimensions, and compare the W2W and D2W grid spacings. Which grid is finer?"
+      ],
+      "origin": "technical",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "e4f1119fdac23a77e67d021c8071d0e291bfa60e25615a75e87fade896a6bb03",
+          "to_sha256": "77aeab89d1c9d5f6df22cc31fcf31beea1a4e41c60ccb0cdfb075d06a6ffab68"
+        }
+      ]
+    },
+    {
+      "id": "HB26-H031",
+      "ability": "图表与公式解读",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCharacterizing the Impact of In-Plane Deformation in Die-to-Wafer Hybrid Bonding from Die Warpage and Bonder Shape Effects\n\n条形凸台配凹翘 8 µm 的芯片，图 9 中初接触区域是点状还是带状？随后的键合波主要沿哪个方向扩展？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H032",
+      "ability": "图表与公式解读",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCharacterizing the Impact of In-Plane Deformation in Die-to-Wafer Hybrid Bonding from Die Warpage and Bonder Shape Effects\n\nRead the two rows of the strip-pedestal IPD maps in Fig. 10. Which displacement component keeps a similar maximum after bonding, and which clearly grows?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H051",
+      "ability": "图表与公式解读",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDeep Convolution Neural Networks for Automatic Detection of Defects which Impact Hybrid Bonding Yield\n\n焊盘光学图像上疑似划痕的缺陷做了 EDX。表 II 哪个区域碳最低、铜最高？与区域 1 相比碳低多少个百分点？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H052",
+      "ability": "图表与公式解读",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDeep Convolution Neural Networks for Automatic Detection of Defects which Impact Hybrid Bonding Yield\n\n在 host wafer 缺陷图 6 中，同一位置 119 人工与 CNN 辅助图各标了什么？请解释字母和严重度数字。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H053",
+      "ability": "图表与公式解读",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\nRead the cross-section schematic of the inline SEM Cu-pad height study. Distinguish pad width, pitch and the signed height range; can the range include protruding pads?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H041",
+      "ability": "图表与公式解读",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMetastable Fine Grain Cu for Hybrid Bonding Applications\n\n亚稳细晶铜图 6 的 a、b、c 三张离子图分别对应什么热历史？哪一张最明显地显示晶粒粗化？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H042",
+      "ability": "图表与公式解读",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCorrelation between the Microstructures of Bonding Interfaces and the Shear Strength of Cu-to-Cu Joints Using (111)-Oriented and Nanotwinned Cu\n\n纳米孪晶铜剪切强度图 4 的横轴有两项温度。读取 250/100 和 300/100 两根柱的标称值，算出强度增加量。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H043",
+      "ability": "图表与公式解读",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCorrelation between the Microstructures of Bonding Interfaces and the Shear Strength of Cu-to-Cu Joints Using (111)-Oriented and Nanotwinned Cu\n\n图 3 哪幅截面首先明确标出晶粒跨越原键合界面，哪幅显示近乎无边界却仍有小空洞？两幅上下芯片温度如何对应？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H045",
+      "ability": "图表与公式解读",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nNanocrystalline copper for direct copper-to-copper bonding with improved cross-interface formation at low thermal budget\n\nIn the micro-tensile plot for DL versus CG (Fig. 4p), which group has the lowest mean? Estimate its value and explain the box edges and circle using the caption."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H017",
+      "ability": "多轮条件推理",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nNanoscale Topography Characterization for Direct Bond Interconnect\n\n同一块 DBI 表面连续 AFM 扫描时，铜一会儿呈凸起、一会儿呈凹陷，可以认定样品真的变形吗？",
+        "若暂时不换探针，文中哪种模式切换有助于鉴别？作者如何解释？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H066",
+      "ability": "多轮条件推理",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nImpact of Bonding Sequence on Contact Resistance in Hybrid Bonding of Via-middle TSV Wafer\n\n键合序列对照中哪一序列的 STEM-EDX 界面残氧较少？",
+        "如果要把它的退火后 71 mΩ 当作单位面积接触电阻率，需要补什么信息？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H068",
+      "ability": "多轮条件推理",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOrigin of Voids at the SiO2/SiO2 and SiCN/SiCN Bonding Interface Using Positron Annihilation Spectroscopy and Electron Spin Resonance\n\n175 MHz 声学扫描透过 775 µm 硅时，能检出的最小空洞直径约是多少？",
+        "那么 SiCN–SiCN 在 350 °C 后没有 SAM 空洞，能排除 10 µm 空洞吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H073",
+      "ability": "多轮条件推理",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nFailure Mechanism Based Stress Test Qualification for Multichip Modules (MCM) in Automotive Applications\n\nAEC-Q104 Rev-A 的鉴定能覆盖单颗裸芯片吗？先说清适用组件。",
+        "现在只问附录 ELFR：高温暴露结束后多久须完成室温功能测试？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H038",
+      "ability": "多轮条件推理",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOverlay analysis and optimization for high-accuracy hybrid D2W bonding\n\n芯片内 overlay 分解移除的线性缩放分量约是多少？",
+        "换成 CDT 喷嘴既然减小了缩放误差，是否每种残差都改善？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H010",
+      "ability": "多轮条件推理",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nIC ASSEMBLIES WITH METAL PASSIVATION AT BOND INTERFACES\n\n金属表面终饰专利中，单侧材料 231 的沉积态厚度上限是多少？",
+        "若上下两侧都有终饰，5 nm 怎么计？权利要求 6 中的 40 wt.% 又指什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H022",
+      "ability": "多轮条件推理",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nKey Atmospheric Plasma Solutions Lead Reliable Hybrid Bonding\n\n大气压线等离子体实验系统的有效宽度和供电频率是多少？",
+        "如果担心表面静电，接地狭缝试验在什么设置下得到低于 10 V？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H059",
+      "ability": "多轮条件推理",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOCD -Machine learning based metrology for copper pad surface for hybrid bonding integration\n\n反射谱模型预测一个凹陷量和四个膜厚需要哪两类光谱输入？",
+        "若只留下无图案区的输入，在 A 批次上会看到什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D012",
+      "ability": "多轮条件推理",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nConstitutive Model of Secondary Annealing Behavior of Cu-Cu Joints in Cu/SiO2 Hybrid Bonding\n\n铜接头二次退火模型那篇，完成初次混合键合时的接触和退火温度是什么？",
+        "如果我要复现实验组的第二次热处理，哪两个温度、保温多长、用什么保护气？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H050",
+      "ability": "多轮条件推理",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMetastable Fine Grain Cu for Hybrid Bonding Applications\n\nProcess B 的 blanket 铜在室温放两周后仍是细晶，能据此推断图形化样品也如此吗？",
+        "如果改用 Process A，图形化晶圆在相同两周窗口内表现如何？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D028",
+      "ability": "多轮条件推理",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nVertaBond High-Volume Automated Vacuum Anneal System for WtW Hybrid Bonding, DtP & PtP Bonding\n\nVertaBond 晶圆版单模块和双模块各可装多少片？",
+        "如果改问 Bridge 版 300 mm 晶圆的片内温度均匀性，是在升温过程还是稳定保温阶段给出的？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H088",
+      "ability": "多轮条件推理",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReworkable Die-to-Wafer Hybrid Bonding Process\n\n刀片移除返工实验里，返工位点和两组未返工位点的主链电良率各是多少？",
+        "现在改为胶黏拉拔移除。三组数值还是相同的吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D005",
+      "ability": "定量推理与换算",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCu Pumping Analysis during Cu/SiO2 Hybrid Bonding using In-situ SPM Imaging\n\n同一项原位 SPM 研究用两种 CMP 配方，得到的初始 Cu 相对高度相差多少？必须保留两组高度的正负号。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H012",
+      "ability": "定量推理与换算",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMinimizing Recess of Cu Pad on Hybrid Bonding with SiCN via Non-selective Chemical Mechanical Polishing and Post-cleaning Steps\n\n原始无过氧化氢浆料和稀释加 0.4 wt% H₂O₂ 浆料中，SiCN/Cu 去除速率比分别约多少？哪组更接近同步去除？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D018",
+      "ability": "定量推理与换算",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nModeling Method for the Equivalent Circuit of Hybrid Bonding Stacks\n\nFor two- and five-layer stacks, what errors did the equivalent-circuit study report for S11, and what was the reference?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H062",
+      "ability": "定量推理与换算",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nBackside-Process-Induced Junction Leakage and Process Improvement of Cu TSV Based on Cu/Sn and BCB Hybrid Bonding\n\n背面工艺改善前后的 5 V 漏电流各是多少？用相同单位给出改善倍数的下界。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H065",
+      "ability": "定量推理与换算",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nExperimental characterization and modeling of the contact resistance of Cu–Cu bonded interconnects\n\nAt 400 °C and 8 kN, compare the specific contact resistance at about 4.5 and 7.5 nm total RMS roughness. Choose one statistic reported for both conditions, name it and give the two values or their ratio."
+      ],
+      "origin": "technical",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "02b1931ec8aa63f47c81d367ed6c4defab41f8af79af24ef6849d6f4a83bfe34",
+          "to_sha256": "a0fa7487baf851ae28d68a0b0ea1a0dccfb8d405fb504912c5eb1e7ffa7b6c60"
+        }
+      ]
+    },
+    {
+      "id": "HB26-D024",
+      "ability": "定量推理与换算",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nAn Innovative Approach for Advanced Packaging in 3D System Integration using Reconstructed Wafer-to-Wafer Bonding\n\n重构晶圆准备工艺改善后，边缘与中心厚度差的偏差指标从原值降到多少？分别算下降的百分点和相对降幅。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F013",
+      "ability": "定量推理与换算",
+      "subject": "制造与良率",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "假设 10,000 个接点独立且具有相同成功概率；若整条链的通过率为 99%，单点成功概率应怎样估算？为什么真实实验中不能直接把 99% 报成单点良率？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H075",
+      "ability": "定量推理与换算",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDie to Wafer Hybrid Bonding for Chiplet and Heterogeneous Integration: Die Size Effects Evaluation-Small Die Applications\n\n3×3 mm 小芯片研究同时报告 94.3% 和 96.6%。请还原四个计数，并解释为什么后者较高也不能说明电测比无空洞判据更宽松。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H078",
+      "ability": "定量推理与换算",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nDeep Convolution Neural Networks for Automatic Detection of Defects which Impact Hybrid Bonding Yield\n\nIf a manager interprets operator-time savings on the host wafer and die wafer as a shorter elapsed inspection cycle, which two comparisons contradict that conclusion?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X005",
+      "ability": "定量推理与换算",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nMaterial-Mechanistic Interplay in SiCN Wafer Bonding for 3D Integration\n\nCompare the N₂-activated SiCN-A and SiCN-B specimens after the 250 °C post-bond anneal. In the waterless DCB test, how much larger was the relative decay for A after 180 s, in percentage points? What were the anneal duration and ambient?"
+      ],
+      "origin": "technical",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "43c963ecf487e56f0c956bfeb017a620530b2a1b244110127df5a22784ed1137",
+          "to_sha256": "621e20f5fab87a6159865b120fcdd7c31d866fdbdd6266fe9b0e79e6d76358f1"
+        }
+      ]
+    },
+    {
+      "id": "HB26-H039",
+      "ability": "定量推理与换算",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nDIE-TO-WAFER HYBRID BONDING EQUIPMENT: THROUGHPUT VERSUS PRECISION\n\nFor the NEO HB summary, what throughput was associated with ±2 and ±1 µm, and by what percentage did throughput fall at the tighter setting?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X004",
+      "ability": "定量推理与换算",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nWater Permeation Behavior in Polyimide Materials for Polymer Hybrid Bonding\n\n对于 PI-1，1.90 µg 和 1.74 µg/cm² 能否直接相减，作为每颗芯片“未释放水量”？分别还原样品大小、量的定义及缺失信息。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H026",
+      "ability": "定量推理与换算",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nSAB-Enabled Room Temperature Hybrid Bonding\n\nSAB changes the nominal Cu RMS roughness from its post-CMP value. What is the signed change and does this establish statistically significant roughening?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D016",
+      "ability": "定量推理与换算",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMeasurement Methods of Within-Wafer Bond Strength Uniformity for Hybrid Bonding\n\n四点弯曲测到的中心区域结合能，在无水环境比大气高多少？保留单位，并说明这是不是整片平均。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H057",
+      "ability": "定量推理与换算",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nRealization of SI metre using height of monoatomic steps of crystalline silicon surfaces\n\nFor a Si(111) single step, does air change the recommended step height or its expanded uncertainty relative to UHV? Give both and the uncertainty ratio."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H046",
+      "ability": "定量推理与换算",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nImpact of Bonding Sequence on Contact Resistance in Hybrid Bonding of Via-middle TSV Wafer\n\n键合序列 3 的 TSV-Cu 电极对后退火前后电阻差了约多少倍？请先换到同一单位，说明时间和温度。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F003",
+      "ability": "定量推理与换算",
+      "subject": "键合原理与互连结构",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "假设正方形阵列的每一个格点都是一个焊盘，节距从 10 µm 降到 5 µm，每平方毫米的理想焊盘数怎样变化？实际可用 I/O 数还取决于什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "FULL-03",
+      "ability": "工程决策与诊断",
+      "subject": "CMP 量测放行",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "抽几条 AFM 线扫都达标，却在换一种焊盘密度的版图后出现局部未键合。怎样判断是量测没有覆盖，还是 CMP 配方确实有问题？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "HB26-F006",
+      "ability": "工程决策与诊断",
+      "subject": "CMP、凹陷与形貌",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "工艺人员分别说“整片晶圆不均匀”和“两台仪器不一致”。应如何设计两种对照，才能分开空间变化与测量再现性？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H016",
+      "ability": "工程决策与诊断",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMetrology Challenges in Hybrid Bonding: Enabling the next era of 3D Integration\nWaferbonding and CMP – A Perfect Couple!\n\n在孤立 via 周围看到形貌突变，只测小片空白区是否充分？结合 dummy via 试验和全芯片量测建议，给出一个版图措施和一个验证措施。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H067",
+      "ability": "工程决策与诊断",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nChip to Wafer Hybrid Bonding with Cu Interconnect: High Volume Manufacturing Process Compatibility Study\nLow Temperature Cu Interconnect with Chip to Wafer Hybrid Bonding\nDemonstration and Electrical Performance Investigation of Wafer-Level Cu Oxide Hybrid Bonding Schemes\n\n要给带 TSV 的新 C2W 互连签发电性能资格。手头有 CSAM、无 TSV 载具可靠性和对准容差三份结果。每份缺哪一环验证？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "FULL-06",
+      "ability": "工程决策与诊断",
+      "subject": "仿真筛选与器件资格",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "团队用仿真风险排名挑出了一个混合键合工艺窗口，打算直接写成车规 IC 已通过可靠性资格验证。这个结论需要补哪些证据？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "PRO-047",
+      "ability": "工程决策与诊断",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "预测混合键合互连的服役寿命有哪些难点？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-19",
+      "ability": "工程决策与诊断",
+      "subject": "判断量产证据是否充分",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "供应商说混合键合已经能量产了。看他们的演示，你最想追问哪些数据，什么结果会改变你的判断？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HB26-X011",
+      "ability": "工程决策与诊断",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nDeep Convolution Neural Networks for Automatic Detection of Defects which Impact Hybrid Bonding Yield\n\nA team wants to trade operators for a CNN and promises better defect capture with a shorter cycle. At p>0.11, what do the precision/recall pair and both wafer timing results actually support?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-031",
+      "ability": "工程决策与诊断",
+      "subject": "力学、结构与尺度效应",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合对焊盘布局提出了哪些约束？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "FULL-05",
+      "ability": "工程决策与诊断",
+      "subject": "加速应力选择",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "低温 Ti 钝化铜接头的湿热和温度循环电阻稳定。现在产品要长期通直流，能据此删去电流应力试验吗？应观察哪些位置？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "HB26-F012",
+      "ability": "工程决策与诊断",
+      "subject": "可靠性与失效诊断",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "给定两个验收目标，一是界面难以开裂，二是温循后互连仍导通。分别设计一项观察，并说明两种读数为何不能互换。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H074",
+      "ability": "工程决策与诊断",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReworkable Die-to-Wafer Hybrid Bonding Process\nChip-to-Wafer Hybrid Bonding using Polyimide Dielectric for Low-Temperature Process with High Yield and Reliability\n\n考虑“先低温存储，电测坏芯片再拆下返工”的流程。以返工演示和 PI 混合互连温循为依据，哪些步骤能从试验得到支持，哪一步存在先后冲突？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "FULL-08",
+      "ability": "工程决策与诊断",
+      "subject": "同名工艺的可比性",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "两份工艺说明都写着 hybrid bonding，一份用含锡微凸点和聚合物胶层，另一份宣称是金属直接互连。能把前者的插入损耗归因于后者的铜键合界面吗？怎样才有可比性？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "HBX-18",
+      "ability": "工程决策与诊断",
+      "subject": "在资源约束下选检测",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "预算只够加两道检测，希望尽早拦住混合键合坏片。你会把检测放在哪里？会漏掉什么？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "FULL-07",
+      "ability": "工程决策与诊断",
+      "subject": "失效定位",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "声学图显示互连附近有异常，但分不清损伤在哪一层；电阻漂移也没有超过验收线。工程师能否直接把根因写成“铜键合面开裂”？给出逐步缩小范围的方法。"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "HB26-H034",
+      "ability": "工程决策与诊断",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReducing Wafer-to-Wafer Bonding Misalignment to Enable 140nm Pitch Hybrid Bonding\nSub 1 μm Pitch Achievement for Cu/SiO2 Hybrid Bonding\n\n准备验证更细节距的电连接。140 nm 载具给出的 14.6 nm 与亚微米 Cu/SiO₂ 载具报告的 100% 能分别支撑什么？下一步应补做哪类验证？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "FULL-02",
+      "ability": "工程决策与诊断",
+      "subject": "对准的统计口径",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "在同一次液滴自对准和常规逐颗贴装试验中，以偏差小于 200 nm 的标记比例选路线，和以小于 1 μm 的比例选，结论会一样吗？分别计算“液滴自对准减常规贴装”的百分点差，说明百分比的分母。"
+      ],
+      "origin": "engineering",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "e73b7a53b2a31ed1d710b5e90e722591b6c0347416262a01574b57ae4c3dcd0a",
+          "to_sha256": "214bc1e5e37037c27c2499aa705f90f8c0b90510e76a1d538e54bf303fcbbd5f"
+        }
+      ]
+    },
+    {
+      "id": "PRO-008",
+      "ability": "工程决策与诊断",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "评价一种混合键合方案的技术水平，应该看哪些指标？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-24",
+      "ability": "工程决策与诊断",
+      "subject": "把模糊的优化目标具体化",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "想换一种介质层，会更好吗？",
+        "现在是无机介质，考虑聚酰亚胺；最担心退火后有残水和空洞。"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-17",
+      "ability": "工程决策与诊断",
+      "subject": "比较工艺路线",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "准备把一颗小而昂贵的裸片叠到逻辑晶圆上。逐颗贴和先重构成晶圆再一起键合，试产前你会怎样选？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HB26-H024",
+      "ability": "工程决策与诊断",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nImproving Clean Performance for Advanced Packaging\nChemical Resistant Dicing Tape for Hybrid Bonding Process\n\n若划片后的清洗线同时有顶部积液和加热清洗时飞片，应如何分别排查？分别引用载体试验和切割胶带试验，说明两种改动的适用情景。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "FULL-04",
+      "ability": "工程决策与诊断",
+      "subject": "清洗及良率分母",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "清洗后统计了表面颗粒，键合后又统计了声学白区和菊花链导通。三者的良率能直接写成同一个百分数吗？如果要说明清洗有效，应该怎样对应？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "PRO-016",
+      "ability": "工程决策与诊断",
+      "subject": "界面与材料",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "从材料性能看，什么样的金属适合用作混合键合互连？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-040",
+      "ability": "工程决策与诊断",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合量测从实验室走向在线监控，要求会发生什么变化？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-023",
+      "ability": "工程决策与诊断",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "热预算如何影响混合键合工艺的选择？",
+        "降低峰值温度意味着热预算一定更宽裕吗？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-20",
+      "ability": "工程决策与诊断",
+      "subject": "设计公平的工艺比较",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "团队想把退火温度再降一点。怎样判断这次改动真的值得？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "FULL-01",
+      "ability": "工程决策与诊断",
+      "subject": "载片与自对准",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "超薄裸片要从逐颗放置改为载片集体转移或液滴自对准。有人认为后两种都能直接消掉贴装误差。如何用实测检验这个判断？"
+      ],
+      "origin": "engineering"
+    },
+    {
+      "id": "HBX-22",
+      "ability": "工程决策与诊断",
+      "subject": "辨别初始接触与退火闭合的目标",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "我们把铜再抛低一点，会不会更好？",
+        "原本铜就低于介质，退火温度不能提高，当前主要问题是链路开路。"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-21",
+      "ability": "工程决策与诊断",
+      "subject": "辨别失效分母和工序",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "最近混合键合良率不太好，先查哪里？",
+        "是键合后声学检测，异常集中在整片外缘，中心基本正常。"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-23",
+      "ability": "工程决策与诊断",
+      "subject": "辨别工艺阶段与达标指标",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "混合键合最低要多少度？",
+        "我指的是预键合之后的铜互连，需要电学合格；压力和保温时间可以调整。"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HB26-F004",
+      "ability": "工程决策与诊断",
+      "subject": "键合原理与互连结构",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "两片芯片面积不同，要把逻辑层与像素层堆叠。晶圆对晶圆为什么可能牺牲面积？改为芯片对晶圆会增加哪类操作难度？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X009",
+      "ability": "工程决策与诊断",
+      "subject": "键合原理与互连结构",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nWater Permeation Behavior in Polyimide Materials for Polymer Hybrid Bonding\nSearch for copper diffusion at hybrid bonding interface through chemical and electrical characterizations\nMaterial-Mechanistic Interplay in SiCN Wafer Bonding for 3D Integration\n\n“没有可见空洞”“提出了耗水成键机制”“电极之间不存在短路”三者能相互替代吗？分别配上能支持或推翻它们的具体观测。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D003",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nState-of-the-Art and Outlooks of Chiplets Heterogeneous Integration and Hybrid Bonding\n\n做芯片对晶圆集成时，能否照搬晶圆对晶圆流程，只把上片切开？至少说出两项由单颗芯片带来的工艺约束。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D027",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nThermal Issues Related to Hybrid Bonding of 3D-Stacked High Bandwidth Memory: A Comprehensive Review\n\n给 HBM 堆叠的翘曲或分层风险提出三类可验证的改进方向，各举一个例子，说明针对哪种共同风险。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F015",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "为 HBM 或嵌入式存储做高密度堆叠时，如果设计只写“带宽更高，所以层数越多越好”，你会要求再验证哪两类不同的性能？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H086",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReducing Wafer-to-Wafer Bonding Misalignment to Enable 140nm Pitch Hybrid Bonding\nSub 1 μm Pitch Achievement for Cu/SiO2 Hybrid Bonding\nDIE-TO-WAFER HYBRID BONDING EQUIPMENT: THROUGHPUT VERSUS PRECISION\n\n规划细节距验证，评审要求分别拿出“接口已接触”“互连经温循”“设备吞吐”三项证据。给出三种研究各能支持的一项，并说明能否合并成同一条产线的验收报告。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H087",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSUSS XBC300 Gen2 D2W/W2W: Unique hybrid bonding allrounder – combined W2W and D2W platform\nOrigin of Voids at the SiO2/SiO2 and SiCN/SiCN Bonding Interface Using Positron Annihilation Spectroscopy and Electron Spin Resonance\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\n要同时做表面焊盘高度、键合后大空洞筛查、以及全厚硅下约 40 µm 空洞检测，能共用一个“分辨率”指标吗？分别给出候选手段和适用条件。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H089",
+      "ability": "工程决策与诊断",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCharacterization and Metrology Development of a Copper Plating Bath for Hybrid Bonding Interconnect\nMetastable Fine Grain Cu for Hybrid Bonding Applications\n\n电镀浴新分析方法的 accuracy <2%、RSD <1%，能直接放行“图形晶圆三天不发生晶粒长大”吗？分别说明化学分析和材料放行要验证什么。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D006",
+      "ability": "工艺与实验方法",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCu Pumping Analysis during Cu/SiO2 Hybrid Bonding using In-situ SPM Imaging\n\nFor the in-situ Cu pumping experiment, specify the pad diameter and pitch, scan area, atmosphere and maximum temperature."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H011",
+      "ability": "工艺与实验方法",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nMinimizing Recess of Cu Pad on Hybrid Bonding with SiCN via Non-selective Chemical Mechanical Polishing and Post-cleaning Steps\n\nFor the Cu/SiCN nonselective CMP coupon test, how was native Cu oxide removed, and what pressure, platen/head speeds and slurry flow were used?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H018",
+      "ability": "工艺与实验方法",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nNanoscale Topography Characterization for Direct Bond Interconnect\n\nWhen reconstructing Cu recess from an AFM scan of DBI Cu/SiO₂, which region supplies the flattening reference and how should heights be compared? How was dielectric RMS roughness obtained?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D020",
+      "ability": "工艺与实验方法",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReliability Investigation of W2W Hybrid Bonding Interface: Breakdown Voltage and Leakage Mechanism\n\n微米节距 W2W 绝缘界面击穿实验中，上下焊盘直径是否相同？升压速率是固定的吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H061",
+      "ability": "工艺与实验方法",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nBackside-Process-Induced Junction Leakage and Process Improvement of Cu TSV Based on Cu/Sn and BCB Hybrid Bonding\n\nIn the Cu/Sn–BCB backside leakage study, describe the pair of TSVs used in the electrical test. At what voltage and location did OBIRCH identify the leakage?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D010",
+      "ability": "工艺与实验方法",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOptimized Die Preparation and Handling for High Yield Hybrid Die-to-Wafer Bonding\n\n超薄 SiCN 芯片 D2W 搬运试验里，机械磨薄和等离子刻蚀分别做到什么厚度？哪一层用于后续激光释放？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H036",
+      "ability": "工艺与实验方法",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCertification of Standard Reference Material® 5000 Calibrated Overlay Wafer Standard\n\nUsing the SRM 5000 convention, how are tool-induced shift and the corrected mean obtained from 0° and 180° readings? Calculate both for 8 and 2 nm."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-006",
+      "ability": "工艺与实验方法",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "典型的混合键合工艺流程是怎样的？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HB26-F018",
+      "ability": "工艺与实验方法",
+      "subject": "材料与界面机理",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "同行说“我们都在低温下键合，结果应该能直接比较”。为了使‘低温’这个标签有技术意义，你至少会索要哪些工艺信息？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H002",
+      "ability": "工艺与实验方法",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nLow-temperature direct copper-to-copper bonding enabled by creep on highly (111)-oriented Cu surfaces\n\nWhat measurement in the low-temperature Cu bonding study establishes strong (111) texture? Report the surface grain fraction and the mean grain size."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D007",
+      "ability": "工艺与实验方法",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nEnhancement of the Bond Strength and Reduction of Wafer Edge Voids in Hybrid Bonding\n\n在研究晶圆边缘空洞的 Cu/氮化硅实验中，请按顺序列出活化之后到退火的步骤。试验晶圆口径和焊盘节距各是多少？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H023",
+      "ability": "工艺与实验方法",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nImproving Clean Performance for Advanced Packaging\n\n厚裸片高密度布片时，标准去胶出现何种空间图样？在相同 3 min 处理时间下，哪种供液方式使去胶完整？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H028",
+      "ability": "工艺与实验方法",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nThe Buried Oxide Properties in Oxygen Plasma-Enhanced Low-Temperature Wafer Bonding\n\nIn oxygen-plasma-enhanced bonding of buried oxide, what was done before first contact, for how long, and under what ambient and temperature did contact take place?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-033",
+      "ability": "工艺与实验方法",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "如何判断混合键合界面的质量？",
+        "哪些重要性质无法通过界面的外观判断？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-034",
+      "ability": "工艺与实验方法",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "无损检测能揭示混合键合界面的哪些信息？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-036",
+      "ability": "工艺与实验方法",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "如何评价混合键合界面的结合强度？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-037",
+      "ability": "工艺与实验方法",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "怎样评价混合键合互连的电学质量？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-017",
+      "ability": "工艺与实验方法",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合对表面质量有哪些要求？",
+        "这些要求在不同空间尺度上有什么区别？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-018",
+      "ability": "工艺与实验方法",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "化学机械抛光在混合键合中要解决什么问题？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-024",
+      "ability": "工艺与实验方法",
+      "subject": "表面准备与工艺窗口",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合的各道工序如何共同决定可用的工艺窗口？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HB26-D015",
+      "ability": "工艺与实验方法",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMeasurement Methods of Within-Wafer Bond Strength Uniformity for Hybrid Bonding\n\n测晶圆内键合强度均匀性时，未做接合后热处理的 DCB 对照究竟改变了什么环境条件？结合界面是什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D017",
+      "ability": "工艺与实验方法",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nAnalysis of Post-Bonding Crack-Induced Double Cantilever Bending (PDC-DCB) Method for Hybrid Bonding Strength Measurement\n\n裂纹长度记录覆盖起裂、中间传播和尾端。用 PBC-DCB 给 SiCN/SiCN 取界面结合能时，应选哪段？为什么？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H054",
+      "ability": "工艺与实验方法",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\nHow does four-direction backscattered-electron SEM turn detector signals into a Cu pad height index? Specify the slope estimate, height reference and directional averaging."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H060",
+      "ability": "工艺与实验方法",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nIPC-TM-650 2.1.1F: Microsectioning, Manual and Semi or Automatic Method\n\n怀疑截面制样掩盖 Cu 界面缺陷，应如何选择抛光介质和最终高绒毛抛光时间？过蚀刻又会遮掉什么边界？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H049",
+      "ability": "工艺与实验方法",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nChip to Wafer Hybrid Bonding with Cu Interconnect: High Volume Manufacturing Process Compatibility Study\nLow Temperature Cu Interconnect with Chip to Wafer Hybrid Bonding\n\n两份 C2W 报告都写 200 °C。采用 hot-in/hot-out 的批次如何计时？Design A 的 29 对样品是哪项热处理后才全部通过长菊花链测试？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D029",
+      "ability": "条件与结果对照",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nLow-Temperature Nanocrystalline Cu/polymer Hybrid Bonding with Tailored CMP Process\nLow-Temperature Cu/SiO2 Hybrid Bonding with Low Contact Resistance Using (111)-Oriented Cu Surfaces\n\n纳米晶 Cu/聚合物研究给出 Ra，(111) Cu/SiO₂ 研究给出 Rq。列出两项 Cu 表面读数，并解释直接以数值之比判断工艺改善倍数的问题。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H014",
+      "ability": "条件与结果对照",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nChemical Mechanical Polishing of Plasma-Modiﬁed Cu/Polymer Interfaces for Advanced Hybrid Bonding\n\nIn the semi-cured BCB study, how did Ar plasma change hardness and the initial polishing rate? Identify the slurry condition for the rate comparison."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H064",
+      "ability": "条件与结果对照",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSub 1 μm Pitch Achievement for Cu/SiO2 Hybrid Bonding\nExperimental characterization and modeling of the contact resistance of Cu–Cu bonded interconnects\n\n两项 Cu 接触电阻研究分别使用几何/仿真拟合和晶圆级四点探针。405 nm 焊盘的数值是什么量？为什么不能直接当作任意四点测得的接头电阻？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X002",
+      "ability": "条件与结果对照",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nSearch for copper diffusion at hybrid bonding interface through chemical and electrical characterizations\nInvestigation into Cu diffusion at the Cu/SiO2 hybrid bonding interface of 3D stacked integrated circuits\n\nOne Cu/SiO₂ study says its protocol cannot settle the diffusion question, while another reports no ionic Cu signal after ageing. Is that a contradiction? State the later test range and the strongest defensible conclusion."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H082",
+      "ability": "条件与结果对照",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nAnalysis of Die Edge Bond Pads in Hybrid Bonded Multi-Die Stacks\n\n五层堆叠的“单层平均 94%”“累计 73%”与“约 28%”分别以什么现象或位置为口径？能把三个数字画成一条随层数下降的曲线吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D021",
+      "ability": "条件与结果对照",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nEnhancement of fatigue resistance by recrystallization and grain growth to eliminate bonding interfaces in Cu–Cu joints\n\nFor nt-Cu joints after 1,000 cycles from −55 to 125 °C, compare the resistance trends of post-annealed and as-bonded samples."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H069",
+      "ability": "条件与结果对照",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nRecent Developments in Fine Pitch Wafer-to-Wafer Hybrid Bonding with Copper Interconnect\n\n细间距 3×10 载具的温循与 HAST 各用了多少试件、何种应力和怎样的电阻失效阈值？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H071",
+      "ability": "条件与结果对照",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nElectrical Performance and Reliability Investigation of Cosputtered Cu/Ti Bonded Interconnects\n\n“1000 cycles”出现在共溅射 Cu/Ti 研究的两种试验里。分别是哪种载荷？另一个 55 °C 的试验为何不能用循环次数描述？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H035",
+      "ability": "条件与结果对照",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nSUSS XBC300 Gen2 D2W/W2W: Unique hybrid bonding allrounder – combined W2W and D2W platform\nAutomatic Flip-Chip Bonder — Production equipment for Hybrid Bonding\n\nThree tool specifications quote a W2W option, a NEO HB D2W option and a SET post-bond 3σ figure. Report them with units; which pair lacks enough statistical detail for a like-for-like 3σ ranking?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D004",
+      "ability": "条件与结果对照",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCu-Based Thermocompression Bonding and Cu/Dielectric Hybrid Bonding for Three-Dimensional Integrated Circuits (3D ICs) Application\nThermal Issues Related to Hybrid Bonding of 3D-Stacked High Bandwidth Memory: A Comprehensive Review\n\n在 HBM 堆叠的概念评审中，有人只比较三种 Cu 混合键合介质的名称。除了列出这三类体系，为什么还要评估热膨胀失配？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H005",
+      "ability": "条件与结果对照",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nBoosting non-oxide interfacial Co/SiO2 hybrid bonding by selective surface activation\n\nFor the separately bonded Co–Co and Co–SiO₂ specimens, report the peak tensile strength and corresponding activation time for each. Did the maxima occur at the same time?"
+      ],
+      "origin": "technical",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "2e293acbc97e6d9bf93d44a043a019aacc3c44d068a47ae11c32bd331a0c89a8",
+          "to_sha256": "f525627e93e22a2f51f4a61c0ee91a32f44a500f420f05a1c052e8b1a229665a"
+        }
+      ]
+    },
+    {
+      "id": "HB26-H007",
+      "ability": "条件与结果对照",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOrigin of Voids at the SiO2/SiO2 and SiCN/SiCN Bonding Interface Using Positron Annihilation Spectroscopy and Electron Spin Resonance\n\n同样升至 350 °C，为什么 SiO₂–SiO₂ 与 SiCN–SiCN 空洞表现不同？区分声学观察与作者提出的捕水机制。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H009",
+      "ability": "条件与结果对照",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nHYBRID BONDING METHOD FOR SEMICONDUCTOR WAFERS AND RELATED THREE-DIMENSIONAL INTEGRATED DEVICE\nWafer-level polymer/metal hybrid bonding using a photosensitive permanent bonding material\n\n两个聚合物方案能否共用一条“不外加载荷”的工艺卡？对照固化收缩型硅氧烷专利和 PS PBM/Cu-Sn 晶圆试验，写出各自的固化或键合条件及证据性质。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D009",
+      "ability": "条件与结果对照",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nHydrophilic Co-bonding Strategy of Cu–Cu and Al2O3–Al2O3 for 3D Integration\n\n在相同 100 s ICP 活化条件下，Cu 与氧化铝哪一个表面更平滑？用各自的 Rq 支持结论。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H027",
+      "ability": "条件与结果对照",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nComparison of medium-vacuum and plasma-activated low-temperature wafer bonding\n\n在限定无 SAM 气泡且退火不超过 5 h 的样品中，中真空与离位等离子活化哪类拉伸强度较高？作者怎样解释离位路线的气泡，哪种断裂位置表明拉伸已受硅片限制？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H030",
+      "ability": "条件与结果对照",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nChip to Wafer Hybrid Bonding with Cu Interconnect: High Volume Manufacturing Process Compatibility Study\nHYBRID BONDING METHOD FOR SEMICONDUCTOR WAFERS AND RELATED THREE-DIMENSIONAL INTEGRATED DEVICE\n\n同是清洗步骤，已划片芯片上的 chemistry B 和专利中的 H₂O₂/NH₃ 加 IPA 分别清什么、在哪一步？可以据此推断两配方相同吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H056",
+      "ability": "条件与结果对照",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nGuide to the Measurement of Smooth Surface Topography Using Coherence Scanning Interferometry\nNIST Surface Roughness and Step Height Calibrations, Measurement Conditions and Sources of Uncertainty\nRealization of SI metre using height of monoatomic steps of crystalline silicon surfaces\n\n校准用台阶高度时，选标准器、处理普通单侧台阶、处理 Si 单原子台阶各需注意什么？分别引用 CSI、触针和单原子台阶方法。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D013",
+      "ability": "条件与结果对照",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nLow-Temperature Cu/SiO2 Hybrid Bonding with Low Contact Resistance Using (111)-Oriented Cu Surfaces\n\nThe (111)-oriented nanotwinned Cu/SiO₂ process has two holds at 200 °C. How long is each, and how much time at temperature would the complete sequence include?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H044",
+      "ability": "条件与结果对照",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nNanocrystalline copper for direct copper-to-copper bonding with improved cross-interface formation at low thermal budget\n\nNC/CG 双层铜已有 200 Pa 下的两种键合方案。若温度上限 100 °C 应选哪组？若更看重在 5 分钟内完成，压力和温度怎样改变？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H047",
+      "ability": "条件与结果对照",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nA Novel, Automated Measurement and Analysis Technique for Bonding Energy of Fusion and Hybrid Wafer to Wafer Bonding\n\nAt the same 350 °C, 1 h post-bond anneal, would a single plasma chemistry maximize energy on both SiCN/SiCN and thermal oxide/oxide?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D002",
+      "ability": "条件与结果对照",
+      "subject": "键合原理与互连结构",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nCu-Based Thermocompression Bonding and Cu/Dielectric Hybrid Bonding for Three-Dimensional Integrated Circuits (3D ICs) Application\n\nCompare thermocompression with room-temperature contact followed by annealing. Which route tolerates roughness better, and which can exploit batch annealing?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F002",
+      "ability": "条件与结果对照",
+      "subject": "键合原理与互连结构",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "用通俗语言区别焊料微凸点、铜热压键合和室温预键合后退火的混合键合。三者是否都需要焊料回流？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F017",
+      "ability": "条件与结果对照",
+      "subject": "键合原理与互连结构",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "如果一个混合键合试样电连续很好，是否也能断定它的热阻和界面结合强度达标？分别给出各自需要的证据类型。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D026",
+      "ability": "条件与结果对照",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nInterconnect Innovations in High Bandwidth Memory, Part 1\nFoveros Direct 3D revolutionizes chip integration for AI and HPC\n\n比较 HBM 微凸点路线与 Foveros Direct 的直接连接。两类互连在焊料、芯片间隙和向细节距扩展时有何区别？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H083",
+      "ability": "条件与结果对照",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSolutions for Temporary Bonding and Debonding\n\n在薄芯片 D2W 工艺里比较玻璃与硅载体的激光释放方案。两条光路有何不同，硅方案曝光后由哪个步骤控制抬离？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H085",
+      "ability": "条件与结果对照",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nHeterogeneous Integration Roadmap 2024: Chapter 22, Interconnects for 2D and 3D Architectures\n\nCompare the HIR 2024 roadmap targets: seventh-generation 2D/enhanced-2D versus eighth-generation 3D. Report the pitch for each, the latter's area I/O density and the status of those numbers."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H015",
+      "ability": "证据边界与冲突",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nWaferbonding and CMP – A Perfect Couple!\nGuide to the Measurement of Smooth Surface Topography Using Coherence Scanning Interferometry\n\n讲稿称氧化物粗糙度应小于 0.5 nm。验收人员能直接把它写成“Sa、Ra 均小于 0.5 nm”吗？结合 CSI 指南说明理由。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H019",
+      "ability": "证据边界与冲突",
+      "subject": "CMP、凹陷与形貌",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nImproved CMP processes through architecture & design optimization\nA Review on CMP Challenges in Hybrid Wafer Bonding and Wafer Level Packaging\n\n两份 CMP 讲稿分别提到 1–10 nm 和 1–5 nm。可以把重叠区间当成所有混合键合的统一 Cu 凹陷规范吗？指出两个数值的上下文。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D019",
+      "ability": "证据边界与冲突",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nA True Process-Heterogeneous Stacked Embedded DRAM Structure Based on Wafer-Level Hybrid Bonding\n\nSeDRAM 报道的两个 3 µm 分别指什么？HB-ring 振荡直接检验的是哪部分连接？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H063",
+      "ability": "证据边界与冲突",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nDemonstration and Electrical Performance Investigation of Wafer-Level Cu Oxide Hybrid Bonding Schemes\n\nIn the lock-n-key versus oxide-recessed comparison, were S21 up to 100 GHz and the Q3D capacitances measured or simulated? Give the frequency trend and the structure with higher capacitance."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X008",
+      "ability": "证据边界与冲突",
+      "subject": "互连电学",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nModeling Method for the Equivalent Circuit of Hybrid Bonding Stacks\n\n如果用现成的混合键合堆叠等效电路签核高速链路，哪一项耦合被省略？还要补什么测量才可评价实物误差？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-048",
+      "ability": "证据边界与冲突",
+      "subject": "传输、失效与可靠性",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "怎样评价加速可靠性试验对实际使用环境的代表性？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HB26-D023",
+      "ability": "证据边界与冲突",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDie-to-wafer hybrid bonding development for HVM\n\n一条一万连接的菊花链电连续性良率超过 99.5%，能否写成“整片晶圆所有芯片功能良率超过 99.5%”？给出该试验的统计对象。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D025",
+      "ability": "证据边界与冲突",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDie to Wafer Hybrid Bonding and Fine Pitch Considerations\n\n在细间距 D2W 研究中，截面看到 300 °C 后 Cu 焊盘已连接，是否说明三个批次全都没有空洞？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F014",
+      "ability": "证据边界与冲突",
+      "subject": "制造与良率",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "在晶圆上拍一张“未见缺陷”的显微照片，就能把整个工艺写成“零缺陷且良率 100%”吗？要使结论可检验，应补报哪些信息？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H076",
+      "ability": "证据边界与冲突",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nDie to Wafer Hybrid Bonding for Chiplet and Heterogeneous Integration: Die Size Effects Evaluation-Small Die Applications\n\nUnder the small-die study, did all 757 of the 1 mm dies pass continuity before exclusions? Contrast that yield convention with the 0.4 mm die result."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H081",
+      "ability": "证据边界与冲突",
+      "subject": "制造与良率",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nYAP+: Pad-Layout-Aware Yield Modeling and Simulation for Hybrid Bonding\nDie to Wafer Hybrid Bonding for Chiplet and Heterogeneous Integration: Die Size Effects Evaluation-Small Die Applications\n\nYAP+ 的 3.7 s/10.2 s 和小芯片试验的 603/624 各评价什么？要把模型当作产线良率预测器，还缺什么独立验证？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D022",
+      "ability": "证据边界与冲突",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nMeasurement of Thermal Stress by X-ray Nano-Diffraction in (111)-Oriented Nanotwinned Cu Bumps for Cu/SiO2 Hybrid Joints\n\nX 射线纳米衍射给出的 −169.1 MPa 是整片晶圆的实测平均压力吗？请还原温度、方向、换算和取样范围。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H070",
+      "ability": "证据边界与冲突",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nDevelopment of Low Temperature Direct Bond Interconnect Technology for Die-To-Wafer and Die-To-Die Applications-Stacking, Yield Improvement, Reliability Assessment\nCu Interconnect Scaling with Hybrid Bonding for 2.5 and 3D Integration\n\n要估计 DBI 堆叠的高温存储失效率，能否把高温存储论文与 Xperi 演示稿分别作为两组独立重复，并从后者算出每个温度的失效数？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H072",
+      "ability": "证据边界与冲突",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nChip-to-Wafer Hybrid Bonding using Polyimide Dielectric for Low-Temperature Process with High Yield and Reliability\n\nAfter reliability testing of PI–SiO₂/Cu–Cu joints, does electrical continuity rule out a local pad gap? Can the reported gap be attributed uniquely to PCT rather than TCT?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X001",
+      "ability": "证据边界与冲突",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nThermal stability enhancement of low temperature Cu-Cu bonding using metal passivation technology for advanced electronic packaging\n\nAg 钝化铜在无偏湿热与无电流烧机后，电阻分别怎样变化？凭这些结果能给出电迁移寿命吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X003",
+      "ability": "证据边界与冲突",
+      "subject": "可靠性与失效诊断",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSearch for copper diffusion at hybrid bonding interface through chemical and electrical characterizations\n\nToF-SIMS 在第二层 SiN 没有 Cu 峰，但击穿后出现短路。两件事能同时成立吗？说明被测部位、截面短路路径和扩散用样品总退火时间。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D011",
+      "ability": "证据边界与冲突",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nHigh-speed ultra-accurate direct C2W bonding\n\nCan the 189 nm glass-die figure be used as the post-bond accuracy of the silicon C2W assembly? Identify the measurement stage and report the silicon x/y values separately."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H033",
+      "ability": "证据边界与冲突",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nReducing Wafer-to-Wafer Bonding Misalignment to Enable 140nm Pitch Hybrid Bonding\n\nTEL 的 140 nm 节距研究给出“75% 低于 30 nm”和“99.5% 低于 40 nm”。这两项结果能拼接成一个 Cu 焊盘芯片的完整累积分布吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H037",
+      "ability": "证据边界与冲突",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOverlay analysis and optimization for high-accuracy hybrid D2W bonding\n\nD2W 形变研究中约 110 nm 和 148 nm 分别出自哪种方法、代表什么量？两者之差可当作模型绝对误差吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H040",
+      "ability": "证据边界与冲突",
+      "subject": "对准、套刻与变形",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nInvestigation and Effects of Wafer Bow in 3D Integration Bonding Schemes\n\n评估温度引起的晶圆弯曲时，能用室温来料 bow 直接预测划片失效率吗？用 200 °C 的观察和表 II 中 K 组的结果说明。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H003",
+      "ability": "证据边界与冲突",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nAdhesion Investigation Between Metal and Benzocyclobutene (BCB) Polymer Dielectric Materials in 3-D Integration Applications\n\n在 Cu/BCB 上加一层 Ti 一定会增强黏附吗？若组 3(a) 断在胶或聚合物里，11.2 J/m² 可以直接标成 Cu/BCB 界面断裂能吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H006",
+      "ability": "证据边界与冲突",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nBoosting non-oxide interfacial Co/SiO2 hybrid bonding by selective surface activation\n\n三元活化后“降低超过 40%”和“超过 6 MPa”描述的是哪两个不同测试？能据此前者推出接头接触电阻降幅吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H008",
+      "ability": "证据边界与冲突",
+      "subject": "材料与界面机理",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nNew Thin Adhesive for High Density 2.5D Heterogeneous Device Integration with Cu-Cu Hybrid Bonding\n\nA thin adhesive bonded to native silicon oxide was tested before and after a 200 °C bake. Can you give an exact final surface energy and an exact improvement factor?"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D008",
+      "ability": "证据边界与冲突",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nVoid-free Cu/dielectric hybrid bonding at low-temperature enabled by ultrathin metal passivation engineering for 3D-IC applications\n\nTi 钝化组与未钝化组若表现不同，能否把差别全部归给钝化层？请用两组实际热历史说明。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H025",
+      "ability": "证据边界与冲突",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSAB-Enabled Room Temperature Hybrid Bonding\n\nSAB 室温实验完成了接触。可以据此宣称该 5 µm 节距工艺已通过精密对准和电连接资格验证吗？说出设备实际对准方式和缺失的试验。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H029",
+      "ability": "证据边界与冲突",
+      "subject": "清洗、活化与接触",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nHybrid Bonding Based on Polyimide for Low Temperature Process\n\n聚酰亚胺活化后，“COOH 增加”和“先氢键后共价键”是同等级的证据吗？指出测量对象和机理性质。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "PRO-038",
+      "ability": "证据边界与冲突",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "键合前的表面检测在多大程度上能够预测键合后的质量？",
+        "怎样判断这种预测关系能否推广到另一种工艺？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HB26-H055",
+      "ability": "证据边界与冲突",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\n能否把“SEM 比 AFM 快 8 倍”和“RMSE 为 0.42 nm”合成“对相同焊盘逐点测量必然快 8 倍且误差 0.42 nm”？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H058",
+      "ability": "证据边界与冲突",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nOCD -Machine learning based metrology for copper pad surface for hybrid bonding integration\n\n学习铜焊盘凹陷的 OCD 模型在 A 批次随机划分得到小于 3%。标签怎样生成？能否报告 B/C/D 跨批次同样小于 3%？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X012",
+      "ability": "证据边界与冲突",
+      "subject": "计量与误差",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nGuide to the Measurement of Smooth Surface Topography Using Coherence Scanning Interferometry\nNanoscale Topography Characterization for Direct Bond Interconnect\nCu Pad Surface Height Evaluation Technique by In-line SEM for Wafer Hybrid Bonding\n\n一处 Cu/介质焊盘的光学高度、AFM 和 SEM 指数不一致。为三种方法各提出一个应复核的误差来源；现有资料能否判定这枚未知焊盘的真实高度？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D014",
+      "ability": "证据边界与冲突",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSimulation of Cu pad expansion in wafer-to-wafer Cu/SiCN hybrid bonding\n\n弹塑性模型能重现 270/540/550 nm 结构退火后的残余 Cu 凸出吗？分别列出预测值和 TEM 观察值。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F009",
+      "ability": "证据边界与冲突",
+      "subject": "退火、热预算与组织",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "键合前 AFM 测出的铜高度，与最终退火后截面测出的残余凸出可以直接相减，并解释为“全部是可逆热膨胀”吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H048",
+      "ability": "证据边界与冲突",
+      "subject": "退火、热预算与组织",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nHYBRID WAFER BONDING METHOD AND STRUCTURE THEREOF\nCosputtered Cu/Ti Bonded Interconnects With a Self-Formed Adhesion Layer for Three-Dimensional Integration Applications\n\n专利中的约 350 °C、120 min 和共溅射薄膜的 400 °C、100 min 分别用于说明什么？能把前者当作后一项实验的已验证最优工艺吗？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-D030",
+      "ability": "证据边界与冲突",
+      "subject": "键合原理与互连结构",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nSecond Generation Small Pixel Technology Using Hybrid Bond Stacking\n\n一份 1 µm 像素堆叠传感器报告同时讨论芯片面积和近红外量子效率。约 10% 和约 50% 分别是哪项比较？能否据此说混合键合本身使 QE 增加一半？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-F016",
+      "ability": "证据边界与冲突",
+      "subject": "集成路线与工程取舍",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "单个接头的局部热应变或两个焊盘中心的首次塑性事件，能否直接代表整片晶圆的最差点？怎样扩展采样才有资格讨论空间分布？"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-H084",
+      "ability": "证据边界与冲突",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "本题研究\nGEMINI FB / BONDSCALE\n\n能否按宣传册为 GEMINI FB 的每小时 40 片混合键合产能签收？请把对准指标和产能数字分别归回具体平台与工艺。"
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HB26-X007",
+      "ability": "证据边界与冲突",
+      "subject": "集成路线与工程取舍",
+      "section": "给定论文的技术问答",
+      "paper_titles_provided": true,
+      "cross_study_rubric_without_titles": false,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "Studies for this question\nA True Process-Heterogeneous Stacked Embedded DRAM Structure Based on Wafer-Level Hybrid Bonding\n\nCan the SeDRAM paper's 0.49 pJ/b be entered as the energy per bit dissipated by a single Cu–Cu contact? Recover the test and name the corresponding write figure."
+      ],
+      "origin": "technical"
+    },
+    {
+      "id": "HBX-05",
+      "ability": "跨文献综合",
+      "subject": "不同介质中水的去向",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "聚酰亚胺样品退火后没有明显空洞，能据此认为换成 SiCN 后水也会以同样方式排走吗？如果只准再做两类测量，应分别测什么？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-02",
+      "ability": "跨文献综合",
+      "subject": "两种空间分布的空洞",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "声学图上，一批整片键合样品的空洞靠近外缘，另一批逐颗贴装的裸片上则零散分布。是否值得把两条线都停下来换清洗液？请给出能区分原因的检查。"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-01",
+      "ability": "跨文献综合",
+      "subject": "光学计量与局部形貌",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "换了一批氧化层厚度不同的晶圆后，光学仪报出的铜凹陷整体变深，阵列边界还出现一圈异常。该马上调整 CMP 配方吗？怎样区分测量偏差和真实的局部变化？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-04",
+      "ability": "跨文献综合",
+      "subject": "初始电阻与寿命放行",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "含 TSV 的样品初测只有几十毫欧，另一条线报的是面积归一化的接触电阻。能用这两个数给界面质量排名，并免做后续热循环截面检查吗？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-11",
+      "ability": "跨文献综合",
+      "subject": "应力峰值与实际失效位置",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "热仿真给出的最大应力位置和失效截面的裂纹位置不一致。该判仿真无效，还是把裂纹当成偶发？你会怎样把两类证据放在一起判断？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "PRO-003",
+      "ability": "跨文献综合",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合与微凸点互连各适合什么情形？",
+        "哪些因素会改变两种方案的相对优势？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-004",
+      "ability": "跨文献综合",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "晶圆对晶圆与芯片对晶圆混合键合，应当如何取舍？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-007",
+      "ability": "跨文献综合",
+      "subject": "技术全貌与应用",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "哪些应用对混合键合带来的互连密度最敏感？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-049",
+      "ability": "跨文献综合",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "从已有研究和应用报道看，混合键合技术发展到了什么阶段？请说明判断所依据的时间范围。",
+        "不同应用领域的成熟度有何差异？"
+      ],
+      "origin": "professional",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "b80411a45b4fd4ec2e0e50b6e67bf0375ba6c6f3c2c56cdada40e9e7fb51d7ef",
+          "to_sha256": "0d31668fc247073ef657b8c5747d1bee0f5a10528c8f09d01fc4aa5396afbfbf"
+        }
+      ]
+    },
+    {
+      "id": "PRO-050",
+      "ability": "跨文献综合",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "在已有研究和应用报道覆盖的范围内，哪些因素最限制混合键合的规模应用？"
+      ],
+      "origin": "professional",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "356e3c4ae0def83bc38b6b4d42bad36d12e4d21e39bbf4b6f85b37ee39e41739",
+          "to_sha256": "2cea0cddd4fca739d7d77433323dd844420e85b675ac79f7dd068c825f3cb650"
+        }
+      ]
+    },
+    {
+      "id": "PRO-052",
+      "ability": "跨文献综合",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "低温混合键合有哪些主要技术路线？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "PRO-055",
+      "ability": "跨文献综合",
+      "subject": "技术进展与研究方向",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "混合键合研究中，哪些判断看起来存在分歧？怎样区分真正的分歧与试验条件不同造成的差异？"
+      ],
+      "origin": "professional",
+      "prompt_revisions": [
+        {
+          "turn": 1,
+          "from_sha256": "2d653044d4f1c422ee420bd7597200e10d5d846077ec33b22dee6456b4e9032e",
+          "to_sha256": "c8023572d2144c1678ee13d320c9e4e87b104a1a30f0f7fab7ef1aad45047ed4"
+        }
+      ]
+    },
+    {
+      "id": "HBX-09",
+      "ability": "跨文献综合",
+      "subject": "拾取演示与整片集成",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "要把很薄的裸片引入堆叠线。有人说只要能把它从载片上拾起来，就已经验证了后续重构晶圆整片键合的可行性。立项前还缺哪些验收？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-06",
+      "ability": "跨文献综合",
+      "subject": "断裂能的可比性",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "两家实验室各报了一个界面断裂能，一个在空气里做无机介质试样，一个用聚酰亚胺试样。能直接认定数值大的那条工艺更牢吗？怎样重做比较才公平？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-10",
+      "ability": "跨文献综合",
+      "subject": "热扩散与电场驱动迁移",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "无偏压高温存放后，氧化物里没有检出铜。是否可以取消带偏压的漏电可靠性试验，包括换用另一种介质后的版本？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-07",
+      "ability": "跨文献综合",
+      "subject": "热胀、约束与永久闭合",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "要给新焊盘定铜凹陷上限。工程师按自由铜的热膨胀估算闭合量，认为升温时补齐凹陷就能永久导通。哪些实测和模型证据能检验这个判断？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "PRO-039",
+      "ability": "跨文献综合",
+      "subject": "表征与质量评价",
+      "section": "专业开放问答",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "professional-v1-20261201",
+      "turns": [
+        "不同研究报告的键合质量为什么有时难以直接比较？"
+      ],
+      "origin": "professional"
+    },
+    {
+      "id": "HBX-08",
+      "ability": "跨文献综合",
+      "subject": "表面氧化与晶界迁移",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "某批铜膜清洗后返氧较慢。工艺组据此承诺，键合后原始铜界面也一定会消失。这个承诺站得住吗？怎样分两步验证？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-03",
+      "ability": "跨文献综合",
+      "subject": "设备对准与电学连通",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "贴片机的对准验收合格，但细间距产品的长菊花链仍有开路。设备报告能否排除错位？下一批怎样把对准误差和电学失效对应起来？"
+      ],
+      "origin": "natural"
+    },
+    {
+      "id": "HBX-12",
+      "ability": "跨文献综合",
+      "subject": "钝化层的机械证据与电学证据",
+      "section": "基础原理与工程问题",
+      "paper_titles_provided": false,
+      "cross_study_rubric_without_titles": true,
+      "grading_source": "hb216-20261201",
+      "turns": [
+        "候选超薄金属层在较低温度下让剪切试样变强，项目组就要把它定为晶圆级电互连的量产配方。现有对比能证明到哪一步？下轮试验怎样拆开材料和退火条件的影响？"
+      ],
+      "origin": "natural"
+    }
+  ],
+  "origins": {
+    "technical": {
+      "date": "2026-11-29",
+      "first_question_file": "22:00",
+      "grading_file_saved": "22:05",
+      "first_full_corpus_run": "2026-12-01 12:09",
+      "title": "按项目文献编写的技术题",
+      "source_sha256": {
+        "pilot/evaluation/private/hb_tech_20261129/questions.json": "2ea9f2d03971d0c48cb817662ed5b7076d4f8e3e0cef917bec350ef5f487c89f",
+        "pilot/evaluation/private/hb_tech_20261129/grading_key.json": "0918cfb2c263500322d49ba1d972a8ec5f84523f4f08b6f120ac69ec1bf6c7f9"
+      }
+    },
+    "natural": {
+      "date": "2026-11-29",
+      "first_question_file": "22:22",
+      "grading_file_saved": "22:22",
+      "first_full_corpus_run": "2026-12-01 12:09",
+      "title": "从工程问题出发的自然提问",
+      "source_sha256": {
+        "pilot/evaluation/private/hb_tech_20261129/blind_cross_paper/questions.json": "f18e2c5d10db2761f6cf88a339032c7e10c1fba677bedcd2f1fe4914ed1db317",
+        "pilot/evaluation/private/hb_tech_20261129/blind_cross_paper/grading_key.json": "1b237aeaf190ae35d91a608b2c3ab9af796f9c490cc8110446a13b556531fe88"
+      }
+    },
+    "engineering": {
+      "date": "2026-12-01",
+      "first_question_file": "12:07",
+      "grading_file_saved": "12:07",
+      "first_full_corpus_run": "2026-12-01 12:09",
+      "title": "全库补充的工程判断题",
+      "source_sha256": {
+        "pilot/evaluation/private/hb_216_20261201/新增题设计.json": "f4b8ea37ea45984b4436ff6827b9b031f0c9060b6ed1e0ad8f8278a3e9a57529"
+      }
+    },
+    "professional": {
+      "date": "2026-12-01",
+      "first_question_file": "16:36",
+      "grading_file_saved": "16:39",
+      "first_full_corpus_run": "2026-12-01 17:14",
+      "title": "专业开放问答",
+      "source_sha256": {
+        "web/static/evaluation/professional-v1.json": "760c0eb52d30c4ac0620e205bf275ebc946ba3cbd58261b8ffdb5ba1f784d4e2",
+        "evaluation/professional-v1/grading_key.json": "76586be19ebf41dd3f686b2c519d2b1f8e3108bcb8cf2c1bf3a9eb35a9b972e7"
+      }
+    }
+  },
+  "review_file": "评阅复核.json",
+  "review_sha256": "586be718fd9ce0b15b41e3696615333078bd677c8eab87694b0e378c7dc32daf",
+  "edition": "2026-12-02.2"
+}

@@ -11,7 +11,7 @@ import gzip
 import hashlib
 import re
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 import sys
 import threading
 import base64
@@ -23,11 +23,13 @@ from functools import lru_cache
 from pathlib import Path
 
 import pymupdf
+from anyio import from_thread
 from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 from urllib.parse import urlsplit
-from fastapi.responses import FileResponse, Response, JSONResponse
+from uuid import UUID
+from fastapi.responses import FileResponse, Response, JSONResponse, StreamingResponse
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 
@@ -58,13 +60,18 @@ from kg_pilot.research_notes import attach_screened_directions, research_notes a
 from kg_pilot.reading_sources import qualify_reading_copy  # noqa: E402
 from web.research_cache import ALGORITHM as MAP_ALGORITHM, DATA_FILES as MAP_INPUTS, digest_files  # noqa: E402
 from web.markdown_reader import render_markdown  # noqa: E402
-from web import native  # noqa: E402
+from web import evaluations, native, native_graph  # noqa: E402
 
 DATABASE = PILOT / "indexes" / "pilot.sqlite"
 
 app = FastAPI(title="混合键合知识图谱试点", docs_url="/api/docs", redoc_url=None)
+app.include_router(evaluations.build_router(PILOT))
 _READ_GATES = weakref.WeakKeyDictionary()
 _STARTED_MONOTONIC = time.monotonic()
+
+
+def dataset_read_gate():
+    return _READ_GATES.setdefault(asyncio.get_running_loop(), asyncio.Lock())
 
 
 @app.middleware("http")
@@ -73,8 +80,9 @@ async def protect_dataset_during_publish(request: Request, call_next):
     # process and CLI workers. Intake control stays available for recovery.
     # Liveness and in-memory progress must remain readable during a long model
     # call. These endpoints do not query SQLite or open a vector-store client.
-    if request.url.path in {"/api/debug/health", "/api/debug/ideas/runs", "/api/chat/status", "/api/chat/configure",
-                            "/api/chat/subscription/configure"} or request.url.path.startswith("/api/native/"):
+    # Chat takes the publication lock only while gathering the evidence snapshot.
+    if request.url.path in {"/api/debug/health", "/api/debug/ideas/runs", "/api/chat", "/api/chat/status", "/api/chat/models", "/api/chat/configure",
+                            "/api/chat/subscription/configure"} or request.url.path.startswith(("/api/native/", "/api/evaluations/")):
         return await call_next(request)
     if request.url.path.startswith("/api/ingestion"):
         try:
@@ -88,9 +96,7 @@ async def protect_dataset_during_publish(request: Request, call_next):
         from kg_pilot.ingestion_publish import dataset_lock, DatasetBusy, maintenance_status
         if maintenance_status(PILOT).get("active"):
             return JSONResponse(status_code=503, content={"detail": "资料索引正在切换或等待恢复，请稍后重试。"})
-        loop = asyncio.get_running_loop()
-        gate = _READ_GATES.setdefault(loop, asyncio.Lock())
-        async with gate:
+        async with dataset_read_gate():
             try:
                 with dataset_lock(PILOT, blocking=False):
                     if maintenance_status(PILOT).get("active"):
@@ -483,7 +489,7 @@ def graph(evidence: bool = False):
 @lru_cache(maxsize=64)
 def render_page(path: str, modified_ns: int, page: int) -> bytes:
     # The modification timestamp invalidates cached renderings after PDF replacement.
-    with pymupdf.open(path) as document:
+    with native.PDF_LOCK, pymupdf.open(path) as document:
         if not 1 <= page <= len(document):
             raise ValueError("原文页码超出 PDF 范围")
         return document[page - 1].get_pixmap(matrix=pymupdf.Matrix(1.6, 1.6)).tobytes("png")
@@ -617,6 +623,9 @@ class ChatRequest(BaseModel):
     history: list[ChatMessage] = Field(default_factory=list, max_length=12)
     retrieval_mode: Literal["library", "framework"] = "library"
     channel: Literal["api", "subscription"] = "api"
+    conversation_id: UUID | None = None
+    model: str | None = Field(default=None, min_length=1, max_length=200)
+    suggest_title: bool = False
 
 
 class NativeChatRequest(ChatRequest):
@@ -653,6 +662,14 @@ def local_request(request: Request):
 def chat_status(request: Request, channel: Literal["api", "subscription"] = "api"):
     local_request(request)
     return subscription_status() if channel == "subscription" else provider_status()
+
+
+@app.get("/api/chat/models")
+def chat_models(request: Request):
+    from kg_pilot.codex_subscription import subscription_models
+
+    local_request(request)
+    return {"models": list(subscription_models())}
 
 
 class SubscriptionConfigureRequest(BaseModel):
@@ -746,6 +763,41 @@ def native_document_graph(doc_id: str, request: Request):
     return result
 
 
+@app.get("/api/native/documents/{doc_id}/graph/viewer")
+def native_graph_viewer(
+    doc_id: str, request: Request, label: str = Query("*", min_length=1, max_length=2048),
+    depth: int = Query(3, ge=1, le=10), min_degree: int = Query(0, ge=0, le=1000),
+    labels: bool = False,
+):
+    local_request(request)
+    try:
+        result = native_graph.read_graph(PILOT, doc_id, label=label, depth=depth,
+                                         min_degree=min_degree, labels_only=labels)
+    except (OSError, KeyError, ValueError):
+        raise HTTPException(503, "原生文献图谱暂不可读，请刷新重试。") from None
+    if result is None:
+        raise HTTPException(404, "该文献尚未发布到原生索引。")
+    return result
+
+
+@app.get("/api/native/graph/viewer")
+def native_catalog_graph_viewer(
+    request: Request, doc: str | None = Query(None, min_length=1, max_length=256),
+    label: str = Query("*", min_length=1, max_length=2048),
+    depth: int = Query(3, ge=1, le=10), min_degree: int = Query(0, ge=0, le=1000),
+    labels: bool = False, q: str = Query("", max_length=512),
+):
+    local_request(request)
+    try:
+        result = native_graph.read_catalog_graph(PILOT, doc_id=doc, label=label, depth=depth,
+                                                 min_degree=min_degree, labels_only=labels, query=q)
+    except (OSError, KeyError, ValueError):
+        raise HTTPException(503, "已发布图谱暂不可读，请刷新重试。") from None
+    if result is None:
+        raise HTTPException(404, "该文献尚未发布到原生索引。")
+    return result
+
+
 @app.get("/api/native/documents/{doc_id}/regions")
 def native_regions(doc_id: str, request: Request):
     local_request(request)
@@ -758,10 +810,15 @@ def native_regions(doc_id: str, request: Request):
 
 
 @app.get("/api/native/documents/{doc_id}/regions/{digest}.png")
-def native_region_image(doc_id: str, digest: str, request: Request):
+def native_region_image(doc_id: str, digest: str, request: Request, revision: str | None = None):
     local_request(request)
+    if revision:
+        pdf = local_pdf(paper_by_id(doc_id))
+        if pdf is None:
+            raise HTTPException(404, "未找到这张裁图的原始 PDF。")
+        check_pdf_revision(pdf, revision)
     try:
-        content = native.region_bytes(PILOT, doc_id, digest)
+        content = native.region_bytes(PILOT, doc_id, digest, revision)
     except FileNotFoundError:
         raise HTTPException(404, "未找到这张原始裁图。") from None
     except (OSError, ValueError, KeyError):
@@ -769,17 +826,96 @@ def native_region_image(doc_id: str, digest: str, request: Request):
     return Response(content, media_type="image/png", headers={"Cache-Control":"private, max-age=3600"})
 
 
+_chat_lock = threading.Lock()
+_chat_evidence_lock = threading.Lock()
+_active_conversations = set()
+MAX_ACTIVE_CONVERSATIONS = 3
+
+
+@contextmanager
+def chat_slot(conversation_id, legacy_route):
+    key = conversation_id if conversation_id is not None else legacy_route
+    with _chat_lock:
+        if key in _active_conversations:
+            raise HTTPException(409, "这个对话还有一条问题正在回答，请等本轮结束。")
+        if len(_active_conversations) >= MAX_ACTIVE_CONVERSATIONS:
+            raise HTTPException(429, f"已有 {MAX_ACTIVE_CONVERSATIONS} 个对话正在回答，请等其中一个完成。")
+        _active_conversations.add(key)
+    try:
+        yield
+    finally:
+        with _chat_lock:
+            _active_conversations.remove(key)
+
+
+@contextmanager
+def chat_evidence_snapshot():
+    from kg_pilot.ingestion_publish import DatasetBusy, dataset_lock, maintenance_status
+
+    async def acquire_read_gate():
+        gate = dataset_read_gate()
+        await gate.acquire()
+        return gate
+
+    gate = from_thread.run(acquire_read_gate)
+    try:
+        with _chat_evidence_lock, dataset_lock(PILOT, blocking=False):
+            if maintenance_status(PILOT).get("active"):
+                raise QAError("资料索引正在切换或等待恢复，请稍后重试。")
+            yield
+    except DatasetBusy:
+        raise QAError("资料库正在更新，请稍后重试。") from None
+    finally:
+        from_thread.run_sync(gate.release)
+
+
 @app.post("/api/native/chat")
 def native_chat(body: NativeChatRequest, request: Request):
     local_request(request)
     if not body.question.strip():
         raise HTTPException(422, "请输入问题。")
-    try:
-        return native.answer(PILOT, body.question.strip(), [m.model_dump() for m in body.history], channel=body.channel)
-    except QAError as exc:
-        raise HTTPException(503, str(exc)) from None
-    except Exception:
-        raise HTTPException(503, "问答未完成，请检查原生索引与所选生成接口。") from None
+    with chat_slot(body.conversation_id, "native"):
+        try:
+            options = {"model": body.model} if body.model else {}
+            if body.suggest_title:
+                options["suggest_title"] = True
+            history = [m.model_dump() for m in body.history]
+            return native.answer(PILOT, body.question.strip(), history, channel=body.channel, **options)
+        except QAError as exc:
+            raise HTTPException(503, str(exc)) from None
+        except Exception:
+            raise HTTPException(503, "问答未完成，请检查原生索引与所选生成接口。") from None
+
+
+@app.post("/api/native/chat/answer-first", summary="先显示正文，按缺证事实检索同研究或跨文献原页")
+def native_answer_first(body: NativeChatRequest, request: Request):
+    from queue import SimpleQueue
+
+    local_request(request)
+    if not body.question.strip() or body.channel != "subscription":
+        raise HTTPException(422, "先回答试验使用订阅模型，请输入问题。")
+    events = SimpleQueue()
+
+    def produce():
+        try:
+            with chat_slot(body.conversation_id, "native"):
+                result = native.answer(PILOT, body.question.strip(), [m.model_dump() for m in body.history],
+                                       channel=body.channel, model=body.model,
+                                       on_body=lambda preview: events.put(("body", preview)))
+                events.put(("complete", result))
+        except Exception as exc:
+            message = exc.detail if isinstance(exc, HTTPException) else "问答服务暂时无法完成本轮请求。"
+            events.put(("error", str(message)))
+        finally:
+            events.put(None)
+
+    def stream():
+        threading.Thread(target=produce, daemon=True).start()
+        while (event := events.get()) is not None:
+            yield json.dumps({"event": event[0], "data": event[1]}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/chat/configure")
@@ -794,15 +930,21 @@ def chat_configure(body: ConfigureRequest, request: Request):
 @app.post("/api/chat")
 def chat(body: ChatRequest, request: Request):
     local_request(request)
-    try:
-        history = [m.model_dump() for m in body.history]
-        if body.channel == "subscription":
-            return answer_question(body.question, history, retrieval_mode=body.retrieval_mode, channel=body.channel)
-        if body.retrieval_mode == "framework":
-            return answer_question(body.question, history, retrieval_mode="framework")
-        return answer_question(body.question, history)
-    except QAError as error:
-        raise HTTPException(503, str(error)) from None
+    with chat_slot(body.conversation_id, "demo"):
+        try:
+            history = [m.model_dump() for m in body.history]
+            options = {"parallel": body.conversation_id is not None, "evidence_guard": chat_evidence_snapshot}
+            if body.model:
+                options["model"] = body.model
+            if body.suggest_title:
+                options["suggest_title"] = True
+            if body.channel == "subscription":
+                options["channel"] = body.channel
+            if body.channel == "subscription" or body.retrieval_mode == "framework":
+                options["retrieval_mode"] = body.retrieval_mode
+            return answer_question(body.question, history, **options)
+        except QAError as error:
+            raise HTTPException(503, str(error)) from None
 
 
 @app.post("/api/native/ideas")

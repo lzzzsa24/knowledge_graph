@@ -1,12 +1,10 @@
 """Public provider information for the local CLI subscription channel."""
 
-import shutil
-
-from kg_pilot.codex_subscription import SOL_MODEL
+from kg_pilot.codex_subscription import SOL_MODEL, find_codex_cli
 
 
 def status() -> dict:
-    available = shutil.which("codex") is not None
+    available = find_codex_cli() is not None
     current = {
         "provider_id": "codex",
         "provider": "Codex CLI",

@@ -12,6 +12,24 @@ import pytest
 from kg_pilot import native_library as lib
 
 
+@pytest.mark.parametrize("errors,status", [
+    ([], "waiting_for_review"),
+    ([{"doc_id":"failed", "message":"Cannot verify storage checksum"}], "needs_attention"),
+])
+def test_scheduler_records_review_holds_separately(tmp_path, errors, status):
+    from scripts.run_native_library import record_pass_result
+
+    holds = [
+        {"doc_id":"crop", "message":"裁图待复核"},
+        {"doc_id":"preflight", "message":"预处理待复核：证据页待确认"},
+    ]
+    assert record_pass_result(tmp_path, {"pending":len(holds)+len(errors)}, holds+errors) == int(bool(errors))
+    checkpoint = lib.read_json(tmp_path/"scheduler.json")
+    assert checkpoint["status"] == status
+    assert checkpoint["review_holds"] == holds
+    assert lib.read_json(tmp_path/"last_failures.json") == errors
+
+
 def _probe_document_worker(pilot, doc_id):
     # Contend the lock so asyncio binds it to this invocation's loop, like LightRAG.
     lock = getattr(_probe_document_worker, "lock", None)
@@ -175,6 +193,31 @@ with lib.file_lock(root/'writer.lock'):
         staged=lib.prepare_slot(tmp_path,manifest)
         assert (staged/"vdb_chunks.json").read_text()=="{}"
         assert asyncio.run(lib.SubscriptionHooks(root/"documents/p").complete("same prompt"))=="saved answer"
+
+
+def test_long_cli_timeout_is_retried_and_checkpoints_the_success(tmp_path, monkeypatch):
+    job = lib.directory(tmp_path) / "documents" / "paper"
+    calls = []
+
+    def codex(cmd, *, cwd, timeout, **_):
+        calls.append(cmd)
+        if len(calls) == 1:
+            raise subprocess.TimeoutExpired([*cmd, "attachment-path" * 100], timeout)
+        (cwd / "answer.txt").write_text("reviewed", encoding="utf8")
+        events = json.dumps({"type": "turn.completed", "usage": {"output_tokens": 2}})
+        return subprocess.CompletedProcess(cmd, 0, stdout=events, stderr="")
+
+    async def no_delay(_seconds):
+        pass
+
+    monkeypatch.setattr(subprocess, "run", codex)
+    monkeypatch.setattr(lib.asyncio, "sleep", no_delay)
+    hooks = lib.SubscriptionHooks(job)
+    assert asyncio.run(hooks.complete("review the crop")) == "reviewed"
+    assert asyncio.run(hooks.complete("review the crop")) == "reviewed"
+    assert len(calls) == 2
+    records = [lib.read_json(path) for path in (job / "calls").glob("*.json")]
+    assert {r["error"] for r in records if r["status"] == "failed"} == {"Codex CLI timed out after 600 seconds"}
 
 
 def test_cancelled_framework_caller_still_checkpoints_running_cli(tmp_path,monkeypatch):
