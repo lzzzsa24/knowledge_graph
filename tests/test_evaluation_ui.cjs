@@ -110,7 +110,7 @@ async function run(html, sources, css) {
   for (const source of sources) (0, eval)(source);
   await settle(() => document.querySelectorAll(".eval-q").length === 20, "first page");
   const page = document.querySelector(".eval-page");
-  check(document.title.startsWith("问答对照") && page.querySelector("h1").textContent === "问答对照", "Route title missing.");
+  check(document.title.startsWith("评测与题库") && page.querySelector("h1").textContent === "评测与题库", "Route title missing.");
   check(document.querySelector("#nav a.active")?.dataset.route === "evaluation", "Nav entry not active.");
   check(document.querySelector("[data-eval-run]").value === "paired", "Should default to the run comparing both routes.");
   check(location.hash.includes("run=paired"), "Run not kept in the URL.");
@@ -183,7 +183,7 @@ async function run(html, sources, css) {
   location.hash = tabs[1].getAttribute("href");
   await settle(() => document.querySelectorAll(".catalog-q").length === 20, "catalog first page");
   const cat = document.querySelector(".eval-page");
-  check(cat.querySelector("h1").textContent === "问答对照" && cat.querySelector('.eval-tabs a[aria-current="page"]').dataset.evalView === "catalog", "Catalog header wrong.");
+  check(cat.querySelector("h1").textContent === "评测与题库" && cat.querySelector('.eval-tabs a[aria-current="page"]').dataset.evalView === "catalog", "Catalog header wrong.");
   check(cat.querySelector("[data-count]").textContent === "25 题 · 第 1–20", "Catalog count wrong.");
   check(cat.querySelector(".eval-q-prompt").textContent.includes("<b>") && !cat.querySelector(".eval-q-prompt b"), "Catalog prompt must render as text.");
   check(cat.querySelector('[data-question="C2"] .eval-status').textContent === "复测答全", "Retest badge missing.");
@@ -225,6 +225,91 @@ async function run(html, sources, css) {
   check(!document.querySelector(".eval-page").innerHTML.match(/undefined|NaN/), "Unfilled template value.");
   return { passed: true, checks: ["route and nav", "default paired run", "overview counts", "category/route/outcome filters", "pager and URL state",
     "lazy detail", "inert model text", "citation to frozen PDF page", "reference hits and diagnostics", "other runs", "deep link", "view tabs", "catalog list and filters", "catalog retest and history", "catalog follow-ups", "read-only"] };
+}
+
+// Release layer (release.js): the three tabs, the suite switch and the way back to 历史评测 keep one position.
+async function runRelease(html, sources, css) {
+  const check = (condition, message) => { if (!condition) throw new Error(message); };
+  const errors = [];
+  const settle = async (predicate, label) => {
+    for (let i = 0; i < 300; i += 1) { if (predicate()) return; await new Promise((r) => setTimeout(r, 10)); }
+    throw new Error(`Release UI did not reach ${label}. Errors: ${errors.join(" | ")}`);
+  };
+  document.open(); document.write(html); document.close();
+  const style = document.createElement("style"); style.textContent = css; document.head.append(style);
+  window.addEventListener("error", (e) => errors.push(e.message));
+  window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+  const routes = [{ id: "demo", label: "自建 RAG", model: "m", effort: "high" }, { id: "native", label: "RAG-Anything mix", model: "m", effort: "high" }];
+  const info = (id, label, date) => ({ id, label, date, suite_id: "suite", suite_version: "v1", subset: "全部", corpus_sha256: "c".repeat(64),
+    corpus_documents: 3, corpus_pages: 40, native_generation: 7, routes, scoring: "technical" });
+  const counts = { scheduled: 3, answered: 3, content_graded: 3, strict_graded: 3, complete: 2, partial: 1, failed: 0, strict_pass: 2, error: 0, pending: 0 };
+  const run = (id, label, date, n) => ({ info: info(id, label, date), question_count: n, turn_count: n, totals: { demo: counts, native: counts } });
+  const runs = [run("hb-v1-standard-256-20261206", "V1.0 · 通用能力基准 256 题", "2026-12-06", 25),
+    run("hb-v1-professional-238-20261206", "V1.0 · 专业文献问答 238 题", "2026-12-06", 3), run("old-run", "首轮试跑", "2026-12-02", 30)];
+  const qs = Array.from({ length: 25 }, (_, i) => ({ id: `A${i + 1}`, group: i % 2 ? "原理解释" : "数据与图表判读", topic: `主题 ${i + 1}`,
+    turns: i === 1 ? ["本题研究\nPaper X\n\n首问 <b>x</b>？", "追问？"] : [`第 ${i + 1} 题 <b>不应加粗</b>？`], reference: i === 1 ? ["要点一", "要点二"] : [`参考 ${i + 1}`] }));
+  const banks = { standard: { name: "通用能力基准", edition: "v0.96", run: runs[0].info.id, questions: qs },
+    professional: { name: "专业文献问答", edition: "v2", run: runs[1].info.id, questions: qs.slice(0, 3) } };
+  const item = (q) => ({ id: q.id, prompt: q.turns[0], category: q.group, split: "dev", language: "zh", tags: [],
+    answers: { demo: { status: "answered", outcome: "complete" }, native: { status: "answered", outcome: "partial" } } });
+  const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
+  window.fetch = async (url) => {
+    const u = new URL(url, "http://mock.test");
+    if (u.pathname === "/api/native/status") return json({ published: 1, catalog: 1, documents: [] });
+    if (u.pathname === "/api/evaluations/runs") return json(runs);
+    if (u.pathname === "/static/evaluation/release-banks.json") return json(banks);
+    const m = u.pathname.match(/^\/api\/evaluations\/runs\/([\w-]+)(\/questions)?$/);
+    const r = m && runs.find((x) => x.info.id === m[1]);
+    if (r && !m[2]) return json({ ...r, by_category: { 原理解释: { demo: counts, native: counts } }, by_split: { dev: { demo: counts, native: counts } } });
+    if (r && m[2]) return json({ items: qs.slice(0, 3).map(item), total: 3, limit: 20, offset: 0 });
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const rect = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b ? [Math.round(b.x), Math.round(b.y), Math.round(b.width)].join() : "none"; };
+  const go = async (hash, ready, label) => { location.hash = hash + "&arch=raganything&channel=subscription"; await settle(ready, label); await new Promise((r) => requestAnimationFrame(r)); };
+  const Q = "#/evaluation?x=1";
+  location.hash = Q + "&arch=raganything&channel=subscription";
+  for (const source of sources) (0, eval)(source);
+  await settle(() => document.querySelector(".v-suites a[aria-current]") && document.querySelectorAll(".eval-q").length === 3, "overview");
+  const tabs = rect(".eval-tabs"), suites = rect(".v-suites"), suiteA = rect(".v-suites a:first-child");
+  const label = () => [...document.querySelectorAll(".v-suites a")].map((a) => a.textContent.replace(/\s+/g, " ").trim()).join("|");
+  const overviewLabels = label();
+  check(document.querySelector('.eval-tabs a[aria-current]').dataset.evalView === "runs", "Overview tab should be current.");
+  await go("#/evaluation?run=hb-v1-professional-238-20261206", () => document.querySelector(".v-suites a:last-child[aria-current]"), "professional overview");
+  check(!document.querySelector(".eval-page").textContent.includes("专业文献问答") && document.querySelector(".eval-sub").textContent.includes("文献题 238 题"), "The literature suite should show its current name.");
+  check(rect(".eval-tabs") === tabs && rect(".v-suites") === suites, "Switching suites moved the tabs or the suite switch.");
+  await go("#/evaluation?view=catalog", () => document.querySelectorAll(".catalog-q").length === 20, "catalog");
+  check(rect(".eval-tabs") === tabs, `Catalog tab moved the tabs: ${rect(".eval-tabs")} vs ${tabs}.`);
+  check(rect(".v-suites") === suites && rect(".v-suites a:first-child") === suiteA && label() === overviewLabels, `Suite switch differs between overview and catalog: ${label()} vs ${overviewLabels}.`);
+  check(document.querySelector('.eval-tabs a[aria-current]').dataset.evalView === "catalog", "Catalog tab should be current.");
+  // Catalog list behaves like the other lists.
+  const cat = document.querySelector(".eval-page");
+  check(cat.querySelector("[data-tally]").textContent === "25 题 · 第 1–20", "Catalog count wrong.");
+  check(cat.querySelector(".eval-q-prompt").textContent.includes("<b>") && !cat.querySelector(".eval-q-prompt b"), "Catalog prompt must be text.");
+  const a2 = cat.querySelector('[data-question="A2"]');
+  a2.querySelector(".eval-q-head").click();
+  check(a2.querySelectorAll(".catalog-turn").length === 2 && a2.textContent.includes("要点二") && a2.querySelector(".eval-fold").textContent.includes("Paper X"), "Catalog detail incomplete.");
+  check(a2.querySelector('.catalog-runs a[href*="run=hb-v1-standard-256-20261206"][href*="open=A2"]'), "Answer link missing.");
+  check(location.hash.includes("open=A2"), "Open question not in the URL.");
+  const multi = cat.querySelector("[data-multi]");
+  multi.value = "1"; multi.dispatchEvent(new Event("change"));
+  check(cat.querySelectorAll(".catalog-q").length === 1 && !cat.querySelector("[data-reset]").hidden, "Multi-turn filter or reset missing.");
+  cat.querySelector("[data-reset]").click();
+  check(cat.querySelectorAll(".catalog-q").length === 20 && multi.value === "", "Reset failed.");
+  const pager = () => [...cat.querySelectorAll(".eval-pager button")].map((b) => Math.round(b.getBoundingClientRect().x)).join();
+  const before = pager();
+  cat.querySelector('.eval-pager [data-step="1"]').click();
+  check(cat.querySelector("[data-tally]").textContent.includes("第 21–25") && pager() === before, "Pager buttons moved between pages.");
+  // History, a historical run and the early bank all keep 历史评测 highlighted at the same spot.
+  await go("#/evaluation?view=history", () => document.querySelector(".v-history a"), "history");
+  check(rect(".eval-tabs") === tabs && document.querySelector('.eval-tabs a[aria-current]').dataset.evalView === "history", "History tab wrong.");
+  await go("#/evaluation?run=old-run", () => document.querySelector(".eval-context") && document.querySelectorAll(".eval-q").length === 3, "historical run");
+  check(rect(".eval-tabs") === tabs && document.querySelector('.eval-tabs a[aria-current]').dataset.evalView === "history", "Historical run should keep 历史评测 current.");
+  check(rect(".eval-context").split(",").slice(0, 2).join() === suites.split(",").slice(0, 2).join(), "Way back should sit where the suite switch sits.");
+  check(document.querySelector(".eval-context").textContent.includes("首轮试跑") && document.querySelector('.eval-context a[href*="view=history"]'), "Context bar incomplete.");
+  check(!document.querySelector(".v-suites"), "Historical run should not show the suite switch.");
+  check(errors.length === 0, `UI errors: ${errors.join(", ")}`);
+  check(!document.querySelector(".eval-page").innerHTML.match(/undefined|NaN/), "Unfilled template value.");
+  return { passed: true, checks: ["tabs fixed across views", "one suite switch", "catalog list, filters, reset", "pager stays put", "historical run context"] };
 }
 
 (async () => {
@@ -280,6 +365,19 @@ async function run(html, sources, css) {
     assert(docWidth <= viewport && pageWidth <= viewport, `Horizontal overflow at phone width: ${docWidth}/${pageWidth} > ${viewport}`);
     assert.equal(cols, 1, "Answers should stack at phone width.");
     console.log(JSON.stringify({ mode: "phone", passed: true, checks: ["no horizontal overflow", "stacked answers"] }));
+    // Release layer in a fresh page.
+    const release = await call("Target.createTarget", { url: "about:blank" });
+    const rs = (await call("Target.attachToTarget", { targetId: release.targetId, flatten: true })).sessionId;
+    await call("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false }, rs);
+    await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }, rs);
+    const releaseSources = ["release.js", "evaluation.js", "app.js"].map((file) => fs.readFileSync(path.join(root, "web/static", file), "utf8"));
+    const releaseCss = css + fs.readFileSync(path.join(root, "web/static/release.css"), "utf8");
+    const rr = await call("Runtime.evaluate", { awaitPromise: true, returnByValue: true,
+      expression: `(${runRelease})(${JSON.stringify(html)},${JSON.stringify(releaseSources)},${JSON.stringify(releaseCss)})` }, rs);
+    assert(!rr.exceptionDetails, rr.exceptionDetails?.exception?.description || rr.exceptionDetails?.text);
+    assert.equal(rr.result.value?.passed, true);
+    console.log(JSON.stringify({ mode: "release", ...rr.result.value }));
+    await call("Target.closeTarget", { targetId: release.targetId });
     await call("Target.closeTarget", { targetId });
     await call("Browser.close");
   } finally {

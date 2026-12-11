@@ -156,8 +156,12 @@ async function run(html, source, css, mode) {
   cell("cleaning_activation", "inorganic"); same(ids(), ["P1", "P3", "P2", "P4", "P5"], "Second click clears the cell");
   document.querySelector('.lib-col [data-pick-b="polymer"]').click(); same(ids(), ["P3"], "Column selection");
   document.querySelector("[data-lib-clear]").click();
-  document.querySelector('.lib-group-head [data-pick-a="cleaning_activation"]').click(); same(ids(), ["P1", "P3"], "Row selection from group head");
-  document.querySelector("[data-lib-clear]").click();
+  document.querySelector('.lib-group-head [data-focus-group="cleaning_activation"]').click(); same(ids(), ["P1", "P3"], "Row selection from group head");
+  // The toggle stays on the same header and undoes the focus in place.
+  const undo = document.querySelector('.lib-group-head [data-focus-group="cleaning_activation"]');
+  check(undo && undo.textContent.trim() === "查看全部组", "Group focus should be undone from the same header button.");
+  undo.click();
+  check(document.querySelectorAll(".lib-group").length > 1, "Undo from the group header should show every group.");
   input("[data-lib-q]", "细分界面应力"); same(ids(), ["P1"], "Detailed keywords remain searchable");
   input("[data-lib-q]", "no-such-paper"); check(document.querySelector(".lib-groups .empty"), "No-result message missing.");
   input("[data-lib-q]", "");

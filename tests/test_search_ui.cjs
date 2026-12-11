@@ -78,7 +78,7 @@ async function run(html, source, css) {
   await submit("铜键合");
   check(calls.at(-1).mode === "native" && document.querySelector(".result").textContent.includes("第 3–4 页"), "Native scope or physical page range was lost.");
   check(document.querySelector('.viewer [data-a="open"]').getAttribute("href") === "/api/papers/P1/pdf?revision=rev#page=3", "Native PDF revision lost.");
-  const architecture = document.querySelector("#workspace-arch"); architecture.value = "demo"; architecture.dispatchEvent(new Event("change"));
+  document.querySelector('#workspace-arch [data-arch="demo"]').click();
   await settle(() => document.querySelector('.search-box [name="mode"]')?.value === "auto");
   scope = document.querySelector('.search-box [name="mode"]');
   check(!document.querySelector(".quote") && scope.options.length === 3, "Demo must not inherit native results.");

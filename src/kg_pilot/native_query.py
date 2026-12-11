@@ -12,7 +12,7 @@ from concurrent.futures import Future
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
-from kg_pilot import native_library, qa
+from kg_pilot import native_library, native_query_cache, qa
 from kg_pilot.native_query_index import project
 from kg_pilot.pipeline import read_json
 
@@ -54,6 +54,8 @@ class NativeProjection:
     def __init__(self):
         self.resources = AsyncExitStack()
         self.active = 0
+        self.full = False
+        self.loading = None
 
     async def open(self, pilot, manifest, documents):
         from lightrag import LightRAG
@@ -62,20 +64,29 @@ class NativeProjection:
 
         logging.getLogger("lightrag").setLevel(logging.WARNING)
         async with AsyncExitStack() as stack:
-            root = Path(tempfile.mkdtemp(prefix="kg-native-query-"))
+            self.full = documents == manifest["documents"]
+            root = (native_query_cache.full_workspace(pilot) if self.full
+                    else Path(tempfile.mkdtemp(prefix="kg-native-query-")))
             stack.callback(shutil.rmtree, root, ignore_errors=True)
             workspace = root.name
             working = root / workspace
             working.mkdir()
-            self.crop_digests = {}
-            self.locators = await asyncio.to_thread(project, pilot, manifest, documents, working, crop_digests=self.crop_digests)
+            if self.full:
+                self.locators, self.crop_digests = await asyncio.to_thread(
+                    native_query_cache.attach_full, pilot, manifest, working, project)
+            else:
+                self.crop_digests = {}
+                self.locators = await asyncio.to_thread(project, pilot, manifest, documents, working, crop_digests=self.crop_digests)
             self.by_chunk = {row[3]: row for row in self.locators.values()}
             current = read_json(native_library.directory(pilot) / "manifest.json")
-            if (current["generation"], current["storage"]) != (manifest["generation"], manifest["storage"]):
+            if native_query_cache.version(current) != native_query_cache.version(manifest):
                 raise qa.QAError("构建查询副本期间索引已发布新版本，请重试。")
-            async def embed(texts, **kwargs):
+            def encode(texts):
                 with qa._QUERY_LOCK:
                     return qa.retrieval_model().encode(texts, normalize_embeddings=True, show_progress_bar=False)
+
+            async def embed(texts, **kwargs):
+                return await asyncio.to_thread(encode, texts)
 
             async def require_channel(*args, **kwargs):
                 raise RuntimeError("Native queries require the selected per-request model")
@@ -105,6 +116,8 @@ class NativeReader:
     def __init__(self):
         self.projections = OrderedDict()
         self.projection_lock = asyncio.Lock()
+        self.full_key = None
+        self.preloads = {}
         self.start_lock = threading.Lock()
         self.ready = Future()
         self.thread = None
@@ -120,6 +133,8 @@ class NativeReader:
     async def _close_projections(self):
         while self.projections:
             _, projection = self.projections.popitem()
+            if projection.loading is not None:
+                await asyncio.gather(projection.loading, return_exceptions=True)
             await projection.resources.aclose()
 
     def close(self):
@@ -135,25 +150,71 @@ class NativeReader:
                 self.thread.start()
         return asyncio.run_coroutine_threadsafe(coroutine, self.ready.result()).result()
 
+    async def _open(self, key, projection, pilot, manifest, documents):
+        # Building a scoped graph rereads the big published stores. Give the
+        # startup model load first use of memory and disk; hot hits never wait.
+        preload = self.preloads.get(key[:2])
+        if preload is not None and documents != manifest["documents"]:
+            await asyncio.gather(asyncio.shield(preload), return_exceptions=True)
+        async with self.projection_lock:
+            await projection.open(pilot, manifest, documents)
+            if projection.full:
+                self.full_key = key
+
     @asynccontextmanager
     async def _borrow(self, pilot, manifest, documents):
-        key = (pilot.resolve(), manifest["generation"], manifest["storage"], tuple(sorted(documents)))
-        async with self.projection_lock:
-            projection = self.projections.get(key)
-            if projection is None:
-                projection = NativeProjection()
-                await projection.open(pilot, manifest, documents)
-                self.projections[key] = projection
-            self.projections.move_to_end(key)
-            projection.active += 1
+        key = (pilot.resolve(), native_query_cache.version(manifest), tuple(sorted(documents)))
+        # Reserve this exact scope before awaiting a load. A request arriving
+        # during preloading can join it even if a single-paper load is queued.
+        projection = self.projections.get(key)
+        if projection is None:
+            projection = self.projections[key] = NativeProjection()
+            projection.loading = asyncio.create_task(self._open(key, projection, pilot, manifest, documents))
+        self.projections.move_to_end(key)
+        projection.active += 1
         try:
+            if projection.loading is not None:
+                try:
+                    await asyncio.shield(projection.loading)
+                except Exception:
+                    if self.projections.get(key) is projection:
+                        del self.projections[key]
+                    raise
+                projection.loading = None
             yield projection
         finally:
-            async with self.projection_lock:
-                projection.active -= 1
-                idle = [k for k, v in self.projections.items() if not v.active]
-                for old_key in idle[:-1]:
-                    await self.projections.pop(old_key).resources.aclose()
+            projection.active -= 1
+            idle = [k for k, v in self.projections.items() if not v.active and k != self.full_key
+                    and (v.loading is None or v.loading.done())]
+            scoped = [k for k in idle if not self.projections[k].full]
+            obsolete = [k for k in idle if self.projections[k].full]
+            stale = [self.projections.pop(k) for k in obsolete + scoped[:-1]]
+            for old in stale:
+                await old.resources.aclose()
+
+    def preload(self, pilot):
+        manifest = read_json(native_library.directory(pilot) / "manifest.json")
+        if not manifest.get("documents"):
+            return
+        def load_model():
+            with qa._QUERY_LOCK:
+                qa.retrieval_model()
+
+        async def load():
+            async with self._borrow(pilot, manifest, manifest["documents"]):
+                await asyncio.to_thread(load_model)
+
+        async def prepare():
+            key = (pilot.resolve(), native_query_cache.version(manifest))
+            pending = self.preloads.get(key)
+            if pending is None:
+                pending = self.preloads[key] = asyncio.create_task(load())
+            try:
+                await asyncio.shield(pending)
+            finally:
+                if pending.done() and self.preloads.get(key) is pending:
+                    del self.preloads[key]
+        self._submit(prepare())
 
     def query(self, pilot, manifest, documents, question, history, complete, instruction):
         from lightrag import QueryParam

@@ -488,7 +488,8 @@ def show_qa_response(response: dict, papers_by_id: dict, turn_index: int):
         st.warning(str(warning))
     sources = response.get("sources") or []
     if not sources:
-        st.caption("暂无可查看的原文来源。")
+        if response.get("citation_status") != "uncited":
+            st.caption("暂无可查看的原文来源。")
         return
     st.write(f"**参考来源（{len(sources)}）**")
     for source_index, source in enumerate(sources):

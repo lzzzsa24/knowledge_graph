@@ -8,7 +8,8 @@
     // Apply the saved theme before first paint to avoid a light/dark flash.
     try { const t = localStorage.getItem("kg-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (_) {}
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=20261201practical">
+  <link rel="stylesheet" href="/static/styles.css?v=20261210v1">
+  <link rel="stylesheet" href="/static/release.css?v=20261206v1">
 </head>
 <body>
   <div class="shell">
@@ -22,26 +23,24 @@
           <small>资料知识库</small>
         </span>
       </a>
-      <div class="workspace-picker"><span>知识库架构</span>
-        <div class="workspace-options" role="group" aria-label="切换知识库架构">
-          <button type="button" data-arch="raganything">RAG-Anything</button>
-          <button type="button" data-arch="demo">旧版 Demo</button>
-        </div>
-        <select id="workspace-arch" aria-label="知识库架构">
-          <option value="raganything">RAG-Anything</option>
-          <option value="demo">旧版 Demo</option>
-        </select>
-      </div>
       <nav class="nav" id="nav">
         <span class="nav-indicator" aria-hidden="true"></span>
         <a href="#/ask" data-route="ask"><svg viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/><path d="M8 8h8M8 12h5"/></svg>论文问答</a>
-        <a href="#/ideas" data-route="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>创新点生成</a>
         <a href="#/library" data-route="library"><svg viewBox="0 0 24 24"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>文献库</a>
         <a href="#/search" data-route="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>全文检索</a>
         <a href="#/ingestion" data-route="ingestion"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M4 14v6h16v-6"/></svg>文献入库</a>
-        <a href="#/evaluation" data-route="evaluation"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="m9 13.5 2 2 4-4.5"/></svg>问答对照</a>
+        <a href="#/evaluation" data-route="evaluation"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="m9 13.5 2 2 4-4.5"/></svg>评测与题库</a>
         <a href="#/report" data-route="report"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg>项目概况</a>
       </nav>
+      <!-- Bottom of the sidebar on every page, so the nav above never moves; greyed out where a page ignores it. -->
+      <div class="workspace-picker">
+        <span class="workspace-label" id="workspace-label">知识库架构</span>
+        <div class="workspace-options" id="workspace-arch" role="group" aria-labelledby="workspace-label">
+          <button type="button" data-arch="raganything">RAG-Anything</button>
+          <button type="button" data-arch="demo">自建检索</button>
+        </div>
+        <p class="workspace-note" id="workspace-note" aria-live="polite"></p>
+      </div>
       <div class="sidebar-foot" id="sidebar-foot">
         <p class="muted">正在载入试点数据…</p>
       </div>
@@ -67,9 +66,9 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script src="/static/ingestion.js?v=20261122ui1"></script>
-  <script src="/static/report.js?v=20261122ui1"></script>
-  <script src="/static/innovation.js?v=20261122ui1"></script>
-  <script src="/static/evaluation.js?v=20261202pilotComparison"></script>
-  <script src="/static/app.js?v=20261202pilotComparison"></script>
+  <script src="/static/report.js?v=20261209v1"></script>
+  <script src="/static/release.js?v=20261208v1"></script>
+  <script src="/static/evaluation.js?v=20261208v1"></script>
+  <script src="/static/app.js?v=20261210v1"></script>
 </body>
 </html>

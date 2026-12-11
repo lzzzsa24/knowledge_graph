@@ -39,7 +39,7 @@
   const chatStoragePrefix = "kg-chat-v1:";
   let activeChatId = "", refreshChatList = null;
   const nativeSearch = { ...ui.search, mode: "native" };
-  const archNames = { demo: "旧版 Demo", raganything: "RAG-Anything" };
+  const archNames = { demo: "自建检索", raganything: "RAG-Anything" };
   // RAG-Anything is the main library; the self-built Demo stays available for comparison.
   let arch = "raganything", channel = "subscription";
   try {
@@ -586,7 +586,7 @@
     const el = h(`<div class="detail">
       <div class="chips"><span class="chip mono">[${esc(source.id)}]</span><span class="chip">PDF 第 ${Number.isInteger(page) && page > 0 ? page : "未标明"} 页</span></div>
       <h2 class="chat-source-title"></h2>
-      <h4>${esc(quoteStatus(source) || "原文摘录")}</h4><blockquote class="quote chat-source-quote"></blockquote>
+      <h4>${esc(quoteStatus(source) || (source.page_reference ? "原页引用" : "原文摘录"))}</h4><blockquote class="quote chat-source-quote"></blockquote>
       <p class="muted chat-evidence-note">引用编号对应本轮${esc(context)}，下方可查看完整原页。</p>
       <div class="chat-source-links links"></div>
       ${linked.length ? `<h4>关联知识记录</h4><ul class="side-list">${linked.map((c) => `<li><button type="button" class="chat-claim-link" data-claim="${esc(c.claim_id)}">${esc(c.claim_id)} · ${esc(c.statement)}</button></li>`).join("")}</ul>` : ""}
@@ -641,7 +641,7 @@
     }
     $(".chat-source-quote", el).textContent = source.quote_issue
       ? "这条引文未能与本页文字匹配，可在下方核对原页。"
-      : String(source.verified_quote || source.text || "此来源未返回引文，请查看原页。");
+      : source.page_reference ? "回答指向这一页，可在下方阅读原文。" : String(source.verified_quote || source.text || "此来源未返回引文，请查看原页。");
     const spans = source.quote_checks || [];
     if (spans.length) {
       const list = h('<ol class="chat-quote-list"></ol>');
@@ -704,7 +704,7 @@
       if (source && group) {
         const quotes = group.filter(link => link.quote).map(link => ({text: link.quote, matched: true, boxes: link.boxes}));
         const cells = new Set(group.map(link => link.cell).filter(Boolean));
-        source = {...source, regions: group.filter(link => link.region).map(link => link.region), quote_checks: quotes, verified_quote: quotes.map(span => span.text).join("\n…\n")};
+        source = {...source, page_reference: group.every(l => l.page_reference), regions: group.filter(link => link.region).map(link => link.region), quote_checks: quotes, verified_quote: quotes.map(span => span.text).join("\n…\n")};
         if (source.visual) source.visual = {...source.visual, cells: (source.visual.cells || []).filter(cell => cells.has(cell.id))};
       }
       if (match[2] && candidateById.has(match[2])) {
@@ -731,7 +731,7 @@
         button.className = source.quote_issue ? "chat-citation chat-citation-issue" : "chat-citation";
         button.textContent = source.visual ? `[${source.id} · ${source.visual.label} · 第 ${source.pdf_page} 页${source.quote_issue ? " · "+quoteStatus(source) : ""}]` :
           source.quote_issue ? `[${source.id} · ${quoteStatus(source)}]` :
-          source.verified_quote || source.regions?.length || source.page_region ? `[${source.id} · PDF 第 ${source.pdf_page} 页]` : match[0];
+          source.page_reference || source.verified_quote || source.regions?.length || source.page_region ? `[${source.id} · PDF 第 ${source.pdf_page} 页]` : match[0];
         button.setAttribute("aria-label", `${source.quote_issue ? quoteStatus(source) + "，查看原页" : "查看来源"} ${source.id}：${source.title || source.doc_id}`);
         button.onclick = () => onSource(source);
         container.append(button);
@@ -743,7 +743,7 @@
     container.append(document.createTextNode(text.slice(cursor)));
   }
 
-  function chatTurn(turn, number) {
+  function chatTurn(turn, number, onReview) {
     const answerLabels = { partial: "部分问题尚不能确定", insufficient: "资料不足" };
     const el = h(`<article class="chat-turn" data-chat-turn="${number}">
       <div class="chat-user" aria-label="提问"><div class="chat-question"></div></div>
@@ -804,7 +804,7 @@
         list.append(button);
       }
       sources.append(details);
-    } else if (issues.length || !turn.retrieval?.answer_basis) {
+    } else if (issues.length || (!turn.retrieval?.answer_basis && turn.citationStatus !== "uncited")) {
       sources.textContent = issues.length ? "本次回答的引用均未通过原文核验。" : "暂无可查看的原文来源。";
       sources.classList.add("count");
     }
@@ -818,12 +818,31 @@
       }
       sources.append(details);
     }
+    const candidatePages = turn.reviewContext?.pages || [];
+    if (!references.length && candidatePages.length && !turn.citationCandidates?.length) {
+      const details = h('<details><summary>检索到的原页</summary><div class="chat-source-list"></div></details>');
+      for (const p of candidatePages) {
+        const b = h('<button type="button" class="btn"></button>');
+        b.textContent = p.title + " · PDF 第 " + p.pdf_page + " 页";
+        b.onclick = () => openReference({...p,page_reference:true});
+        $(".chat-source-list",details).append(b);
+      }
+      sources.append(details);
+    }
+    if (turn.arch === "raganything" && onReview) {
+      const action = h('<button type="button" class="btn chat-deep-review">深度核验</button>');
+      action.title = "逐条核对这份回答的原页、图表和证据缺口";
+      action.onclick = () => onReview(turn);
+      $(".chat-model",el).before(action);
+    }
     const retrieval = turn.retrieval;
     const usage = retrieval?.usage;
     const tokens = usage?.reported_tokens ? ` · ${usage.reported_tokens.toLocaleString()} tokens${usage.unreported_calls ? "（部分调用）" : ""}` : "";
     const detail = retrieval?.mode === "native" ? ` · RAG-Anything · 候选原页 ${retrieval.pages} 页` :
       retrieval?.mode === "framework" ? ` · 全库＋框架 · ${retrieval.pages} 个原页 · ${retrieval.images} 张页图${tokens}` : "";
-    $(".chat-model", el).textContent = `模型：${turn.provider || "未报告提供方"} / ${turn.model || "未报告模型"}${detail}`;
+    const reviewNote = {auto: retrieval?.added_pages ? " · 已补查 "+retrieval.added_pages+" 页" : " · 已核对关键证据",
+      deep:" · 已深度核验"}[retrieval?.review_status] || "";
+    $(".chat-model", el).textContent = `模型：${turn.provider || "未报告提供方"} / ${turn.model || "未报告模型"}${detail}${reviewNote}`;
     return el;
   }
 
@@ -839,11 +858,22 @@
         const location = title ? `（当轮来源《${title.slice(0, 240)}》）` : "";
         return ref + issue + location;
       });
+      if (turn.originalAnswer) {
+        const titles = [...new Set(turn.sources.filter(p => p.title && turn.answer.includes("["+p.id+"]"))
+          .map(p => p.title.slice(0,240)))];
+        if (titles.length) answer += "\n当轮引用文献：" + titles.map(t => "《"+t+"》").join("、");
+      }
       const notes = [...new Set((turn.citationLinks || []).map(l => l.supplement).filter(Boolean))];
       if (notes.length) answer += "\n原页补证：" + notes.join("\n");
       return [{ role: "user", content: turn.question }, { role: "assistant", content: answer }];
     });
   }
+
+  const starterQuestions = [
+    "铜/介质混合键合有哪些主要步骤，每一步影响什么？",
+    "降低铜混合键合温度有哪些方法，各有什么取舍？",
+    "文献中如何测量混合键合的界面强度和对准精度？",
+  ];
 
   function askView() {
     let s;
@@ -857,7 +887,7 @@
       <section class="card chat-status" aria-live="polite"><div class="chat-status-copy"></div><div class="links"><button class="btn" type="button" data-chat-settings>模型设置</button><button class="btn" type="button" data-chat-refresh>重新检查连接</button></div></section>
       <section class="card chat-config" hidden>
         <h2>连接模型 API</h2>
-        <p class="chat-config-note">支持 OpenAI-compatible 服务和并行智算云。问答与创新点生成共用此连接。密钥在本机加密保存，仅发送到所选服务；保存成功后清空密码框。</p>
+        <p class="chat-config-note">支持 OpenAI-compatible 服务和并行智算云。问答使用此连接。密钥在本机加密保存，仅发送到所选服务；保存成功后清空密码框。</p>
         <form class="chat-key-form" autocomplete="off">
           <div class="chat-connection-grid">
             <div><label for="chat-provider">API 服务</label><select class="select" id="chat-provider" name="provider"><option value="paratera">并行智算云 · Paratera</option><option value="openai_compatible">OpenAI-compatible · 自定义服务</option></select></div>
@@ -886,7 +916,7 @@
         <label class="sr-only" for="chat-question-input">提问或追问</label>
         <div class="chat-compose-footer">
           <div class="chat-compose-options">
-            <label>架构 <select class="select" data-chat-arch><option value="raganything">RAG-Anything</option><option value="demo">旧版 Demo</option></select></label>
+            <label>架构 <select class="select" data-chat-arch><option value="raganything">RAG-Anything</option><option value="demo">自建检索</option></select></label>
             <label>通道 <select class="select" data-chat-channel><option value="api">通用 API</option><option value="subscription">CLI 订阅</option></select></label>
             <label>模型 <select class="select" data-chat-model></select></label>
           </div>
@@ -901,6 +931,52 @@
     const statusBox = $(".chat-status-copy", el), refresh = $("[data-chat-refresh]", el);
     const clear = $("[data-chat-clear]", el), history = $(".chat-history", el);
     const scrollbox = $(".chat-scroll", el), empty = $(".chat-empty", el);
+    const suggestions = h(`<section class="chat-suggestions" aria-labelledby="chat-suggestions-title" hidden>
+      <h2 id="chat-suggestions-title"></h2><div class="chat-suggestion-list"></div></section>`);
+    const suggestionTitle = $("h2", suggestions), suggestionList = $(".chat-suggestion-list", suggestions);
+    let renderedSuggestions;
+
+    function renderSuggestions() {
+      const turn = s.turns.at(-1);
+      const label = turn ? "推荐追问" : "推荐问题";
+      const fallback = turn ? [
+        "上一轮结论适用于哪些材料和工艺条件？",
+        "上一轮回答还有哪些问题需要查证？",
+        turn.sources?.length ? "能列出支撑上一轮关键结论的论文和原页吗？" : "适合用哪些关键词查找这个问题的原始研究？",
+      ] : starterQuestions;
+      const key = text => text.replace(/[\s。!?！？]+/g, "").toLowerCase();
+      const seen = new Set(s.turns.map(t => key(t.question)));
+      const questions = (Array.isArray(turn?.suggestedQuestions) ? turn.suggestedQuestions : [])
+        .filter(text => typeof text === "string" && text.trim() && text.length <= 140);
+      const keepNew = text => {
+        const normalized = key(text);
+        if (seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      };
+      const recommended = questions.filter(keepNew);
+      const items = (recommended.length ? recommended : fallback.filter(keepNew)).slice(0, 3);
+      const parent = turn ? scrollbox : empty;
+      if (suggestions.parentNode !== parent) parent.append(suggestions);
+      suggestions.hidden = !!(s.busy || (!turn && s.error) || !items.length);
+      const signature = JSON.stringify([label, items]);
+      if (renderedSuggestions === signature) return;
+      renderedSuggestions = signature;
+      suggestionTitle.textContent = label;
+      suggestionList.replaceChildren(...items.map(text => {
+        const button = h('<button class="btn chat-suggestion" type="button"></button>');
+        button.textContent = text;
+        return button;
+      }));
+    }
+    suggestionList.onclick = event => {
+      const button = event.target.closest("button");
+      if (!button || s.busy) return;
+      input.value = button.textContent;
+      input.dispatchEvent(new Event("input"));
+      saveChat(s);
+      input.focus();
+    };
     const modelPanel = $(".chat-model-panel", el);
     modelPanel.open = !matchMedia("(max-width: 760px)").matches;
     const scrollToBottom = () => { scrollbox.scrollTop = scrollbox.scrollHeight; };
@@ -912,6 +988,10 @@
     function renderLibrarySummary() {
       const native = s.arch === "raganything";
       const count = native ? state.native?.published : state.summary?.papers;
+      if (!native && !state.summary && state.demoUnavailable) {
+        $(".chat-library-summary", el).innerHTML = '<a href="#/ingestion?source=api" data-ingestion-recovery-link>目录暂不可用，查看入库与恢复</a>';
+        return;
+      }
       $(".chat-library-summary", el).textContent = count == null ? archNames[s.arch] :
         `${count} 篇${native ? "已发布文献" : "文献"}`;
     }
@@ -1004,7 +1084,7 @@
       const via = s.channel, subscription = via === "subscription";
       if (input.value !== s.draft) input.value = s.draft;
       input.disabled = s.busy;
-      send.innerHTML = s.busy ? '<span class="spinner"></span>等待回答' : `${icon("ask")}提问`;
+      send.innerHTML = s.busy ? '<span class="spinner"></span>' + (s.reviewingTurn ? "核验中" : "等待回答") : `${icon("ask")}提问`;
       $(".chat-title", el).textContent = s.title || "新对话";
       renderLibrarySummary();
       archSelect.value = s.arch;
@@ -1076,10 +1156,17 @@
         pending.append(wait);
       }
       if (renderedTurns !== s.turns) {
-        history.replaceChildren(...s.turns.map((turn) => chatTurn(turn, turn.number)));
+        history.replaceChildren(...s.turns.map((turn) => chatTurn(turn, turn.number, t => reviewTurn(s, t))));
         renderedTurns = s.turns;
       }
+      for (const button of history.querySelectorAll(".chat-deep-review")) {
+        const number = Number(button.closest(".chat-turn").dataset.chatTurn);
+        button.disabled = s.busy;
+        button.textContent = s.reviewingTurn === number ? "正在深度核验…" :
+          s.turns.find(t => t.number === number)?.retrieval?.review_status === "deep" ? "重新深度核验" : "深度核验";
+      }
       empty.hidden = !!(s.turns.length || s.busy || s.error);
+      renderSuggestions();
       if (atBottom) scrollToBottom();
       renderSessions();
     }
@@ -1228,6 +1315,7 @@
     clear.onclick = () => {
       syncChatHistory(s);
       s.requestVersion += 1;
+      s.reviewingTurn = null;
       s.controller?.abort();
       Object.assign(s, { turns: [], title: "", nextTurnNumber: 1, draft: "", error: "", busy: false, pendingQuestion: "", controller: null });
       s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
@@ -1236,6 +1324,48 @@
       s.render?.();
       input.focus();
     };
+    function answerFields(r) {
+      return {answer:r.answer, sources:r.sources || [], citationStatus:r.citation_status, citationLinks:r.citation_links,
+        citationCandidates:r.citation_candidates, unlinkedPassages:r.unlinked_passages,
+        engineeringAdvice:r.engineering_advice, originalAnswer:r.original_answer, provider:r.provider,
+        model:r.model, citationIssues:r.citation_issues || [], answerability:r.answerability,
+        retrieval:r.retrieval, warnings:r.warnings || [],
+        ...(Array.isArray(r.suggested_questions) && {suggestedQuestions:r.suggested_questions})};
+    }
+    async function reviewTurn(s, turn) {
+      if (s.busy || turn.arch !== "raganything") return;
+      const version = ++s.requestVersion;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3 * 660000);
+      Object.assign(s, {busy:true, reviewingTurn:turn.number, controller, error:""});
+      s.render?.();
+      try {
+        const saved = turn.reviewContext;
+        const historical = [...turn.sources, ...(turn.citationCandidates || []), ...(turn.citationIssues || [])]
+          .filter(p => p.doc_id && p.pdf_page > 0);
+        const pages = saved?.pages || [...new Map(historical.map(p => [p.id,p])).values()];
+        const draft = saved?.draft || turn.originalAnswer || turn.answer
+          .replace(/【候选:(S\d+)】/g,"[$1]").replace(/【此处引文未核验】|【页码未经核验】/g,"");
+        const r = await api("/api/native/chat/review", {method:"POST",headers:{"Content-Type":"application/json"},
+          signal:controller.signal, body:JSON.stringify({question:turn.question,draft,pages,scope:saved?.scope,
+            channel:s.channel,model:turn.model || undefined,conversation_id:s.id})});
+        if (version !== s.requestVersion) return;
+        if (typeof r.answer !== "string" || !Array.isArray(r.sources)) throw new Error("核验结果不完整");
+        syncChatHistory(s);
+        s.turns = s.turns.map(t => t.number === turn.number && t.question === turn.question ?
+          {...t,...answerFields(r),reviewContext:r.review_context || saved || {draft,pages}} : t);
+        s.historyVersion = Math.max(Date.now(),s.historyVersion+1);
+      } catch (err) {
+        if (version === s.requestVersion) s.error = "深度核验未完成，原回答已保留。" + (err.message || "");
+      } finally {
+        clearTimeout(timeout);
+        if (version === s.requestVersion) {
+          Object.assign(s,{busy:false,reviewingTurn:null,controller:null});
+          saveChat(s);
+          s.render?.();
+        }
+      }
+    }
     async function submitQuestion(s) {
       const question = s.draft.trim();
       if (!question || send.disabled) return;
@@ -1260,39 +1390,34 @@
         const options = {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
           body: JSON.stringify({ question, history: recent, channel: via, conversation_id: s.id,
-            model: selectedModel || undefined, suggest_title: suggestTitle || undefined }),
+            model: selectedModel || undefined, suggest_title: suggestTitle || undefined, suggest_questions: true }),
         };
-        const trial = architecture === "raganything" && via === "subscription"
-          && [window.location.search, window.location.hash.split("?")[1]].some(
-            query => new URLSearchParams(query).get("citations") === "deferred");
         let previewNumber = null;
-        const result = trial ? await answerFirst(options, (preview) => {
+        const result = architecture === "raganything" ? await answerFirst(options, (preview) => {
           if (requestVersion !== s.requestVersion) return;
           clearTimeout(timeout);
           timeout = setTimeout(expire, 3 * 660000);
           syncChatHistory(s);
           previewNumber = s.nextTurnNumber++;
           s.pendingQuestion = "";
-          s.turns = [...s.turns, { number: previewNumber, arch: architecture, question, answer: preview.answer,
-            sources: [], citationIssues: [], model: preview.model, provider: preview.provider, retrieval: preview.retrieval,
-            warnings: ["正文已生成，引用尚未核验。"] }];
+          if (suggestTitle && preview.title) s.title = preview.title;
+          s.turns = [...s.turns, {number:previewNumber,arch:architecture,question,...answerFields(preview),
+            reviewContext:preview.review_context, warnings:[...(preview.warnings || []),
+              ...(preview.retrieval?.review_status === "checking" ? ["正在核对关键证据。"] : [])]}];
           s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
           saveChat(s);
           s.render?.();
-        }) : await api(architecture === "raganything" ? "/api/native/chat" : "/api/chat", options);
+        }) : await api("/api/chat", options);
         if (requestVersion !== s.requestVersion) return;
         if (typeof result?.answer !== "string" || !result.answer.trim() || !Array.isArray(result.sources)) {
           throw new Error("问答服务未返回完整的答案与来源结构，请重试。");
         }
-        const sources = result.sources.filter((source) => source && typeof source.id === "string" && /^S\d+$/.test(source.id));
         syncChatHistory(s);
-        if (suggestTitle && !s.turns.length && typeof result.title === "string" && result.title.trim()) {
-          s.title = result.title.trim().slice(0, 64);
+        if (suggestTitle && typeof result.title === "string" && result.title.trim()) {
+          s.title = result.title.trim().slice(0,64);
         }
-        const completedTurn = { number: previewNumber ?? s.nextTurnNumber++, arch: architecture, question, answer: result.answer, sources, citationLinks: result.citation_links, citationCandidates: result.citation_candidates, unlinkedPassages: result.unlinked_passages, engineeringAdvice: result.engineering_advice, originalAnswer: result.original_answer, provider: result.provider, model: result.model,
-                       citationIssues: Array.isArray(result.citation_issues) ? result.citation_issues : [],
-                       answerability: result.answerability, retrieval: result.retrieval,
-                       warnings: Array.isArray(result.warnings) ? result.warnings : [] };
+        const completedTurn = {number:previewNumber ?? s.nextTurnNumber++,arch:architecture,question,
+          ...answerFields(result),reviewContext:result.review_context};
         s.turns = previewNumber === null ? [...s.turns, completedTurn]
           : s.turns.map(turn => turn.number === previewNumber ? completedTurn : turn);
         s.historyVersion = Math.max(Date.now(), s.historyVersion + 1);
@@ -1330,10 +1455,13 @@
       options: () => (state.taxonomy?.categories || []).map((c) => ({ value: c.id, label: c.label, group: c.group })) },
     relevance: { label: "课题相关性", facet: "relevance" },
     routes: { label: "技术路线", facet: "routes" },
+    materials: { label: "材料体系与界面材料", facet: "materials" },
     topics: { label: "关注问题", facet: "topics" },
     methods: { label: "研究方法", facet: "methods" },
     content_nature: { label: "内容性质", facet: "content_nature" },
     document_form: { label: "资料形式", facet: "document_form" },
+    publication_status: { label: "发表状态", facet: "publication_status" },
+    access_route: { label: "获取途径", facet: "access_route" },
     period: { label: "发表年代", values: (p) => [periodOf(p.year)], options: () => PERIODS.map(([value, label]) => ({ value, label })), always: true },
   };
   function libDim(id) {
@@ -1353,7 +1481,7 @@
 
   function libraryTabs(current) {
     const native = arch === "raganything";
-    return `<nav class="lib-tabs" aria-label="文献库视图"><a href="${modeHref("library")}" ${current === "library" ? 'aria-current="page"' : ""}>文献 <span>${native ? state.native.published : state.papers.length}</span></a><a href="${modeHref("claims")}" ${current === "claims" ? 'aria-current="page"' : ""}>${native ? "实体与关系" : `知识记录 <span>${state.claims.length}</span>`}</a></nav>`;
+    return `<nav class="lib-tabs" aria-label="文献库视图"><a href="${modeHref("library")}" ${current === "library" ? 'aria-current="page"' : ""}><b class="tab-label" data-text="文献">文献</b> <span>${native ? state.native.published : state.papers.length}</span></a><a href="${modeHref("claims")}" ${current === "claims" ? 'aria-current="page"' : ""}>${native ? '<b class="tab-label" data-text="实体与关系">实体与关系</b>' : `<b class="tab-label" data-text="知识记录">知识记录</b> <span>${state.claims.length}</span>`}</a></nav>`;
   }
 
   function nativeLibraryView(params, graph = false) {
@@ -1537,8 +1665,11 @@
         // Empty first-layer groups stay listed as a one-line heading so the layering is complete.
         if (!inRow.length) return f.b ? "" : `<section class="lib-group lib-group-empty"><header class="lib-group-head"><h2>${esc(d1.labelOf(a))}</h2><span class="lib-group-count">0 份 · 暂无文献</span></header></section>`;
         const subs = d2 ? (f.b ? [f.b] : cols).map((b) => [b, inRow.filter((p) => inB(p, b))]).filter(([, list]) => list.length) : null;
-        return `<section class="lib-group">
-          <header class="lib-group-head"><h2>${esc(d1.labelOf(a))}</h2><span class="lib-group-count">${inRow.length} 份</span>${f.a ? "" : `<button type="button" class="btn sm ghost" data-pick-a="${esc(a)}">只看这一组</button>`}</header>
+        // The focus toggle stays on the group's own header: "只看这一组" turns into "查看全部组" in place.
+        const toggle = f.a ? `<button type="button" class="btn sm ghost" data-focus-group="${esc(a)}" data-focus="">查看全部组</button>`
+          : `<button type="button" class="btn sm ghost" data-focus-group="${esc(a)}" data-focus="${esc(a)}">只看这一组</button>`;
+        return `<section class="lib-group" data-group="${esc(a)}">
+          <header class="lib-group-head"><h2>${esc(d1.labelOf(a))}</h2><span class="lib-group-count">${inRow.length} 份</span>${toggle}</header>
           ${subs ? subs.map(([b, list]) => `<div class="lib-sub"><h3>${esc(d2.labelOf(b))}<span>${list.length}</span></h3>${block(a + "\u0000" + b, list)}</div>`).join("") : `<div class="lib-sub">${block(a, inRow)}</div>`}
         </section>`;
       }).join("");
@@ -1547,7 +1678,14 @@
       const ids = [...new Set([...groups.querySelectorAll("[data-doc]")].map((b) => b.dataset.doc))];
       groups.querySelectorAll("[data-doc]").forEach((b) => (b.onclick = () => openPaper(b.dataset.doc, ids)));
       groups.querySelectorAll("[data-expand]").forEach((b) => (b.onclick = () => { expanded.add(b.dataset.expand); render(); }));
-      groups.querySelectorAll("[data-pick-a]").forEach((b) => (b.onclick = () => pick(b.dataset.pickA, "")));
+      groups.querySelectorAll("[data-focus-group]").forEach((b) => (b.onclick = () => {
+        // Keep the clicked toggle under the pointer: the list above it changes, the button does not move.
+        const group = b.dataset.focusGroup, top = b.getBoundingClientRect().top;
+        f.a = b.dataset.focus; f.b = "";
+        render();
+        const again = [...groups.querySelectorAll("[data-focus-group]")].find((x) => x.dataset.focusGroup === group);
+        if (again) document.getElementById("view").scrollBy({ top: again.getBoundingClientRect().top - top, behavior: "instant" });
+      }));
     }
     render();
     return el;
@@ -1561,7 +1699,7 @@
     const materials = [...new Set(state.claims.map((c) => c.material_system))].sort();
     const el = h(`<div class="page">
       <div class="page-head"><div><h1>文献库</h1><p>${archNames.demo} · 知识记录按材料、样品、阶段、条件与原文引文整理；点击卡片查看原页，← → 切换上下条</p></div>${libraryTabs("claims")}</div>
-      <div class="card filter-bar">
+      <div class="card filter-bar claims-filter">
         <div class="toolbar">
           ${searchInput('data-f="q"', "筛选陈述、数值、物理量…")}
           <select class="select" data-f="material"><option value="">全部材料体系</option>${materials.map((m) => `<option>${esc(m)}</option>`).join("")}</select>
@@ -1761,7 +1899,6 @@
 
   /* ---------- router ---------- */
   let disposeIngestion = null;
-  let disposeIdeas = null;
   let refreshingLibrary = null;
   async function refreshLibrary() {
     if (refreshingLibrary) return refreshingLibrary;
@@ -1772,9 +1909,9 @@
         const paperById = {}, claimById = {}, claimsByEvidence = {};
         papers.forEach((paper) => { paperById[paper.doc_id] = paper; });
         claims.forEach((claim) => { claimById[claim.claim_id] = claim; (claim.evidence || []).forEach((evidence) => { if (evidence.evidence_id) (claimsByEvidence[evidence.evidence_id] ||= []).push(claim); }); });
-        Object.assign(state, { summary, papers, claims, paperById, claimById, claimsByEvidence });
+        Object.assign(state, { summary, papers, claims, paperById, claimById, claimsByEvidence, demoUnavailable: false });
         renderSidebarSummary();
-      } catch (_) { /* The next refresh can retry; keep the currently readable library. */ }
+      } catch (_) { state.demoUnavailable = true; }
     })().finally(() => { refreshingLibrary = null; });
     return refreshingLibrary;
   }
@@ -2098,21 +2235,10 @@
     el.dispose = panel.dispose;
     return el;
   }
-  function ideasView() {
-    const el = document.createElement("div");
-    const openSource = (source) => openChatSource(source, "创新候选");
-    const session = chatSession();
-    disposeIdeas = window.KGInnovation.mount(el, {
-      request: api, icon, copyText, toast, openSource,
-      arch, channel, configHref: modeHref("ask"), channelPicker,
-      appendCitedText: (container, text, sources) => appendCitedText(container, text, sources, openSource),
-      getChatHistory: () => chatHistory(session),
-    });
-    return el;
-  }
   function reportView() {
     // Both architectures share one report layout; RAG-Anything fills it from its live publish status.
     const el = window.KGReport.mount(document.createElement("div"), { summary: state.summary || {}, native: arch === "raganything" ? state.native : null, icon });
+    window.KGRelease?.report(el, api, modeHref);
     el.querySelectorAll("[data-app]").forEach(link => link.href = modeHref(link.dataset.app));
     return el;
   }
@@ -2120,10 +2246,10 @@
     // Evaluation archives are frozen per run and do not depend on the selected architecture.
     return window.KGEvaluation.mount(document.createElement("div"), { api, icon, openDrawer, params });
   }
-  const routes = { ask: askView, ideas: ideasView, library: libraryView, claims: claimsView, ingestion: ingestionView, search: searchView, evaluation: evaluationView, report: reportView };
-  const ROUTE_LABELS = { ask: "论文问答", ideas: "创新点生成", library: "文献库", claims: "知识记录", ingestion: "文献入库", search: "全文检索", evaluation: "问答对照", report: "项目概况" };
-  // Older links (#/overview, #/papers, #/graph) all land on the library.
-  const ROUTE_ALIASES = { overview: "library", papers: "library", graph: "library" };
+  const routes = { ask: askView, library: libraryView, claims: claimsView, ingestion: ingestionView, search: searchView, evaluation: evaluationView, report: reportView };
+  const ROUTE_LABELS = { ask: "论文问答", library: "文献库", claims: "知识记录", ingestion: "文献入库", search: "全文检索", evaluation: "评测与题库", report: "项目概况" };
+  // Older links (#/overview, #/papers, #/graph) all land on the library; the retired #/ideas page opens 论文问答.
+  const ROUTE_ALIASES = { overview: "library", papers: "library", graph: "library", ideas: "ask" };
   let viewKeyHandler = null;
   let routeVersion = 0;
 
@@ -2140,12 +2266,16 @@
 
   function syncWorkspaceMode(name) {
     try { localStorage.setItem("kg-arch", arch); localStorage.setItem("kg-channel", channel); } catch (_) {}
-    $("#workspace-arch").value = arch;
-    $("#workspace-arch").onchange = e => switchMode(e.target.value, channel);
-    document.querySelectorAll(".workspace-options button").forEach(button => {
+    // 论文问答 picks the architecture per conversation (below the input); evaluation runs compare both.
+    const fixedHere = { ask: "本页在输入框下方切换架构", evaluation: "评测同时对比两套架构" }[name] || "";
+    const picker = $("#workspace-arch");
+    picker.title = fixedHere;
+    picker.querySelectorAll("[data-arch]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.arch === arch));
+      button.disabled = Boolean(fixedHere);
       button.onclick = () => { if (button.dataset.arch !== arch) switchMode(button.dataset.arch, channel); };
     });
+    $("#workspace-note").textContent = fixedHere;
     $("#nav").querySelectorAll("[data-route]").forEach(a => a.href = modeHref(a.dataset.route));
     $(".brand").href = modeHref("ask");
     document.title = `${name === "claims" && arch === "raganything" ? "实体与关系" : ROUTE_LABELS[name]} · ${archNames[arch]} · 混合键合资料知识库`;
@@ -2156,7 +2286,6 @@
     const version = ++routeVersion;
     const leavingIngestion = !!disposeIngestion;
     if (disposeIngestion) { disposeIngestion(); disposeIngestion = null; }
-    if (disposeIdeas) { disposeIdeas(); disposeIdeas = null; }
     const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
     const params = new URLSearchParams(query || "");
     const previousArch = arch;
@@ -2303,7 +2432,7 @@
   function renderSidebarSummary() {
     $("#sidebar-foot").innerHTML = arch === "raganything"
       ? (state.native ? `<p>已发布文献 · <b>${state.native.published}</b> 篇</p><p>入库清单 · <b>${state.native.catalog}</b> 篇</p>` : "<p>正在读取索引</p>")
-      : state.summary ? `<p>文献目录 · <b>${state.summary.papers}</b> 篇</p><p>知识记录 · <b>${state.summary.claims}</b> 条</p>` : "<p>正在读取 Demo 目录</p>";
+      : state.summary ? `<p>文献目录 · <b>${state.summary.papers}</b> 篇</p><p>知识记录 · <b>${state.summary.claims}</b> 条</p>` : "<p>正在读取自建检索目录</p>";
   }
 
   window.addEventListener("hashchange", route);

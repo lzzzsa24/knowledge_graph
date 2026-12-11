@@ -1,0 +1,55 @@
+/* Every evaluation view shares one header: tabs pinned top-right, a two-line subtitle slot,
+   then one 44px row (suite switch, or the way back to 历史评测) — so switching never moves a control. */
+.eval-page .eval-head {flex-wrap:nowrap;align-items:flex-start;gap:20px}
+.eval-page .eval-head .eval-sub {min-height:3.3em;align-content:flex-start}
+.eval-page .eval-head-tools {padding-top:4px}
+.eval-page .eval-tabs {display:flex}
+.eval-page .eval-tabs a {padding:6px 14px}
+.v-suites, .eval-context {display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:18px}
+.v-suites a {display:inline-flex;align-items:baseline;gap:8px;min-width:200px;min-height:44px;box-sizing:border-box;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 17px;text-decoration:none}
+.v-suites a b {font-weight:600;color:var(--text)}
+.v-suites a span {font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums}
+.v-suites a:hover {border-color:var(--accent)}
+.v-suites a[aria-current] {background:var(--accent-soft);border-color:var(--accent)}
+.v-suites a[aria-current] b, .v-suites a[aria-current] span {color:var(--accent)}
+.eval-context {font-size:var(--fs-sm);color:var(--muted);padding:0 4px}
+.eval-context a {display:inline-flex;align-items:center;gap:4px;color:var(--accent);text-decoration:none;font-weight:550}
+.eval-context a:hover {text-decoration:underline}
+.eval-context svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.eval-context b {color:var(--text);font-weight:600}
+.v-muted, .v-history small {color:var(--text-2);font-size:var(--fs-sm);line-height:1.65}
+.v-history a {display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:17px 20px;color:var(--text);line-height:1.65;cursor:pointer;text-decoration:none}
+.v-history a:hover {background:var(--surface-2)}
+.v-history a + a {border-top:1px solid var(--border)}
+.v-history small {display:block;margin-bottom:3px}
+.v-history a span:last-child {display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--accent);font-weight:600}
+.v-history a span:last-child svg {width:14px;height:14px}
+.catalog-q.no-status .eval-q-head {grid-template-columns:76px minmax(0,1fr) 16px}
+.catalog-extra {margin:6px 0 0;font-size:var(--fs-sm);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-2)}
+.v-classification {padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:30px}
+.v-classification p {margin:0 0 12px}
+.v-bar {display:grid;grid-template-columns:11.5em 1fr 2.2em;gap:10px;align-items:center;font-size:var(--fs-sm);line-height:2.1;color:var(--text-2)}
+.v-bar:hover {color:var(--accent)}
+.v-bar i,.v-bar b {height:7px;display:block;border-radius:8px;background:var(--surface-3)}
+.v-bar strong {text-align:right;font-variant-numeric:tabular-nums}
+.v-scope {border-left:1px solid var(--border);padding-left:26px;align-self:center}
+.v-scope h3 {margin:0 0 12px;font-size:var(--fs-lg)}
+.v-scope p,.v-scope a {line-height:1.75;font-size:var(--fs-md)}
+.v-scope a {display:block;margin-top:10px}
+.v-scope p {color:var(--text-2)}
+.v-history {overflow:hidden}
+@media(max-width:880px){
+ .v-classification {grid-template-columns:1fr;gap:18px;padding:16px}
+ .v-scope {border-left:0;border-top:1px solid var(--border);padding:18px 0 0}
+ .v-history a {padding:14px;flex-wrap:wrap;gap:5px}
+ .v-history span {min-width:0;overflow-wrap:anywhere}
+ .eval-page .eval-tabs a {padding:5px 10px}
+ .v-suites a {flex:1 1 0;min-width:0;padding:9px 12px}
+ .v-bar {grid-template-columns:minmax(0,10.8em) 1fr 2em;gap:5px}
+}
+@media(max-width:760px){
+ .eval-page .eval-head {flex-wrap:wrap}
+ .eval-page .eval-head .eval-sub {min-height:0}
+ .eval-page .eval-head-tools {padding-top:0}
+ .catalog-q.no-status .eval-q-head {grid-template-columns:auto minmax(0,1fr) 16px}
+}

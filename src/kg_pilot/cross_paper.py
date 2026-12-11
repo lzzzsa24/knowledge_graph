@@ -11,7 +11,7 @@ from kg_pilot.pipeline import read_json
 
 _MULTI = re.compile(
     r"跨(?:文献|论文|研究)|(?:[两三四多几各每]|不同)(?:篇|份|项研究|种文献)|"
-    r"另[一有](?:篇|项研究)|分别引(?:用|原文)|前者.{0,120}后者|"
+    r"另[一有](?:篇|项|份)|(?:另|再|独立)找|各找一|找两(?:项|份|种)|分别引(?:用|原文)|前者.{0,120}后者|"
     r"\b(?:across (?:papers|studies)|(?:both|two|three|different|each|other) (?:papers?|studies|articles?))\b", re.I)
 _COMPARE = re.compile(r"比较|对比|对照|异同|分别|两者|二者|\b(?:compare|contrast|versus|vs\.?)\b", re.I)
 _PAIR = re.compile(r"与|和|、|两种|两条|两家|两者|二者|前者|后者|[？?].+[？?]|\b(?:and|between|versus|vs)\b", re.I)

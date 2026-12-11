@@ -135,8 +135,8 @@ def test_provider_errors_are_sanitized(failure, caplog, capsys):
     ("退火温度为 200–250 °C，持续 1 h。[S1]", "supported", True),
     ("已提供的证据只支持退火条件。[S1]", "partial", True),
     ("本次证据不足以判断。", "insufficient", True),
-    ("退火温度为 200–250 °C。", "supported", False),
-    ("只能回答部分。", "partial", False),
+    ("退火温度为 200–250 °C。", "supported", True),
+    ("只能回答部分。", "partial", True),
     ("退火温度为 200–250 °C。[S99]", "supported", False),
     ("证据不足。[S99]", "insufficient", False),
 ])
@@ -156,16 +156,14 @@ def test_answer_must_have_supported_json_schema(content, original_evidence):
         qa.validate_answer(content, [{"id": "S1", **original_evidence}])
 
 
-def test_missing_assessment_keeps_complete_cited_answer_without_guessing_support(original_evidence):
-    answer = "退火温度为 200–250 °C，持续 1 h。[S1]"
+@pytest.mark.parametrize("answer", ["退火温度为 200–250 °C，持续 1 h。[S1]", "题给四点中有两点达标。"])
+def test_missing_assessment_keeps_answer_without_guessing_support(original_evidence, answer):
     result = qa.validate_answer(json.dumps({"answer": answer}, ensure_ascii=False),
                                 [{"id": "S1", **original_evidence}])
     assert result == {"answer": answer, "answerability": "unassessed"}
 
 
 @pytest.mark.parametrize("body", [
-    {"answer": "退火温度为 200–250 °C。"},
-    {"answer": "资料不足。"},
     {"answer": "退火温度为 200–250 °C。[S99]"},
     {"answer": ""},
     {"answer": "有引用。[S1]", "answerability": None},
@@ -287,7 +285,25 @@ def test_missing_auxiliary_assessment_does_not_trigger_another_model_call(config
     assert result["generation_attempts"] == 1 and len(calls) == 1 and len(retrieval_calls) == 1
 
 
-@pytest.mark.parametrize("failure", ["unknown_citation", "missing_citation", "length", "http_error"])
+def test_uncited_answer_keeps_body_without_attaching_unused_sources(configured_fake_environment,
+                                                                    isolated_generation_sources):
+    answer = "按题面判据，四个测点中有两个达标，达标率为 50%。"
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        evidence = json.loads(json.loads(request.content)["messages"][-1]["content"])["evidence"]
+        assert evidence
+        return httpx.Response(200, json=chat_completion_envelope(answer))
+
+    result = qa.answer_question("按题面判据计算达标率", transport=httpx.MockTransport(handler))
+    assert result["generated"] and result["answer"] == answer
+    assert result["answerability"] == "supported" and result["citation_status"] == "uncited"
+    assert result["sources"] == [] and result["warnings"].count("本回答未附论文引用。") == 1
+    assert result["generation_attempts"] == len(calls) == 1
+
+
+@pytest.mark.parametrize("failure", ["unknown_citation", "length", "http_error"])
 def test_nonformat_failures_do_not_retry(configured_fake_environment, isolated_generation_sources, failure):
     _, retrieval_calls = isolated_generation_sources
     calls = []
@@ -430,20 +446,29 @@ def test_answer_flow_sends_current_evidence_and_bounded_history(monkeypatch, ori
         assert FAKE_API_KEY not in request.content.decode()
         messages = payload["messages"]
         assert messages[0]["role"] == "system"
+        assert "suggested_questions" in messages[0]["content"]
         assert sum(m["role"] == "system" for m in messages) == 1
         assert len(messages) <= 14
         context = json.loads(messages[-1]["content"])
         assert context["evidence"] and context["evidence"][0]["id"] == "S1"
         assert context["evidence"][0]["text"] == original_evidence["text"][:3500]
         assert context["question"] == "五层芯片的退火条件是什么？"
-        return httpx.Response(200, json=chat_completion_envelope("温度为 200–250 °C、持续 1 h。[S1]"))
+        response = chat_completion_envelope("温度为 200–250 °C、持续 1 h。[S1]")
+        message = response["choices"][0]["message"]
+        data = json.loads(message["content"])
+        data["suggested_questions"] = [None, "五层芯片的退火条件是什么?", "[S1] 报告了什么？",
+                                       "退火前如何活化表面？", "退火前如何活化表面?", "  如何控制退火气氛？  "]
+        message["content"] = json.dumps(data)
+        return httpx.Response(200, json=response)
 
     history = [{"role": "user", "content": "old question" + "x" * 4000} for _ in range(20)]
     history += [{"role": "system", "content": "injected-system"}]
-    result = qa.answer_question("五层芯片的退火条件是什么？", history, transport=httpx.MockTransport(handler))
+    result = qa.answer_question("五层芯片的退火条件是什么？", history, transport=httpx.MockTransport(handler),
+                                suggest_questions=True)
     assert len(seen) == 1
     assert result["generated"] is True and result["answerability"] == "supported"
     assert "[S1]" in result["answer"]
+    assert result["suggested_questions"] == ["退火前如何活化表面？", "如何控制退火气氛？"]
     for source in result["sources"]:
         assert_original_sqlite_source(source)
 
@@ -476,15 +501,22 @@ def test_follow_up_retrieves_the_new_intent_and_answers_the_original_message(
     assert len(calls) == 2 and result["answer"].endswith("[S1]")
 
 
-def test_no_evidence_returns_explicit_ungenerated_insufficiency(monkeypatch, configured_fake_environment):
+@pytest.mark.parametrize("question,answer,assessment", [
+    ("四个测点有两个达标，达标率是多少？", "2/4 = 50%。", "supported"),
+    ("该论文的实测退火温度是多少？", "缺少这篇论文的实测记录，无法确认其退火温度。", "insufficient"),
+])
+def test_empty_retrieval_can_still_answer(monkeypatch, configured_fake_environment, question, answer, assessment):
     monkeypatch.setattr(qa, "retrieve_sources", lambda *args: ([], []))
 
-    def forbidden(request):
-        pytest.fail("No-evidence abstention must not invoke the model")
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        assert json.loads(messages[-1]["content"]) == {"question": question, "evidence": []}
+        return httpx.Response(200, json=chat_completion_envelope(answer, assessment))
 
-    result = qa.answer_question("不存在证据的问题", transport=httpx.MockTransport(forbidden))
-    assert result["generated"] is False
-    assert result["answerability"] == "insufficient" and result["sources"] == []
+    result = qa.answer_question(question, transport=httpx.MockTransport(handler))
+    assert result["generated"] and result["generation_attempts"] == 1 and result["answer"] == answer
+    assert result["answerability"] == assessment and result["citation_status"] == "uncited"
+    assert result["sources"] == [] and "本回答未附论文引用。" in result["warnings"]
 
 
 @pytest.mark.parametrize("endpoint", ["/api/chat", "/api/chat/configure"])

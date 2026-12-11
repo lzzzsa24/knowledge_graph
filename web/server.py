@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import gzip
 import hashlib
+import logging
+import os
 import re
 import sqlite3
-from contextlib import closing, contextmanager
+from contextlib import asynccontextmanager, closing, contextmanager
 import sys
 import threading
 import base64
@@ -64,7 +66,48 @@ from web import evaluations, native, native_graph  # noqa: E402
 
 DATABASE = PILOT / "indexes" / "pilot.sqlite"
 
-app = FastAPI(title="混合键合知识图谱试点", docs_url="/api/docs", redoc_url=None)
+@asynccontextmanager
+async def lifespan(app):
+    from kg_pilot.native_query import reader
+    manifest = native.native_library.directory(PILOT) / "manifest.json"
+    stop = asyncio.Event()
+
+    async def watch_publications():
+        loaded = None
+        while not stop.is_set():
+            try:
+                stat = manifest.stat()
+                stamp = (stat.st_mtime_ns, stat.st_size)
+                if loaded != stamp:
+                    app.state.native_preload = "warming"
+                    await asyncio.to_thread(reader.preload, PILOT)
+                    loaded = stamp
+                    app.state.native_preload = "ready"
+            except FileNotFoundError:
+                app.state.native_preload = "waiting"
+            except Exception:
+                app.state.native_preload = "failed"
+                logging.getLogger(__name__).exception("Native reader preload failed; queries can retry")
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=30 if app.state.native_preload == "failed" else 5)
+            except TimeoutError:
+                pass
+
+    task = None
+    if os.environ.get("KG_NATIVE_PRELOAD") != "0":
+        app.state.native_preload = "warming"
+        task = asyncio.create_task(watch_publications())
+    else:
+        app.state.native_preload = "off"
+    try:
+        yield
+    finally:
+        if task is not None:
+            stop.set()
+            await task
+
+
+app = FastAPI(title="混合键合知识图谱试点", docs_url="/api/docs", redoc_url=None, lifespan=lifespan)
 app.include_router(evaluations.build_router(PILOT))
 _READ_GATES = weakref.WeakKeyDictionary()
 _STARTED_MONOTONIC = time.monotonic()
@@ -626,10 +669,31 @@ class ChatRequest(BaseModel):
     conversation_id: UUID | None = None
     model: str | None = Field(default=None, min_length=1, max_length=200)
     suggest_title: bool = False
+    suggest_questions: bool = False
 
 
 class NativeChatRequest(ChatRequest):
     channel: Literal["api", "subscription"] = "subscription"
+
+
+class ReviewVisual(BaseModel):
+    label: str = Field(default="", max_length=200)
+    digest: str | None = Field(default=None, pattern="^[a-f0-9]{64}$")
+
+
+class ReviewPage(BaseModel):
+    id: str = Field(pattern="^S[1-9][0-9]{0,3}$")
+    doc_id: str = Field(min_length=1,max_length=240)
+    pdf_page: int = Field(ge=1,strict=True)
+    pdf_sha256: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
+    visual: ReviewVisual | None = None
+    image_kind: Literal["crop","page"] | None = None
+
+
+class ReviewRequest(NativeChatRequest):
+    draft: str = Field(min_length=1,max_length=120000)
+    pages: list[ReviewPage] = Field(default_factory=list,max_length=100)
+    scope: list[str] | None = Field(default=None,max_length=3000)
 
 
 class IdeaRequest(BaseModel):
@@ -870,7 +934,7 @@ def chat_evidence_snapshot():
 
 
 @app.post("/api/native/chat")
-def native_chat(body: NativeChatRequest, request: Request):
+def native_chat(body: NativeChatRequest, request: Request, legacy: bool = False):
     local_request(request)
     if not body.question.strip():
         raise HTTPException(422, "请输入问题。")
@@ -879,6 +943,10 @@ def native_chat(body: NativeChatRequest, request: Request):
             options = {"model": body.model} if body.model else {}
             if body.suggest_title:
                 options["suggest_title"] = True
+            if body.suggest_questions:
+                options["suggest_questions"] = True
+            if not legacy:
+                options["on_body"] = lambda _preview: None
             history = [m.model_dump() for m in body.history]
             return native.answer(PILOT, body.question.strip(), history, channel=body.channel, **options)
         except QAError as exc:
@@ -887,22 +955,23 @@ def native_chat(body: NativeChatRequest, request: Request):
             raise HTTPException(503, "问答未完成，请检查原生索引与所选生成接口。") from None
 
 
-@app.post("/api/native/chat/answer-first", summary="先显示正文，按缺证事实检索同研究或跨文献原页")
+@app.post("/api/native/chat/answer-first", summary="直接回答，按核心证据缺口补页")
 def native_answer_first(body: NativeChatRequest, request: Request):
     from queue import SimpleQueue
 
     local_request(request)
-    if not body.question.strip() or body.channel != "subscription":
-        raise HTTPException(422, "先回答试验使用订阅模型，请输入问题。")
+    if not body.question.strip():
+        raise HTTPException(422, "请输入问题。")
     events = SimpleQueue()
 
     def produce():
         try:
             with chat_slot(body.conversation_id, "native"):
+                options = {"suggest_questions": True} if body.suggest_questions else {}
                 result = native.answer(PILOT, body.question.strip(), [m.model_dump() for m in body.history],
-                                       channel=body.channel, model=body.model,
-                                       on_body=lambda preview: events.put(("body", preview)))
-                events.put(("complete", result))
+                                       channel=body.channel, model=body.model, suggest_title=body.suggest_title,
+                                       on_body=lambda preview: events.put(("body", preview)), **options)
+            events.put(("complete", result))
         except Exception as exc:
             message = exc.detail if isinstance(exc, HTTPException) else "问答服务暂时无法完成本轮请求。"
             events.put(("error", str(message)))
@@ -916,6 +985,24 @@ def native_answer_first(body: NativeChatRequest, request: Request):
 
     return StreamingResponse(stream(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/native/chat/review", summary="深度核验一条已有回答")
+def native_review(body: ReviewRequest, request: Request):
+    local_request(request)
+    if not body.question.strip() or not body.draft.strip():
+        raise HTTPException(422, "深度核验需要原问题和已生成的回答。")
+    with chat_slot(body.conversation_id, "native"):
+        try:
+            return native.review_existing(PILOT,body.question.strip(),body.draft,
+                [p.model_dump(exclude_none=True) for p in body.pages],scope=body.scope,
+                channel=body.channel,model=body.model)
+        except native.ReviewSourceError as exc:
+            raise HTTPException(409, str(exc)) from None
+        except QAError as exc:
+            raise HTTPException(503, str(exc)) from None
+        except Exception:
+            raise HTTPException(503, "深度核验暂时未完成，原回答已保留。") from None
 
 
 @app.post("/api/chat/configure")
@@ -938,6 +1025,8 @@ def chat(body: ChatRequest, request: Request):
                 options["model"] = body.model
             if body.suggest_title:
                 options["suggest_title"] = True
+            if body.suggest_questions:
+                options["suggest_questions"] = True
             if body.channel == "subscription":
                 options["channel"] = body.channel
             if body.channel == "subscription" or body.retrieval_mode == "framework":
@@ -995,6 +1084,7 @@ def debug_health(request: Request):
                "embeddings": (PILOT / "benchmarks/embedding/all_vectors.npy").is_file()}
     return {"status": "ok" if catalog and all(indexes.values()) else "degraded",
             "service": "knowledge_graph", "uptime_seconds": round(time.monotonic() - _STARTED_MONOTONIC, 2),
+            "native_preload": getattr(app.state, "native_preload", "off"),
             "corpus": {"papers": len(catalog), "claims": claim_count,
                        "pages": sum(p.get("page_count", 0) for p in catalog)},
             "indexes": indexes,

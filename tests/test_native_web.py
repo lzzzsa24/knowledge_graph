@@ -76,7 +76,7 @@ def test_native_table_citation_from_source_grid(monkeypatch, tmp_path, hit, nati
         assert "G1R2C2 A | Load (MPa) | 42" in text
         return json.dumps({"answer":"表 I 的载荷是 42 MPa。","cells":{"S2":["G1R2C2","G1R9C9"]}}),{}, "mock"
     monkeypatch.setattr(codex_subscription, "run_subscription", complete)
-    r = TestClient(server.app).post("/api/native/chat",json={"question":"表 1 的载荷是多少？"})
+    r = TestClient(server.app).post("/api/native/chat?legacy=true",json={"question":"表 1 的载荷是多少？"})
     assert r.status_code == 200
     s, = r.json()["sources"]
     cell, = s["visual"]["cells"]
@@ -111,7 +111,7 @@ def test_api_marks_unmatched_quote_on_same_page(monkeypatch, tmp_path, hit, quot
             assert "为已有回答核对引文" in messages[0]["content"]
         return json.dumps({"answer": "五欧姆。[S1]", "answerability": "supported", "quotes": {"S1": quote}}), {}, "test"
     monkeypatch.setattr(codex_subscription, "run_subscription", subscription)
-    response = TestClient(server.app).post("/api/native/chat", json={"question": "测量结果？"})
+    response = TestClient(server.app).post("/api/native/chat?legacy=true", json={"question": "测量结果？"})
     assert response.status_code == 200
     result = response.json()
     assert result["answer"] == "五欧姆。[S1]"
@@ -240,8 +240,8 @@ def test_changed_original_or_cross_origin_never_calls_cli(monkeypatch, tmp_path,
         stream.write(b"changed")
     monkeypatch.setattr(codex_subscription, "run_subscription", lambda *a: pytest.fail("Unexpected subscription call"))
     client = TestClient(server.app)
-    assert client.post("/api/native/chat", json={"question": "问"}).status_code == 503
-    assert client.post("/api/native/chat", json={"question": "问"}, headers={"origin": "https://other.example"}).status_code == 403
+    assert client.post("/api/native/chat?legacy=true", json={"question": "问"}).status_code == 503
+    assert client.post("/api/native/chat?legacy=true", json={"question": "问"}, headers={"origin": "https://other.example"}).status_code == 403
 
 
 def test_native_api_uses_configured_model_and_same_page_text(monkeypatch, tmp_path, hit, native_query_fixture):
@@ -255,7 +255,7 @@ def test_native_api_uses_configured_model_and_same_page_text(monkeypatch, tmp_pa
         return {"choices": [{"message": {"content": json.dumps({"answer": "五欧姆。[S1]", "quotes": {"S1": "five ohms"},
             "title": "测量电阻结果"})}}]}
     monkeypatch.setattr(qa, "_request", complete)
-    result = TestClient(server.app).post("/api/native/chat", json={"question":"测量结果？","channel":"api","suggest_title":True})
+    result = TestClient(server.app).post("/api/native/chat?legacy=true", json={"question":"测量结果？","channel":"api","suggest_title":True})
     assert result.status_code == 200 and result.json()["sources"][0]["pdf_page"] == 2
     assert result.json()["title"] == "测量电阻结果"
 
@@ -292,7 +292,7 @@ def test_native_follow_up_retrieves_resolved_query_but_only_answers_latest_quest
 
     monkeypatch.setattr(qa, "generate_completion", complete)
     monkeypatch.setattr(reader, "query", query)
-    result = TestClient(server.app).post("/api/native/chat", json={"question":question, "history":history, "channel":"api"})
+    result = TestClient(server.app).post("/api/native/chat?legacy=true", json={"question":question, "history":history, "channel":"api"})
     assert result.status_code == 200 and result.json()["sources"][0]["pdf_page"] == 2
     assert len(calls) == 2
 
@@ -313,7 +313,7 @@ def test_native_answers_even_without_page_links(monkeypatch, tmp_path, native_qu
     monkeypatch.setattr(server, "PILOT", tmp_path)
     monkeypatch.setattr(reader, "query", query)
     monkeypatch.setattr(codex_subscription, "run_subscription", complete)
-    r = TestClient(server.app).post("/api/native/chat", json={"question": "为什么要抛光？"})
+    r = TestClient(server.app).post("/api/native/chat?legacy=true", json={"question": "为什么要抛光？"})
     assert r.status_code == 200 and len(seen) == 1
     result = r.json()
     assert result["answer"] == "平坦化有助于两侧表面充分接触。" and result["answerability"] == "supported"
@@ -355,7 +355,7 @@ def test_graph_crop_without_figure_number_in_question(monkeypatch, tmp_path, hit
         return json.dumps({"answer":"五欧姆。[S3]","answerability":"supported"}), {}, "mock"
     monkeypatch.setattr(reader, "query", query)
     monkeypatch.setattr(codex_subscription, "run_subscription", model)
-    result = TestClient(server.app).post("/api/native/chat", json={"question":"两组测得的电阻各是多少？"})
+    result = TestClient(server.app).post("/api/native/chat?legacy=true", json={"question":"两组测得的电阻各是多少？"})
     assert result.status_code == 200
     source, = result.json()["sources"]
     assert source["pdf_page"] == 2 and source["visual"]["digest"] == digest and source["visual"]["image_sent"]
@@ -641,11 +641,13 @@ def test_deferred_citation_preview_survives_verification(monkeypatch, tmp_path, 
     response = TestClient(server.app).post("/api/native/chat/answer-first", json={"question":"电阻是多少？"})
     header, final = [json.loads(line) for line in response.text.splitlines()]
     assert [header["event"], final["event"]] == ["body", "complete"]
-    assert header["data"]["answer"] == "该研究给出了电阻。"
-    assert final["data"]["answer"] == "该研究给出了电阻【候选:S1】。"
-    assert final["data"]["original_answer"] == header["data"]["answer"]
-    assert [p["id"] for p in final["data"]["citation_candidates"]] == ["S1"]
-    assert final["data"]["warnings"] and not final["data"]["sources"]
+    assert header["data"]["answer"] == "该研究给出了电阻[S1]。"
+    assert header["data"]["sources"][0]["page_reference"]
+    assert final["data"]["answer"] == ("该研究给出了电阻[S1]。" if broken else "该研究给出了电阻【候选:S1】。")
+    assert final["data"]["original_answer"] == header["data"]["original_answer"]
+    assert final["data"]["warnings"]
+    refs=final["data"]["sources"] if broken else final["data"]["citation_candidates"]
+    assert [p["id"] for p in refs] == ["S1"]
     assert received == ["answer", "deferred_citations"] + ([] if broken else ["citation_page_images"])
 
 
@@ -712,7 +714,7 @@ def test_page_review_preserves_body_and_opens_supplementary_page(monkeypatch, tm
     monkeypatch.setattr(native, "_completion", generate)
     res = TestClient(server.app).post("/api/native/chat/answer-first",json={"question":"实测结果如何？"})
     preview, complete = [json.loads(line)["data"] for line in res.text.splitlines()]
-    assert complete["original_answer"] == preview["answer"]
+    assert complete["original_answer"] == preview["original_answer"]
     assert stages == ["answer", "deferred_citations", "citation_targeted_pages"]
     assert complete["retrieval"]["added_pages"] == 1
     assert [p["pdf_page"] for p in complete["sources"]] == [2, 1]
@@ -812,3 +814,81 @@ def test_supplement_budgets_distinct_claims_before_second_choices(tmp_path):
     gaps=[dict(n=i,terms=[t]) for i,t in enumerate(terms)]
     chosen=select_pages(tmp_path,gaps,{},{"a":dict(title="tests",pages=16)},None)
     assert len(chosen)==8 and {int((p-1)/2) for _,p in chosen} == set(range(8))
+
+
+@pytest.mark.parametrize("channel", ["subscription","api"])
+def test_general_answer_only_calls_generation_and_manual_review_reuses_turn(monkeypatch,tmp_path,hit,native_query_fixture,channel):
+    monkeypatch.setattr(server,"PILOT",tmp_path)
+    monkeypatch.setattr(qa,"generation_settings",lambda *_: ({"model":"mock","provider":"test"}, {}, None))
+    stages=[]
+    def generate(status, connection, key, messages, stage, trace):
+        stages.append(stage)
+        if stage=="answer":
+            assert "suggested_questions" in messages[0]["content"]
+            return json.dumps(dict(answer="结果可在原页查到[S1]。",question_type="general",title="原页示例",
+                                   suggested_questions=["原页使用了什么测量方法？"]))
+        assert stage=="deferred_citations"
+        parts=messages[-1]["content"]
+        assert any(p["type"]=="image_url" for p in parts)==(channel=="subscription")
+        return json.dumps(dict(links=[dict(n=1,id="S1",quote="resistance was five ohms")],needs=[]))
+    monkeypatch.setattr(native,"_completion",generate)
+    client=TestClient(server.app)
+    question="这篇文献讨论了什么？"
+    req=dict(question=question,channel=channel,suggest_title=True,suggest_questions=True)
+    r=client.post("/api/native/chat/answer-first",json=req)
+    preview,final=[json.loads(line)["data"] for line in r.text.splitlines()]
+    assert stages==["answer"] and preview["answer"]==final["answer"]=="结果可在原页查到[S1]。"
+    assert preview["suggested_questions"] == final["suggested_questions"] == ["原页使用了什么测量方法？"]
+    assert final["title"]=="原页示例" and final["retrieval"]["review_status"]=="basic"
+    source,=final["sources"]
+    assert source["page_reference"] and source["pdf_page"]==2 and "verified_quote" not in source
+    context=final["review_context"]
+    req.update(context)
+    reviewed=client.post("/api/native/chat/review",json=req)
+    assert reviewed.status_code==200, reviewed.text
+    data=reviewed.json()
+    assert stages==["answer","deferred_citations"] and data["original_answer"]==final["original_answer"]
+    assert data["sources"][0]["verified_quote"]=="resistance was five ohms"
+    assert data["retrieval"]["added_pages"]==0 and data["retrieval"]["review_status"]=="deep"
+    assert client.post("/api/native/chat/review",json={**req,"scope":[]}).status_code==409
+    req["pages"][0]["pdf_sha256"]="0"*64
+    assert client.post("/api/native/chat/review",json=req).status_code==409
+    assert len(stages)==2
+
+
+@pytest.mark.parametrize("kind,question",[
+    ("value","实际读数是多少？"),("conditions","试验采用什么退火条件？"),
+    ("cross_study","两篇论文分别有什么实测结果？")])
+def test_only_missing_core_evidence_can_trigger_supplement(monkeypatch,tmp_path,hit,native_query_fixture,kind,question):
+    monkeypatch.setattr(server,"PILOT",tmp_path)
+    monkeypatch.setattr(qa,"generation_settings",lambda *_: ({"model":"mock","provider":"test"}, {},None))
+    stages=[]
+    def generate(status,connection,key,messages,stage,trace):
+        stages.append(stage)
+        if stage=="answer":
+            return json.dumps(dict(answer="文献研究了互连[S1]。测得五欧姆[S1]。",
+                                   question_type=kind,key_points=["测得五欧姆"]))
+        assert stage=="deferred_citations"
+        data=json.loads(messages[-1]["content"][0]["text"])
+        assert [(c["n"],c["text"]) for c in data["claims"]]==[(2,"测得五欧姆")]
+        return json.dumps(dict(links=[dict(n=2,id="S1",quote="resistance was five ohms")],
+                               needs=[dict(n=1,terms=["title"],gap="背景文献")]))
+    monkeypatch.setattr(native,"_completion",generate)
+    res=TestClient(server.app).post("/api/native/chat",json=dict(question=question))
+    assert res.status_code==200
+    data=res.json()
+    assert stages==["answer","deferred_citations"]
+    assert data["retrieval"]["added_pages"]==0 and data["retrieval"]["review_status"]=="auto"
+    assert data["answer"].count("[S1]")==2
+    assert {l["n"] for l in data["citation_links"] if l.get("page_reference")}=={1}
+
+
+def test_adaptive_focus_keeps_all_requested_facts_when_model_abbreviates():
+    from web.answer_depth import core_claims, unpack
+    from web.anchored_citations import parse_draft
+    body,claims,_=parse_draft("A组五欧姆[S1]。B组尚缺数据。", {"S1":{}})
+    assert core_claims(body,claims,["A组五欧姆","第二篇的完整结果"])==claims
+    raw=json.dumps(dict(answer="举例可选 250 °C。",question_type="general"))
+    assert unpack(raw,"为什么会在 250 °C 氧化？","",False)[1]=="general"
+    assert unpack(raw,"混合键合有多少种类型？","",False)[1]=="general"
+    assert unpack(raw,"实际剪切强度是多少？","",False)[1]=="value"

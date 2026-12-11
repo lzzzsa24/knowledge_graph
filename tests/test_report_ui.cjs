@@ -79,7 +79,7 @@ async function run(html, sources, css, summary) {
     check(a.hash.includes("arch=demo"), "Report link lost its workspace.");
     return a.hash.split("?")[0];
   });
-  check(JSON.stringify(routes) === JSON.stringify(["#/search", "#/ask", "#/ideas", "#/library"]), `Feature links changed: ${routes}`);
+  check(JSON.stringify(routes) === JSON.stringify(["#/search", "#/ask", "#/library"]), `Feature links changed: ${routes}`);
   check(page.querySelectorAll(".rp-bar").length === 5 && page.querySelectorAll(".rp-principles li").length === 4, "Growth or principles missing.");
   check(page.querySelectorAll(".rp-rag-step").length === 6 && [...page.querySelectorAll(".rp-title")].some((h) => h.textContent.includes("RAG")), "RAG pipeline missing.");
   const visibleText = page.innerText.replace(/\s+/g, " ").trim();

@@ -27,6 +27,7 @@
   const ROUTE_COLORS = ["var(--eval-route-1)", "var(--accent)", "var(--accent-2)", "var(--pending)"];
   const splitName = (s) => SPLITS[s] || s;
   const langName = (s) => LANGS[s] || s;
+  const shownName = window.KGRelease?.shownName || ((s) => s);
   const pageKey = (p) => `${p.doc_id}#${p.pdf_page}`;
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
   const seconds = (s) => (s == null ? "" : s >= 100 ? `${Math.round(s)} s` : `${Number(s).toFixed(1)} s`);
@@ -44,7 +45,7 @@
   }
 
   /* ---------- shared pieces ---------- */
-  const PAGE_TITLE = "问答对照";
+  const PAGE_TITLE = "评测与题库";
   // Keep the knowledge-base mode (arch, channel) when switching between the two views.
   function evalHref(extra = {}) {
     const current = new URLSearchParams(location.hash.split("?")[1] || "");
@@ -55,7 +56,8 @@
     return "#/evaluation" + (query ? "?" + query : "");
   }
   function viewTabs(current) {
-    const tab = (id, label, extra) => `<a href="${esc(evalHref(extra))}" data-eval-view="${id}" ${current === id ? 'aria-current="page"' : ""}>${label}</a>`;
+    if (window.KGRelease) return window.KGRelease.tabs(current, evalHref);
+    const tab = (id, label, extra) => `<a href="${esc(evalHref(extra))}" data-eval-view="${id}" ${current === id ? 'aria-current="page"' : ""}><b class="tab-label" data-text="${label}">${label}</b></a>`;
     return `<nav class="lib-tabs eval-tabs" aria-label="问答评测视图">${tab("runs", "批次对照", {})}${tab("catalog", "题库", { view: "catalog" })}</nav>`;
   }
 
@@ -135,10 +137,10 @@
   }
 
   /* ---------- question catalog (view=catalog) ---------- */
-  const CATALOG_ROUTES = { demo: ["自建 RAG", "var(--eval-route-1)"], native: ["RAG-Anything mix", "var(--accent)"] };
+  const CATALOG_ROUTES = { demo: ["自建检索", "var(--eval-route-1)"], native: ["RAG-Anything mix", "var(--accent)"] };
   const RUN_TITLES = { "architecture60-20261122": "架构对照 60 题", "architecture60-mix-repeat": "原生 mix 重跑",
     "architecture60-cross-retest": "跨文献取证复测", "hb216-20261201": "全量题库测试",
-    "professional-v1-20261201": "专业问答 v1", "professional-v1-20261201-page-retest": "放宽原页要求后的复测",
+    "professional-v1-20261201": "开放问答 v1", "professional-v1-20261201-page-retest": "放宽原页要求后的复测",
     "hb216-h005-graph-retest": "图谱来源选页复测" };
   const SCORE_OUTCOME = { 2: "complete", 1: "partial", 0: "failed" };
   const STATE_TONES = { "已评测": "accent", "已有实验记录": "accent", "复测中": "partial", "复测待评分": "warn" };
@@ -147,12 +149,14 @@
     const controller = new AbortController();
     const get = (url) => api(url, { signal: controller.signal });
     const { openEvidence, sourcesFold } = evidenceTools(icon, openDrawer);
+    const legacy = !!window.KGRelease && params.get("view") === "legacy";
     root.className = "page eval-page";
     root.innerHTML = `
       <div class="page-head eval-head">
         <div><h1>${PAGE_TITLE}</h1><p class="eval-sub" data-summary>正在打开题库…</p></div>
-        <div class="eval-head-tools">${viewTabs("catalog")}</div>
+        <div class="eval-head-tools">${viewTabs(legacy ? "history" : "catalog")}</div>
       </div>
+      ${legacy ? window.KGRelease.context("早期开发题与历史记录", "", evalHref) : ""}
       <section class="card eval-retest" data-retest hidden></section>
       <div class="toolbar eval-filters">
         <label class="input-icon grow">${icon("search")}<input class="input" type="search" data-search aria-label="搜索题库" placeholder="搜索题号、问题或技术主题" data-page-search><kbd>/</kbd></label>
@@ -191,7 +195,7 @@
       const p = new URLSearchParams(query || "");
       const set = (k, v) => (v ? p.set(k, v) : p.delete(k));
       p.delete("chat"); p.delete("run");
-      set("view", "catalog"); set("q", search.value.trim()); set("ability", ability.value); set("topic", topic.value);
+      set("view", window.KGRelease ? "legacy" : "catalog"); set("q", search.value.trim()); set("ability", ability.value); set("topic", topic.value);
       set("status", state.value); set("page", page ? String(page + 1) : ""); set("open", openId);
       const next = `#/${path || "evaluation"}?${p}`;
       if (location.hash !== next) history.replaceState(null, "", next);
@@ -439,11 +443,15 @@
   }
 
   function mount(root, { api, icon, openDrawer, params }) {
+    if (window.KGRelease && ["catalog","history"].includes(params.get("view")) && !params.has("run")) {
+      return window.KGRelease.panel(root, api, params, evalHref, { icon });
+    }
+    if (params.get("view") === "legacy") return questionCatalog(root, { api, icon, openDrawer }, params);
     if (params.get("view") === "catalog" && !params.get("run")) return questionCatalog(root, { api, icon, openDrawer }, params);
     const { openEvidence, sourcesFold } = evidenceTools(icon, openDrawer);
     const st = {
-      runs: [], run: null, summary: null, languages: [],
-      f: { q: params.get("q") || "", category: params.get("cat") || "", split: params.get("split") || "",
+      runs: [], run: null, summary: null, benchmarkScores: null, languages: [],
+      f: { compare: params.get("compare") || "", q: params.get("q") || "", category: params.get("cat") || "", split: params.get("split") || "",
            language: params.get("lang") || "", route: params.get("route") || "", outcome: params.get("outcome") || "" },
       offset: Math.max(0, (Number(params.get("page")) || 1) - 1) * PAGE_SIZE,
       open: params.get("open") || "", openTried: false, breakdown: params.get("split") ? "split" : "category",
@@ -465,14 +473,18 @@
         <div class="eval-head-tools">
           <label class="eval-run-pick" hidden><span>批次</span><select class="select" data-eval-run aria-label="评测批次"></select></label>${viewTabs("runs")}</div>
       </div>
-      <div data-eval-overview></div>
+      <div data-suites></div><div data-eval-overview></div>
       <section class="eval-list-section" data-eval-list hidden>
         <div class="toolbar eval-filters">
           <label class="input-icon grow">${icon("search")}<input class="input" type="search" data-eval-q placeholder="搜索题号或题干" data-page-search><kbd>/</kbd></label>
           <select class="select" data-eval-category aria-label="题型"></select>
+          <select class="select" data-eval-result aria-label="路线结果"></select>
+          <select class="select" data-compare hidden aria-label="按对比结果筛选"><option value="">全部对比</option>
+            <option value="demo">自建得分更高</option><option value="native">框架得分更高</option>
+            <option value="low">两路得分均 ≤ 50%</option><option value="unsupported">引用待复核</option>
+            <option value="disagree">评委分歧</option></select>
           <select class="select" data-eval-split aria-label="分集"></select>
           <select class="select" data-eval-language aria-label="语言" hidden></select>
-          <select class="select" data-eval-result aria-label="路线结果"></select>
         </div>
         <div class="eval-list-head" data-eval-cols>
           <span class="eval-list-count"><span class="count" data-eval-count aria-live="polite"></span><button type="button" class="eval-reset" data-eval-reset hidden>清除筛选</button></span>
@@ -497,7 +509,7 @@
       const p = new URLSearchParams(query || "");
       const set = (k, v) => (v ? p.set(k, v) : p.delete(k));
       p.delete("chat"); p.delete("view"); // left over from other pages / the catalog view
-      set("run", st.run); set("q", st.f.q); set("cat", st.f.category); set("split", st.f.split);
+      set("run", st.run); set("compare", st.f.compare); set("q", st.f.q); set("cat", st.f.category); set("split", st.f.split);
       set("lang", st.f.language); set("route", st.f.outcome ? st.f.route : ""); set("outcome", st.f.route ? st.f.outcome : "");
       set("page", st.offset ? String(st.offset / PAGE_SIZE + 1) : ""); set("open", st.open);
       const next = `#/${path || "evaluation"}?${p}`;
@@ -507,9 +519,9 @@
     /* ---------- runs ---------- */
     function renderRuns() {
       runSel.innerHTML = st.runs.map((run) =>
-        `<option value="${esc(run.info.id)}">${esc(run.info.label)} · ${esc(String(run.info.date).slice(5))}</option>`).join("");
+        `<option value="${esc(run.info.id)}">${esc(shownName(run.info.label))} · ${esc(String(run.info.date).slice(5))}</option>`).join("");
       runSel.value = st.run;
-      runPick.hidden = st.runs.length < 2;
+      runPick.hidden = !!window.KGRelease || st.runs.length < 2;
       runSel.onchange = () => selectRun(runSel.value, true);
     }
 
@@ -517,17 +529,30 @@
       st.run = runId;
       runSel.value = runId;
       if (reset) {
-        Object.assign(st.f, { q: "", category: "", split: "", language: "", route: "", outcome: "" });
+        Object.assign(st.f, { compare:"", q: "", category: "", split: "", language: "", route: "", outcome: "" });
         st.offset = 0; st.open = ""; st.breakdown = "category";
       }
       st.details.clear();
+      st.benchmarkScores = null;
       const version = ++st.version;
       overview.innerHTML = '<div class="card loading">正在读取批次概览…</div>';
       listSection.hidden = true;
       try {
         const [summary, sample] = await Promise.all([get(base()), get(`${base()}/questions?limit=100`)]);
+        const points = ["hybrid-bonding-standard","hb-professional-v1"].includes(summary.info.suite_id)
+          ? await get(`/static/evaluation/${encodeURIComponent(runId)}-scores.json`).catch(() => null)
+          : null;
         if (version !== st.version) return;
         st.summary = summary;
+        st.benchmarkScores = points?.run_id === runId ? points : null;
+        if (!st.benchmarkScores?.by_question) st.f.compare="";
+        if (window.KGRelease) {
+          const release = window.KGRelease, current = Object.values(release.suiteRuns(st.runs)).some((r) => r?.info.id === runId);
+          const info = summary.info;
+          $("[data-suites]", root).innerHTML = current ? release.menus(st.runs, runId, evalHref)
+            : release.context(shownName(info.label), [info.date, `${num(summary.question_count)} 题`].filter(Boolean).join(" · "), evalHref);
+          $(".eval-tabs", root).outerHTML = viewTabs(current ? "runs" : "history");
+        }
         st.languages = [...new Set(sample.items.map((q) => q.language))];
         if (st.f.route && !summary.info.routes.some((r) => r.id === st.f.route)) { st.f.route = ""; st.f.outcome = ""; }
         renderOverview();
@@ -543,22 +568,42 @@
     /* ---------- overview ---------- */
     const technical = () => st.summary.info.scoring === "technical";
     const successes = (t) => technical() ? t.complete : t.strict_pass;
-    const denominator = (t) => technical() ? t.content_graded : t.strict_graded;
+    const denominator = (t) => st.benchmarkScores?.professional ? t.scheduled : technical() ? t.content_graded : t.strict_graded;
+    function resultLabel(outcome) {
+      if (!st.benchmarkScores?.by_question) return "";
+      if (outcome === "ungraded") return "双评待判";
+      if (outcome === "failed") return st.benchmarkScores.professional ? "未答对" : "零分";
+      return "";
+    }
+    function resultStatus(outcome, short=false) {
+      const label=resultLabel(outcome);
+      return label ? `<span class="eval-status ${OUTCOMES[outcome][2]}">${label}</span>` : status(outcome,short);
+    }
 
     function scoreBlock(route, t) {
-      const passed = successes(t), total = denominator(t);
+      const scores = st.benchmarkScores?.routes[route.id];
+      const passed = scores ? scores.score : successes(t), total = scores ? scores.max_score : denominator(t);
       const p = total ? Number((100 * passed / total).toFixed(1)) : null;
       // Outcome counts first, then run-health facts on a quieter second line.
-      const counts = [["ok", "完整", t.complete], ["partial", "部分", t.partial], ["bad", "失败", t.failed]];
-      const notes = [t.median_seconds != null ? `耗时中位数 ${seconds(t.median_seconds)}` : "",
+      const pro = st.benchmarkScores?.professional?.[route.id];
+      const counts = [["ok", scores ? "满分" : "答全", t.complete], ["partial", "部分", t.partial], ["bad", scores ? "零分" : "未答对", t.failed]];
+      if (pro?.unresolved) counts.push(["partial","待判",pro.unresolved]);
+      const timing=st.benchmarkScores?.timing?.[route.id];
+      const notes = [timing ? `平均 ${seconds(timing.visible)} 看到正文 · 含核验 ${seconds(timing.elapsed)} / 轮` :
+        t.median_seconds != null ? `耗时中位数 ${seconds(t.median_seconds)}` : "",
+        timing?.tokens ? `平均 ${num(timing.tokens)} Token / 轮（含缓存）` : timing?.incomplete ? `${timing.incomplete} 轮用量回执不全` : "",
+        timing?.targets ? `跨研究证据齐全 ${timing.covered}/${timing.targets} 题 · 双评均指出事实错误 ${timing.wrong} 题` : "",
         t.answered < t.scheduled ? `有正文 ${num(t.answered)}/${num(t.scheduled)} 题` : "",
         t.no_answer ? `${num(t.no_answer)} 题有轮次未生成正文` : "",
-        t.content_graded < t.answered ? `待评分 ${num(t.answered - t.content_graded)}` : "",
+        pro ? `双评意见有分歧或待判 ${num(pro.disagreement)} 题` : t.content_graded < t.answered ? `待评分 ${num(t.answered - t.content_graded)}` : "",
         t.error ? `首次出错 ${num(t.error)} 题` : "", t.pending ? `待运行 ${num(t.pending)}` : "",
-        t.retry_turns ? `${num(t.retry_turns)} 轮复跑后，答全 ${num(t.complete_after_retry)}/${num(t.scheduled)} 题` : ""].filter(Boolean);
+        t.retry_turns ? `${num(t.retry_turns)} 轮复跑后，答全 ${num(t.complete_after_retry)}/${num(t.scheduled)} 题` : "",
+        scores ? `双评覆盖 ${num(scores.graded)}/${num(scores.planned)} 题 · 分项分歧 ${num(scores.disagreements)} 处` : "",
+        scores && Object.keys(scores.citations).length ? `跨来源引用 ${Object.entries(scores.citations).map(([label, n]) => `${label} ${num(n)}`).join("，")}` : ""
+      ].filter(Boolean);
       return `<div class="eval-score" style="--c:${routeColor(route.id)}">
         <div class="eval-score-label"><i class="eval-dot"></i>${esc(route.label)}</div>
-        <div class="eval-score-num"><b>${total ? num(passed) : "—"}</b><span>/ ${total ? num(total) : "—"} 题${technical() ? "技术答全" : "严格通过"}</span>${p != null ? `<em>${p}%</em>` : ""}</div>
+        <div class="eval-score-num"><b>${total ? num(passed) : "—"}</b><span>/ ${total ? num(total) : "—"} ${scores ? "分 · 双评均值" : technical() ? "题技术答全" : "题严格通过"}</span>${p != null ? `<em>${p}%</em>` : ""}</div>
         <div class="eval-meter"><i style="width:${p ?? 0}%"></i></div>
         <p class="eval-score-counts">${counts.map(([tone, label, n]) => `<span class="eval-count ${tone}">${label}<b>${num(n || 0)}</b></span>`).join("")}</p>
         ${notes.length ? `<p class="eval-score-notes">${notes.map(esc).join(" · ")}</p>` : ""}
@@ -566,7 +611,18 @@
     }
 
     function pairedBlock(p) {
-      if (!p || !p.comparable) return "";
+      const scores = st.benchmarkScores?.paired;
+      if (scores?.total) {
+        const routes = st.summary.info.routes;
+        const segs = [...routes.map((r) => [r.id, scores[r.id] || 0, `${r.label} 分数较高`, routeColor(r.id)]),
+          ["equal", scores.equal || 0, "同分", "var(--surface-3)"]];
+        return `<div class="eval-paired">
+          <div class="eval-paired-head">同题得分对比<small>${num(scores.total)} 题两路均有双评</small></div>
+          <div class="eval-stack" role="img" aria-label="${esc(segs.map(([, n, l]) => `${l} ${n}`).join("，"))}">${segs.map(([, n, , c]) => n ? `<i style="flex:${n};background:${c}"></i>` : "").join("")}</div>
+          <ul class="eval-legend">${segs.map(([k, n, l, c]) => `<li data-pair="${k}"><i style="background:${c}"></i>${esc(l)}<b>${num(n)}</b></li>`).join("")}</ul>
+        </div>`;
+      }
+      if (st.benchmarkScores || !p || !p.comparable) return "";
       const only = (id) => { const l = routeLabel(id); return /^[ -~]/.test(l) ? `仅 ${l}` : `仅${l}`; };
       const segs = [["both", p.both_pass, technical() ? "都答全" : "都通过", "var(--ok)"],
         ["left", p.left_only, only(p.left_route), routeColor(p.left_route)],
@@ -584,17 +640,29 @@
       const multipleSplits = Object.keys(s.by_split).length > 1;
       if (!multipleSplits) st.breakdown = "category";
       const model = [...new Set(routes.map((r) => [r.model, r.effort].filter(Boolean).join(" · ")))].join("；");
-      const parts = [`${num(s.question_count)} 题`, s.turn_count > s.question_count ? `每条路线 ${num(s.turn_count)} 轮` : "", `语料 ${num(info.corpus_documents)} 篇 / ${num(info.corpus_pages)} 页`,
-        info.native_generation != null ? `索引第 ${info.native_generation} 版` : "", model].filter(Boolean);
+      const judges = st.benchmarkScores;
+      const comparison = judges?.retest_comparison;
+      const cross = judges?.study_evidence_comparison;
+      const leadText = (gap) => gap === 0 ? "两套系统同分" :
+        `${gap > 0 ? "RAG-Anything" : "自建检索"} 领先 ${num(Math.abs(gap))} 分`;
+      const parts = [window.KGRelease ? shownName(info.label) : "", window.KGRelease && info.label.includes(`${s.question_count} 题`) ? "" : `${num(s.question_count)} 题`, s.turn_count > s.question_count ? `每条路线 ${num(s.turn_count)} 轮` : "", `语料 ${num(info.corpus_documents)} 篇 / ${num(info.corpus_pages)} 页`,
+        info.native_generation != null ? `索引第 ${info.native_generation} 版` : "", model,
+        judges ? `自动评分 ${Object.values(judges.models).join("、")} · ${judges.grade_effort}` : "", judges?.by_question ? "本库检索 · 框架先答后核验" : judges?.retrieval_scope].filter(Boolean);
       sub.innerHTML = parts.map((x) => `<span>${esc(x)}</span>`).join("");
-      sub.title = `题集 ${info.suite_id} · ${info.suite_version}（${info.subset}）· 语料指纹 ${info.corpus_sha256.slice(0, 12)}`;
+      sub.title = `题集 ${info.suite_id} · ${info.suite_version}（${shownName(info.subset)}）· 语料指纹 ${info.corpus_sha256.slice(0, 12)}`;
       overview.innerHTML = `
         <div class="card eval-summary">
+          ${judges?.by_question ? `<p class="eval-score-notes">${judges.professional ?
+              "按全套题数计算答全率。两位评委都认可每轮必答要点，才计为答全。待判单列，引用支撑另计。" :
+              "每题四项技术判据，共 4 分，取两位评委均值。跨来源题的引用支撑单列，不扣技术分。"} 时间来自批量并发测试，含资源等待。</p>` : ""}
           <div class="eval-scores" style="--n:${routes.length}">${routes.map((r) => scoreBlock(r, s.totals[r.id])).join("")}</div>
+          ${comparison ? `<p class="eval-score-notes">按全卷 ${num(comparison.full_points)} 分计，复测前${leadText(comparison.previous_native_lead)}，复测后${leadText(comparison.native_lead)}。自建系统此前被拦的 ${num(comparison.questions)} 题在旧总分中计 0 分。</p>` : ""}
+          ${cross ? `<div class="eval-score-notes"><b>跨来源 64 题 · 满分 256</b>
+            ${routes.map(r => { const v = cross[r.id]; return `<p>${esc(r.label)}　原答原评 ${num(v.original.score)} 分，原答复评 ${num(v.regraded.score)} 分，新答复测 ${num(v.retested.score)} 分。</p>`; }).join("")}</div>` : ""}
           ${pairedBlock(s.paired)}
         </div>
         <div class="card eval-breakdown">
-          <div class="eval-breakdown-head"><h2>${technical() ? "分项技术答全" : "分项严格通过"}<small>点击一行筛选题目</small></h2>
+          <div class="eval-breakdown-head"><h2>${st.benchmarkScores?.by_category ? "各类技术得分" : technical() ? "分项技术答全" : "分项严格通过"}<small>点击一行筛选题目</small></h2>
             ${multipleSplits ? '<div class="segmented" role="group" aria-label="分项维度"><button type="button" data-breakdown="category">题型</button><button type="button" data-breakdown="split">分集</button></div>' : ""}
           </div>
           <div class="eval-rows" data-eval-rows></div>
@@ -610,7 +678,8 @@
 
     function renderBreakdown() {
       const s = st.summary, routes = s.info.routes, key = st.breakdown, two = routes.length === 2;
-      const groups = key === "split" ? s.by_split : s.by_category, nameOf = key === "split" ? splitName : (v) => v;
+      const groups = key === "split" ? s.by_split : s.by_category, nameOf = key === "split" ? splitName : shownName;
+      const scoreGroups = key === "category" ? st.benchmarkScores?.by_category : null;
       overview.querySelectorAll("[data-breakdown]").forEach((b) => {
         b.classList.toggle("on", b.dataset.breakdown === key);
         b.setAttribute("aria-pressed", String(b.dataset.breakdown === key));
@@ -618,19 +687,24 @@
       const box = $("[data-eval-rows]", overview);
       box.style.setProperty("--n", routes.length);
       box.classList.toggle("two", two);
-      const head = `<div class="eval-row eval-row-head"><span></span>${routes.map((r) => `<span style="--c:${routeColor(r.id)}"><i class="eval-dot"></i>${esc(r.label)}</span>`).join("")}${two ? `<span class="eval-diff" title="${esc(routes[1].label)} 比 ${esc(routes[0].label)} 多通过的题数">差值</span>` : ""}</div>`;
+      const head = `<div class="eval-row eval-row-head"><span></span>${routes.map((r) => `<span style="--c:${routeColor(r.id)}"><i class="eval-dot"></i>${esc(r.label)}</span>`).join("")}${two ? `<span class="eval-diff" title="${esc(routes[1].label)} 减去 ${esc(routes[0].label)}">差值</span>` : ""}</div>`;
       box.innerHTML = head + Object.entries(groups).map(([value, byRoute]) => {
         const cells = routes.map((r) => {
           const t = byRoute[r.id];
           if (!t) return '<span class="eval-cell">—</span>';
-          const n = denominator(t), score = successes(t);
+          const points = scoreGroups?.[value]?.[r.id];
+          const n = points ? points.max_score : denominator(t), score = points ? points.score : successes(t);
           return `<span class="eval-cell" style="--c:${routeColor(r.id)}"><span class="eval-bar"><i style="width:${pct(score, n) ?? 0}%"></i></span><b>${n ? num(score) : "—"}<small>/${num(n)}</small></b></span>`;
         }).join("");
         let diff = "";
         if (two) {
           const [a, b] = routes.map((r) => byRoute[r.id]);
-          const d = a && b && denominator(a) && denominator(b) ? successes(b) - successes(a) : null;
-          diff = `<span class="eval-diff ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d == null ? "—" : d > 0 ? `+${d}` : d}</span>`;
+          const paired = st.benchmarkScores?.paired_by_category?.[value];
+          const d = scoreGroups
+            ? paired?.delta ?? null
+            : a && b && denominator(a) && denominator(b) ? successes(b) - successes(a) : null;
+          const tip = paired ? ` title="基于 ${num(paired.count)} 道两路均已双评的题"` : "";
+          diff = `<span class="eval-diff ${d > 0 ? "up" : d < 0 ? "down" : ""}"${tip}>${d == null ? "—" : d > 0 ? `+${num(d)}` : num(d)}</span>`;
         }
         const total = Math.max(...routes.map((r) => byRoute[r.id]?.scheduled || 0));
         return `<button type="button" class="eval-row" data-group="${key}" data-value="${esc(value)}" aria-pressed="${st.f[key] === value}">
@@ -656,9 +730,12 @@
         no_answer: t.no_answer > 0, ungraded: uncertain || t.content_graded < t.answered, error: t.error > 0, pending: t.pending > 0 }[outcome];
     }
     function renderFilters() {
+      const compare=$("[data-compare]",root);
+      compare.hidden=!st.benchmarkScores?.by_question;
+      compare.value=st.f.compare;
       const s = st.summary, routes = s.info.routes;
       qInput.value = st.f.q;
-      options(catSel, "全部题型", Object.keys(s.by_category), (v) => v, st.f.category);
+      options(catSel, "全部题型", Object.keys(s.by_category), shownName, st.f.category);
       options(splitSel, "全部分集", Object.keys(s.by_split), splitName, st.f.split);
       splitSel.hidden = splitSel.options.length < 3 && !st.f.split;
       const langs = [...new Set([...st.languages, st.f.language].filter(Boolean))];
@@ -669,7 +746,8 @@
         .filter((o) => possible(o, s.totals[r.id]) || `${r.id}:${o}` === current).map((o) => `${r.id}:${o}`));
       options(resultSel, "全部结果", values, (v) => {
         const [r, o] = v.split(":");
-        return routes.length > 1 ? `${routeLabel(r)} · ${OUTCOMES[o][0]}` : OUTCOMES[o][0];
+        const label=resultLabel(o)||OUTCOMES[o][0];
+        return routes.length > 1 ? `${routeLabel(r)} · ${label}` : label;
       }, current);
       resetBtn.hidden = !Object.values(st.f).some(Boolean);
     }
@@ -679,6 +757,7 @@
       typing = setTimeout(() => { st.f.q = qInput.value.trim(); st.offset = 0; resetBtn.hidden = !Object.values(st.f).some(Boolean); loadQuestions(); }, 250);
     };
     const refilter = () => { st.offset = 0; renderFilters(); renderBreakdown(); loadQuestions(); };
+    $("[data-compare]",root).onchange=e=>{st.f.compare=e.target.value;refilter();};
     for (const [select, key] of [[catSel, "category"], [splitSel, "split"], [langSel, "language"]]) {
       select.onchange = () => { st.f[key] = select.value; if (key === "split" && select.value) st.breakdown = "split"; refilter(); };
     }
@@ -699,7 +778,28 @@
       questionsBox.setAttribute("aria-busy", "true");
       syncUrl();
       try {
-        const page = await get(`${base()}/questions?${p}`);
+        const filter=st.f.compare;
+        if (filter) {p.set("offset","0");p.set("limit","100");}
+        let page = await get(`${base()}/questions?${p}`);
+        if (filter && version===st.listVersion) {
+          const rows=page.items.slice();
+          while (rows.length<page.total) {
+            p.set("offset",String(rows.length));
+            const more=await get(`${base()}/questions?${p}`);
+            if (!more.items.length || version!==st.listVersion) return;
+            rows.push(...more.items);
+          }
+          const subset=rows.filter(q=>{
+            const pair=st.benchmarkScores.by_question[q.id];
+            if (!pair) return false;
+            const {demo,native}=pair;
+            if (["unsupported","disagree"].includes(filter)) return demo[filter]||native[filter];
+            if (demo.score==null||native.score==null) return false;
+            if (filter==="low") return Math.max(demo.score,native.score)<=demo.maximum/2;
+            return filter==="demo" ? demo.score>native.score : native.score>demo.score;
+          });
+          page={items:subset.slice(st.offset,st.offset+PAGE_SIZE),offset:st.offset,total:subset.length};
+        }
         if (version !== st.listVersion) return;
         if (!page.items.length && page.total && st.offset) { st.offset = 0; return loadQuestions(); }
         if (st.open && !st.openTried && !page.items.some((q) => q.id === st.open)) {
@@ -726,12 +826,12 @@
       questionsBox.innerHTML = page.items.length ? "" : `<div class="empty">${icon("inbox")}没有符合筛选的题目</div>`;
       questionsBox.style.setProperty("--n", routes.length);
       for (const q of page.items) {
-        const tags = [q.category, splitName(q.split), st.languages.length > 1 ? langName(q.language) : "", ...q.tags].filter(Boolean);
+        const tags = [shownName(q.category), ["release","standard"].includes(q.split) ? "" : splitName(q.split), st.languages.length > 1 ? langName(q.language) : "", ...q.tags].filter(Boolean);
         const el = h(`<article class="eval-q" data-question="${esc(q.id)}">
           <button type="button" class="eval-q-head" aria-expanded="false">
             <span class="eval-q-id mono">${esc(q.id)}</span>
             <span class="eval-q-main"><span class="eval-q-prompt"></span><span class="eval-q-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</span></span>
-            <span class="eval-q-sts">${routes.map((r) => `<span class="eval-q-st"><span class="eval-q-route">${esc(r.label)}</span>${q.answers[r.id] ? status(q.answers[r.id].outcome, true) : "—"}</span>`).join("")}</span>
+            <span class="eval-q-sts">${routes.map((r) => `<span class="eval-q-st"><span class="eval-q-route">${esc(r.label)}</span>${q.answers[r.id] ? resultStatus(q.answers[r.id].outcome, true) : "—"}</span>`).join("")}</span>
             <svg class="eval-q-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="eval-q-body" hidden></div>
@@ -781,7 +881,7 @@
         a.elapsed_seconds != null ? seconds(a.elapsed_seconds) : ""].filter(Boolean);
       const col = h(`<section class="eval-answer" style="--c:${routeColor(route.id)}">
         <header class="eval-answer-head"><span class="eval-answer-route"><i class="eval-dot"></i>${esc(route.label)}</span>
-          <span class="eval-answer-result">${status(a.outcome)}${meta.length ? `<small>${esc(meta.join(" · "))}</small>` : ""}</span></header>
+          <span class="eval-answer-result">${resultStatus(a.outcome)}${meta.length ? `<small>${esc(meta.join(" · "))}</small>` : ""}</span></header>
         <div class="eval-answer-text"></div>
         <div class="eval-answer-foot"></div>
       </section>`);
@@ -909,10 +1009,10 @@
           for (const [r, x, err] of results) {
             if (err?.name === "AbortError") return;
             const sec = h('<section class="eval-other-run"><h4></h4></section>');
-            $("h4", sec).textContent = `${r.info.label} · ${r.info.date}`;
+            $("h4", sec).textContent = `${shownName(r.info.label)} · ${r.info.date}`;
             if (x) {
               if (x.prompt !== d.prompt) sec.append(h('<p class="notice">该批次的题干与当前批次不同，可能是另一题目版本。</p>'));
-              sec.append(answersGrid(x, refKeys, r.info, r.info.label));
+              sec.append(answersGrid(x, refKeys, r.info, shownName(r.info.label)));
             } else {
               sec.append(h(`<p class="eval-fine">${err?.status === 404 ? "该批次未收录本题。" : esc(err?.message || "读取失败")}</p>`));
             }

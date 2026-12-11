@@ -16,7 +16,7 @@ from pathlib import Path
 import psutil
 import pymupdf
 
-from kg_pilot import native_library
+from kg_pilot import native_library, native_query_cache
 from kg_pilot import decoration_filter
 from kg_pilot import qa
 from kg_pilot import numbered_objects
@@ -521,7 +521,7 @@ def _retrieved_crop(pilot, doc, page, sha, digest, with_images):
 
 
 def _page_supplement(question, system, locators, papers, documents, pilot, with_images, targets=(), comparisons=(),
-                     native_sources=None, scoped_doc=None):
+                     native_sources=None, scoped_doc=None, fill_scoped_pages=True):
     import tiktoken
     from kg_pilot.bilingual_retrieval import plan_query
 
@@ -571,7 +571,7 @@ def _page_supplement(question, system, locators, papers, documents, pilot, with_
                 graph_targets.append(crop)
                 known_crops.add(digest)
     supplemental_pages = set()
-    if scoped_doc and native_sources and hits:
+    if fill_scoped_pages and scoped_doc and native_sources and hits:
         # When native hits already cover at least half of a named paper, give
         # its first missing pages a small share of the existing context budget.
         covered = {n for hit in hits for n in range(hit["page"], hit["page_end"] + 1)}
@@ -723,8 +723,7 @@ def verified_answer(content, sources, question, status, connection, key, trace=N
         if isinstance(raw, dict) and isinstance(raw.get("answer"), str):
             raw["answer"] = numbered_objects.link_named_objects(raw["answer"], sources)
             content = json.dumps(raw, ensure_ascii=False)
-    validated = validate_answer(content, sources, allow_unknown_citations=True, require_citations=False,
-                                include_title=suggest_title)
+    validated = validate_answer(content, sources, allow_unknown_citations=True, include_title=suggest_title)
     answer = validated["answer"] = MANUAL_PAGE.sub(lambda m: m[0] + "【页码未经核验】", validated["answer"])
     body = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip().lstrip("\ufeff").strip(), flags=re.I))
     used = dict.fromkeys(re.findall(r"\[(S\d+)\]", answer))
@@ -843,9 +842,57 @@ def _claim_markers(body, claims, links, issues, pages):
     return text, list(pending.values()), unresolved, list(reversed(unlinked))
 
 
+def _audit_body(pilot, question, content, all_claims, invalid, by_id, evidence, documents, papers,
+               response, status, connection, key, trace=None, *, focus=None, with_images=True):
+    from web import answer_depth, citation_review
+    claims = focus if focus is not None else all_claims
+    audit = citation_review.review(pilot, question, content, claims, by_id, evidence, documents, papers,
+        lambda msgs, stage: _completion(status, connection, key, msgs, stage, trace),
+        core_only=focus is not None, with_images=with_images)
+    links, rejected = audit["links"], audit["rejected"]
+    sources = list(by_id.values())
+    response["retrieval"]["pages"] = len({(p["doc_id"],p["pdf_page"]) for p in sources})
+    response["retrieval"]["added_pages"] = audit["added"]
+    response["warnings"].extend(audit["warnings"])
+    quotes, cells = {}, {}
+    for link in links:
+        sid = link["id"]
+        if link.get("quote"):
+            quotes.setdefault(sid, []).append(link["quote"])
+        if link.get("cell"):
+            cells.setdefault(sid, []).append(link["cell"])
+    display, pending, unresolved, unlinked = _claim_markers(content, claims, [l for l in links if not l.get("supplement")], invalid + rejected, by_id)
+    formatted = json.dumps(dict(answer=display, quotes=quotes, cells=cells), ensure_ascii=False)
+    regions = {l["id"] for l in links if l.get("region", {}).get("kind") == "page"}
+    verified = verified_answer(formatted, sources, question, status, connection, key, trace,
+                               bind_names=False, region_sources=regions,
+                               supplemental_sources={l["id"] for l in links if l.get("supplement")})
+    guidance = [{"text":content[all_claims[t["n"]-1]["start"]:all_claims[t["n"]-1]["end"]], **t} for t in audit["advice"]]
+    # Original page references outside the focused audit stay clickable.
+    focused = {c["n"] for c in claims}
+    outside = [c for c in all_claims if c["n"] not in focused and c["hints"]]
+    if outside:
+        outside_links = [dict(n=c["n"],id=sid,start=c["start"],end=c["end"],page_reference=True)
+                         for c in outside for sid in c["hints"]]
+        full_display, pending, unresolved, unlinked = _claim_markers(content, all_claims,
+            [l for l in links if not l.get("supplement")] + outside_links, invalid+rejected, by_id)
+        verified["answer"] = full_display
+        existing = {r["id"] for r in verified["sources"]}
+        verified["sources"].extend(dict(answer_depth.locator(by_id[sid]), page_reference=True)
+            for sid in dict.fromkeys(l["id"] for l in outside_links) if sid not in existing)
+        links = links + outside_links
+    verified.update(original_answer=content, citation_links=links, citation_candidates=pending,
+                    unlinked_passages=unlinked, engineering_advice=guidance)
+    if unresolved:
+        response["warnings"].append(f"有 {unresolved} 处陈述的候选引用未通过原页核对。")
+    elif invalid or rejected:
+        response["warnings"].append("已略去未匹配的候选引用。")
+    return {**response, **verified}
+
+
 def answer(pilot, question, history, *, channel="subscription", allowed_docs=None, index_pilot=None, trace=None,
-           model=None, suggest_title=False, on_body=None):
-    from web import anchored_citations, citation_review
+           model=None, suggest_title=False, suggest_questions=False, on_body=None):
+    from web import anchored_citations, answer_depth, citation_review
     from kg_pilot.native_query import QUERY_ENGINE, reader
     from lightrag.prompt import PROMPTS
 
@@ -859,11 +906,14 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
     documents = {doc: row for doc, row in manifest["documents"].items()
                  if (allowed is None or doc in allowed) and (allowed_docs is None or doc in allowed_docs)}
     papers = {r["doc_id"]: r for r in read_json(pilot / "catalog/papers.json")}
+    if on_body:
+        documents = anchored_citations.expansion_scope(question,documents)
     query = qa.follow_up_query(question, history, connection, key, status["model"]) if documents else question
     if trace is not None:
         trace["retrieval_query"] = query
     comparisons = []
-    if cross_paper.comparison_candidate(query, (), len(documents)):
+    compare = cross_paper.comparison_candidate(query, (), len(documents))
+    if compare:
         messages = [{"role": "system", "content": cross_paper.PLAN_INSTRUCTION}, {"role": "user", "content": query}]
         facets = cross_paper.subjects(_completion(status, connection, key, messages, "comparison_plan", trace))
         if facets:
@@ -872,7 +922,7 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
                 trace["comparison_subjects"] = comparisons
     targets = numbered_targets(pilot, query, papers, documents)
     scoped_doc = None
-    if not comparisons and allowed is None and not re.search(r"跨文献|其他研究|其他论文|other (?:papers|studies)", question, re.I):
+    if not comparisons and not cross_paper._MULTI.search(query) and allowed is None and not re.search(r"跨文献|其他研究|其他论文|other (?:papers|studies)", question, re.I):
         from kg_pilot.bilingual_retrieval import plan_query
         plan = plan_query(question, {d:papers[d] for d in documents if d in papers})
         if len(plan.title_docs) == 1:
@@ -893,7 +943,17 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
             if system:
                 pages, supplement, attachments, hits = _page_supplement(
                     query, system, locators, papers, documents, pilot, channel == "subscription", targets, comparisons,
-                    native_sources=native_sources, scoped_doc=scoped_doc)
+                    native_sources=native_sources, scoped_doc=scoped_doc, fill_scoped_pages=not on_body)
+                if compare and len(documents)>=2:
+                    from web import study_evidence
+                    more, detail, checked = study_evidence.supplement(pilot,query,pages,papers,documents,
+                        lambda messages:_completion(status,connection,key,messages,"study_evidence",trace))
+                    response["retrieval"]["study_evidence"] = checked
+                    if detail:
+                        supplement += "\n" + detail
+                        pages.extend(more)
+                        hits.extend(dict(doc_id=p["doc_id"],page=p["pdf_page"],page_end=p["pdf_page"],
+                                         chunk_id="study-evidence") for p in more)
                 sources[:] = pages
                 response["retrieval"]["pages"] = len({(p["doc_id"],p["pdf_page"]) for p in pages})
                 if trace is not None:
@@ -913,8 +973,19 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
                              if attachments else prompt})
             if on_body and system:
                 messages = anchored_citations.body_messages(messages, previous)
+                messages[0]["content"] = answer_depth.FORMAT + "\n" + messages[0]["content"].replace("只写正文和这些编号","answer 字段只写正文和这些编号")
                 evidence_for_links = messages[-1]["content"]
-            return _completion(status, connection, key, messages, "answer" if system else "keywords", trace)
+            if suggest_questions and system:
+                messages[0]["content"] += qa.SUGGESTED_QUESTIONS_INSTRUCTION
+            if not system:
+                provider = [connection.get("provider_id"), connection.get("base_url"), status["model"],
+                            connection.get("effort", status.get("effort"))]
+                result, hit = native_query_cache.keywords(pilot, provider, messages,
+                    lambda: _completion(status, connection, key, messages, "keywords", trace))
+                if trace is not None:
+                    trace["keyword_cache_hit"] = hit
+                return result
+            return _completion(status, connection, key, messages, "answer", trace)
         except Exception as exc:
             failure.append(exc)
             raise
@@ -932,45 +1003,40 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
                            framework_context=False)
     if not isinstance(content, str) or not content.strip():
         raise QAError("框架原生查询未返回答案，请检查索引与生成服务。")
+    if suggest_questions:
+        response["suggested_questions"] = qa.suggested_questions(content, question, history)
     if on_body:
         by_id = {p["id"]: p for p in sources}
-        content, claims, invalid = anchored_citations.parse_draft(content, by_id)
-        response["retrieval"]["citation_mode"] = "claim_hints"
-        preview = {**response, "answer": content, "answerability": "unassessed", "citation_issues": []}
-        on_body(preview)
+        draft, kind, key_points, title = answer_depth.unpack(content, question, query, bool(comparisons))
+        content, claims, invalid = anchored_citations.parse_draft(draft, by_id)
+        response["retrieval"].update(citation_mode="page_references",question_type=kind,
+                                     review_status="basic" if kind=="general" else "checking")
+        if suggest_title and isinstance(title,str) and title.strip():
+            response["title"]=title.strip()[:64]
+        for sid,(image_kind,_) in citation_review.source_images(evidence_for_links,by_id).items():
+            by_id[sid]["image_kind"] = image_kind
+        context = dict(draft=draft,pages=[answer_depth.locator(p) for p in sources])
+        scope = anchored_citations.expansion_scope(question,documents)
+        if set(scope)!=set(manifest["documents"]):
+            context["scope"] = list(scope)
+        preview = {**response, **answer_depth.page_answer(content,claims,by_id), "review_context":context}
+        if invalid:
+            preview["warnings"]=["已略去未对应本轮原页的来源编号。"]
+        if not sources:
+            preview["warnings"]=["本轮正文尚无可回查的 PDF 原页。"]
+        on_body({**preview,"retrieval":dict(preview["retrieval"])})
+        if kind=="general":
+            return preview
+        response={**response, "retrieval":dict(response["retrieval"]), "review_context":context}
         try:
-            audit = citation_review.review(pilot, question, content, claims, by_id, evidence_for_links,
-                anchored_citations.expansion_scope(question, documents), papers,
-                lambda msgs, stage: _completion(status, connection, key, msgs, stage, trace))
-            links, rejected = audit["links"], audit["rejected"]
-            sources[:] = by_id.values()
-            response["retrieval"]["pages"] = len({(p["doc_id"],p["pdf_page"]) for p in sources})
-            response["retrieval"]["added_pages"] = audit["added"]
-            response["warnings"].extend(audit["warnings"])
-            quotes, cells = {}, {}
-            for link in links:
-                sid = link["id"]
-                if link.get("quote"):
-                    quotes.setdefault(sid, []).append(link["quote"])
-                if link.get("cell"):
-                    cells.setdefault(sid, []).append(link["cell"])
-            display, pending, unresolved, unlinked = _claim_markers(content, claims, [l for l in links if not l.get("supplement")], invalid + rejected, by_id)
-            formatted = json.dumps(dict(answer=display, quotes=quotes, cells=cells), ensure_ascii=False)
-            regions = {l["id"] for l in links if l.get("region", {}).get("kind") == "page"}
-            verified = verified_answer(formatted, sources, question, status, connection, key, trace,
-                                       bind_names=False, region_sources=regions,
-                                       supplemental_sources={l["id"] for l in links if l.get("supplement")})
-            guidance = [{"text":content[claims[t["n"]-1]["start"]:claims[t["n"]-1]["end"]], **t} for t in audit["advice"]]
-            verified.update(original_answer=content, citation_links=links, citation_candidates=pending,
-                            unlinked_passages=unlinked, engineering_advice=guidance)
-            if unresolved:
-                response["warnings"].append(f"有 {unresolved} 处陈述的候选引用未通过原页核对。")
-            elif invalid or rejected:
-                response["warnings"].append("已略去未匹配的候选引用。")
+            verified = _audit_body(pilot, question, content, claims, invalid, by_id, evidence_for_links, scope,
+                papers,response,status,connection,key,trace,focus=answer_depth.core_claims(content,claims,key_points),
+                with_images=channel=="subscription")
+            response["retrieval"]["review_status"]="auto"
+            verified["review_context"]={**context, "pages":[answer_depth.locator(p) for p in by_id.values()]}
         except Exception:
-            display, pending, _, unlinked = _claim_markers(content, claims, [], invalid, by_id)
-            return {**preview, "original_answer": content, "answer": display, "citation_candidates": pending, "unlinked_passages": unlinked,
-                    "warnings": ["引用核验未完成，正文已保留。"]}
+            return {**preview, "retrieval":{**preview["retrieval"],"review_status":"incomplete"},
+                    "warnings":["自动核验未完成，可查看已定位的原页或再次深度核验。"]}
     else:
         verified = verified_answer(content, sources, question, status, connection, key, trace, suggest_title=suggest_title)
     basis = response["retrieval"].get("answer_basis")
@@ -983,3 +1049,77 @@ def answer(pilot, question, history, *, channel="subscription", allowed_docs=Non
     if comparisons and not cross_paper.covers_subjects(comparisons, verified["sources"]):
         response["warnings"].append("未能把已核验的原页引用分别对应到每个比较对象，请检查各项来源。")
     return {**response, **verified}
+
+
+class ReviewSourceError(ValueError):
+    """The saved page pointers cannot be resolved against the published corpus."""
+
+
+def review_existing(pilot, question, draft, locators, *, scope, channel, model):
+    """Reopen the cited physical pages and audit the saved draft, without answering again."""
+    from web import anchored_citations, answer_depth, citation_review
+    from kg_pilot.native_query import QUERY_ENGINE
+    manifest = read_json(native_library.directory(pilot)/"manifest.json")
+    papers = {p["doc_id"]:p for p in read_json(pilot/"catalog/papers.json")}
+    requested = _requested_papers(question)
+    documents = {d:r for d,r in manifest["documents"].items() if
+                 (scope is None or d in scope) and (requested is None or d in requested)}
+    documents = anchored_citations.expansion_scope(question,documents)
+    hits=[]
+    for ref in locators:
+        doc,n=ref["doc_id"],ref["pdf_page"]
+        record=documents.get(doc)
+        if not record or doc not in papers or not 1<=n<=record["pages"]:
+            raise ReviewSourceError("原答引用的文献或原页已不在本轮文献范围内。")
+        if ref.get("pdf_sha256") and ref["pdf_sha256"]!=record["sha256"]:
+            raise ReviewSourceError("原答引用的 PDF 已更换版本，无法按原版本核验。")
+        hits.append(dict(doc_id=doc,title=papers[doc]["title"],pdf=papers[doc]["local_path"],
+                         pdf_sha256=record["sha256"],page=n,page_end=n))
+    keys={(h["doc_id"],h["page"]) for h in hits}
+    pages,_=source_pages(pilot,hits,with_images=False,page_limit=None,visual_pages=keys)
+    lookup={(p["doc_id"],p["pdf_page"]):p for p in pages}
+    by_id,attachments={},[]
+    for ref in locators:
+        doc,n,sid=ref["doc_id"],ref["pdf_page"],ref["id"]
+        if (doc,n) not in lookup or sid in by_id:
+            raise ReviewSourceError("原答的页码记录不完整或来源编号重复。")
+        p=by_id[sid]=dict(lookup[doc,n],id=sid)
+        vis=ref.get("visual") or {}
+        crop_sent=False
+        if vis.get("label") or vis.get("digest"):
+            targets=numbered_targets(pilot,vis.get("label",""),papers,{doc:documents[doc]})
+            target=next((t for t in targets if t["pdf_page"]==n and
+                         (not vis.get("digest") or t.get("digest")==vis["digest"])),None)
+            if not target and vis.get("digest"):
+                target=_retrieved_crop(pilot,doc,n,documents[doc]["sha256"],vis["digest"],channel=="subscription")
+            if target:
+                p["cells"]=target.get("cells",{})
+                p["visual"]={k:target[k] for k in ("kind","label","caption","digest") if k in target}
+                if channel=="subscription" and target.get("image"):
+                    crop_sent = True
+                    p["image_kind"]="crop"
+                    p["visual"].update(image_kind="crop",image_sent=True)
+                    attachments.extend([dict(type="text",text=f"[{sid}] {target['label']}"),
+                        dict(type="image_url",image_url=dict(url="data:image/png;base64,"+
+                             base64.b64encode(target["image"]).decode()))])
+        if not crop_sent and ref.get("image_kind") and channel=="subscription":
+            _,img=citation_review.render_page(lambda d:citation_review.open_original(pilot,d,papers,documents),p)
+            p["image_kind"]="page"
+            if p.get("visual"):
+                p["visual"].update(image_kind="page",image_sent=True)
+            attachments.extend([dict(type="text",text=f"[{sid}] PDF 第 {n} 页"), img])
+    content,claims,invalid=anchored_citations.parse_draft(draft,by_id)
+    status,connection,key=qa.generation_settings(channel,model)
+    response=dict(model=status["model"],provider=status["provider"],warnings=[],retrieval=dict(
+        mode="native",engine=QUERY_ENGINE,generation=manifest["generation"],citation_mode="claim_hints",
+        review_status="deep",answer_basis="original_pages" if pages else "framework_context"))
+    result=_audit_body(pilot,question,content,claims,invalid,by_id,attachments,documents,papers,response,
+                       status,connection,key,with_images=channel=="subscription")
+    if result["retrieval"]["pages"]:
+        result["retrieval"]["answer_basis"]="original_pages"
+    result["review_context"] = dict(draft=draft,pages=[answer_depth.locator(p) for p in by_id.values()])
+    if scope is not None or set(documents) != set(manifest["documents"]):
+        result["review_context"]["scope"] = list(documents)
+    if any(not ref.get("pdf_sha256") for ref in locators):
+        result["warnings"].append("旧引用缺少 PDF 版本记录，本次按当前已发布原件核验。")
+    return result

@@ -132,7 +132,8 @@ def report():
         f"|核验模型调用次数|{c['old_model_calls']}|—|{c['new_model_calls']}|",
         "",f"新方案从开始核验到结束的实际平均耗时为 {c['new_wall_seconds']/38:.1f} 秒/轮，含本地搜索和读 PDF。旧版未记录这段完整墙钟时间。可比的模型耗时保留服务等待，排除出答案前的检索、正文、评分和失败重试。每轮运行时间各自计入总和，同时处理的轮次也各自计时。",
         "",f"同场盲评逐轮变动为 {dict(result['transitions'])}。旧版 {c['old_turns_search']} 轮共新增 {c['old_added']} 候选页，新版 {c['new_turns_search']} 轮共新增 {c['new_added']} 页。旧版与新版分别有 {c['old_extra_pages_cited']} 页和 {c['new_extra_pages_cited']} 页实际形成引用，同一物理页跨轮分别计数。","",
-        "## 七轮旧版漏失的原因",""]
+        "上一轮曾给旧方案 25 轮全部支持，本次把相同的旧答卷和旧引用与新版一起盲评，给出 18 轮。复核两次提交给评阅器的旧版材料，37 轮的正文、引用和图片完全一致。另 1 轮 PRO-050.1 多展示了一张已引原页的整页图，两次均评为全部支持。7 轮降级均发生在旧版材料相同的轮次。并排比较对象不同，自动评阅存在可观波动。",
+        "","## 七轮旧版漏失的原因",""]
     for t in result["targets"]:
         if t["initial_problem"]:
             lines.append("- **"+t["id"]+"**　"+t["initial_problem"])
@@ -141,6 +142,13 @@ def report():
     for t in result["targets"]:
         pages="、".join(f"[{d} 第 {n} 页](http://127.0.0.1:8600/api/papers/{d}/pages/{n}.png)" for d,n in t["targets"])
         lines.append(f"|{t['id']}|{pages}|{'是' if t['prior_cited'] else '否'}|{'是' if t['fetched'] else '否'}|{'是' if t['cited'] else '否'}|{'是' if t['new_linked_to_gap'] else '否'}|")
+    remaining=[t for t in result["targets"] if not t["fetched"]]
+    if remaining:
+        lines+=["","## 仍未入选的目标页","","名次取原缺口对应检索请求中该目标页的最高位置。系统每个缺口合并多条请求，优先给不同结论分配页位，每轮最多 8 页。",""]
+        for t in remaining:
+            ranks=[r["rank"] for q in t["query_ranks"] if q["n"] in GAP_CLAIMS[t["id"]] for r in q["target_ranks"]]
+            status=f"最高排第 {min(ranks)}" if ranks else "未进入原缺口检索请求的排序"
+            lines.append(f"- {t['id']}　{status}。")
     gao=next(t for t in result["targets"] if t["id"]=="PRO-025.2")
     if gao["cited"] and not gao["new_linked_to_gap"]:
         lines+=["","Gao 案例的第 5 页已取回，也用于解释一般互连机制。对应 20 µm 节距的两条候选短引仍被拒。复核 PDF 字体段发现，部分微米符号保存为 SymbolMT 的私用字符 U+F06D。仅在该字体段把它还原成 µ，两条短引均能在原页连续匹配。该诊断未计入本轮核验成绩。"]

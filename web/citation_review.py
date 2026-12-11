@@ -155,7 +155,7 @@ def parse_review(raw, claims, sources, images):
     return links,issues,needs,advice
 
 
-def messages(question, body, claims, pages, images, gaps):
+def messages(question, body, claims, pages, images, gaps, *, core_only=False):
     payload=dict(question=question,claims=[dict(n=c["n"],text=body[c["start"]:c["end"]],hints=c["hints"]) for c in claims.values()],
                  gaps=gaps,pages=[])
     parts=[]
@@ -178,30 +178,33 @@ def messages(question, body, claims, pages, images, gaps):
             parts.extend([dict(type="text",text=f"[{sid}] {record['title']} PDF 第 {record['page']} 页 · "+
                                ("物理整页" if kind=="page" else record.get("object","裁图"))),item])
     parts.insert(0,dict(type="text",text=json.dumps(payload,ensure_ascii=False)))
-    return [dict(role="system",content=RULES+"\n"+SEARCH_RULES),dict(role="user",content=parts)]
+    rules = RULES+"\n"+SEARCH_RULES
+    if core_only:
+        rules += "\n本次自动核对只针对题目要求的核心数值、工艺条件或跨研究比较。已给原页、裁图或表格直接覆盖试样、条件和读数时，needs 留空。只为影响回答核心问题的具体缺口给 needs；背景、建议、措辞及可选旁证不触发补页。缺少比较一方时单列该方。"
+    return [dict(role="system",content=rules),dict(role="user",content=parts)]
 
 
-def review(pilot, question, body, claim_list, sources, evidence, documents, papers, complete):
+def review(pilot, question, body, claim_list, sources, evidence, documents, papers, complete, *, core_only=False, with_images=True):
     """Perform the same staged read in the web server and in frozen-answer replays."""
     from web.native import source_pages
     claims={c["n"]:c for c in claim_list}
-    images=source_images(evidence,sources)
+    images=source_images(evidence,sources) if with_images else {}
     initial_images=set(images)
     revisions={p["doc_id"]:{"sha256":p["pdf_sha256"]} for p in sources.values()}
     revisions.update(documents)
     def open_doc(doc):
         return open_original(pilot,doc,papers,revisions)
     for sid,p in sources.items():
-        if sid not in images and not p.get("visual") and not readable(p["text"]) and len(images)-len(initial_images)<3:
+        if with_images and sid not in images and not p.get("visual") and not readable(p["text"]) and len(images)-len(initial_images)<3:
             images[sid]=render_page(open_doc,p)
-    links,issues,needs,advice=parse_review(complete(messages(question,body,claims,sources,images,[]),"deferred_citations"),
+    links,issues,needs,advice=parse_review(complete(messages(question,body,claims,sources,images,[],core_only=core_only),"deferred_citations"),
                                           claims,sources,images)
     initial_count=len(sources)
     warnings=[]
     def augment(selected, pending, stage):
         restricted={g["n"]:claims[g["n"]] for g in pending}
         offered={sid:images[sid] for sid in selected if sid in images}
-        raw=complete(messages(question,body,restricted,selected,offered,pending),stage)
+        raw=complete(messages(question,body,restricted,selected,offered,pending,core_only=core_only),stage)
         more,failed,remaining,_=parse_review(raw,restricted,selected,offered)
         for link in more:
             doc = selected[link["id"]]["doc_id"]
@@ -218,10 +221,10 @@ def review(pilot, question, body, claim_list, sources, evidence, documents, pape
     try:
         # Reopen the exact page when the reviewer needs pixels missing from its first pass.
         present={l["n"] for l in links}
-        requests=[g for g in needs if g["image_id"] in sources]
+        requests=[g for g in needs if with_images and g["image_id"] in sources]
         for issue in issues:
             n,sid=issue.get("n"),issue.get("id")
-            if sid in sources and n not in present and not any(g["n"]==n and g["image_id"]==sid for g in requests):
+            if with_images and sid in sources and n not in present and not any(g["n"]==n and g["image_id"]==sid for g in requests):
                 c=claims[n]
                 terms=re.findall(r"[A-Za-z][A-Za-z0-9/-]{2,}|[0-9]+(?:\.[0-9]+)?",body[c["start"]:c["end"]])
                 requests.append(dict(n=n,source=sid,image_id=sid,terms=terms,gap="同页候选核验失败，请找短引、表内行列或原图读数"))
@@ -237,7 +240,7 @@ def review(pilot, question, body, claim_list, sources, evidence, documents, pape
         if extra:
             hits=[dict(doc_id=d,pdf=papers[d]["local_path"],pdf_sha256=documents[d]["sha256"],
                        page=n,page_end=n,title=papers[d]["title"]) for d,n in extra]
-            added,rasters=source_pages(pilot,hits,page_limit=None,visual_pages=set(extra))
+            added,rasters=source_pages(pilot,hits,page_limit=None,with_images=with_images,visual_pages=set(extra))
             subset={}
             serial=max((int(s[1:]) for s in sources),default=0)
             for p in added:
@@ -247,7 +250,7 @@ def review(pilot, question, body, claim_list, sources, evidence, documents, pape
                 img=rasters.get((p["doc_id"],p["pdf_page"]))
                 if img:
                     images[sid]=("page",dict(type="image_url",image_url=dict(url="data:image/jpeg;base64,"+img)))
-                else:
+                elif with_images:
                     images[sid]=render_page(open_doc,p)
             if subset:
                 augment(subset,needs,"citation_targeted_pages")

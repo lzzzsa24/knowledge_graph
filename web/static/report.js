@@ -1,13 +1,9 @@
-/* Project report: the tech stack and how data flows through it, at a glance.
- * Headline counts come from /api/summary; index counts are a dated snapshot (no API exposes them). */
+/* Read headline and storage counts from the active workspace. */
 (function () {
   "use strict";
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const num = (n) => Number(n).toLocaleString("zh-CN");
-
-  // Read from pilot/indexes and pytest on this date; refresh when the corpus grows.
-  const SNAPSHOT = { date: "2026-11-16", evidence: 11731, vectors: 10919, nodes: 4166, edges: 5518, tests: 903 };
 
   // [monogram, name, role]
   const STACK = [
@@ -39,16 +35,9 @@
     { title: "核对", line: "从引用打开 PDF 原页", tech: ["来源校验"] },
   ];
 
-  const STORES = [
-    ["原文证据", SNAPSHOT.evidence, "段", "SQLite FTS5"],
-    ["语义向量", SNAPSHOT.vectors, "个", "Qdrant · BGE-M3"],
-    ["图谱节点", SNAPSHOT.nodes, "个", `${num(SNAPSHOT.edges)} 条关系 · NetworkX`],
-  ];
-
   const APPS = [
     { id: "search", title: "全文检索", line: "在已发布文献中查原页", route: "#/search", tech: ["BGE-M3"] },
     { id: "ask", title: "论文问答", line: "回答带原文引用", route: "#/ask", tech: ["RAG", "引用校验"] },
-    { id: "ideas", title: "创新点生成", line: "从原文提出设想", route: "#/ideas", tech: ["RAG", "大模型"] },
     { id: "library", title: "文献库", line: "多维分层浏览", route: "#/library", tech: ["分类标签"] },
   ];
 
@@ -66,8 +55,8 @@
     { layer: "证据检索", tech: [["M3", "BGE-M3", "本机语义向量"], ["KG", "图谱检索", "实体与关系召回"], ["Pg", "物理页回连", "片段回到 PDF 原页"]] },
   ];
   const NATIVE_FLOW = [
-    { id: "crop", title: "裁图审核", line: "图表公式从原页裁取", tech: ["模型审核"] },
     { id: "parse", title: "解析预处理", line: "逐页解析正文与版面", tech: ["Docling"] },
+    { id: "crop", title: "裁图审核", line: "图表公式从原页裁取", tech: ["模型审核"] },
     { id: "index", title: "同批建索引", line: "片段、实体与关系", tech: ["RAG-Anything", "LightRAG"] },
     { id: "check", title: "核验", line: "页码与检索结果复查", tech: ["原页校验"] },
     { id: "publish", title: "同批发布", line: "整批通过后上线", tech: ["断点续跑"] },
@@ -76,9 +65,9 @@
     { title: "提问", line: "中文或英文提问", tech: ["术语映射"] },
     { title: "检索", line: "向量与图谱混合召回", tech: ["BGE-M3", "LightRAG"] },
     { title: "回连原页", line: "片段对应 PDF 物理页", tech: ["页码映射"] },
-    { title: "组织证据", line: "附上原页与同页表格", tech: ["原页图像"] },
+    { title: "组织证据", line: "跨研究逐项检查，缺证时补页", tech: ["原页与裁图"] },
     { title: "回答", line: "生成带来源编号的答复", tech: ["通用 API / 订阅"] },
-    { title: "核对", line: "从引用打开 PDF 原页", tech: ["来源校验"] },
+    { title: "核对", line: "先显示正文，按需核验关键结论", tech: ["原页回查"] },
   ];
 
   const badge = (t) => `<span class="rp-badge">${esc(t)}</span>`;
@@ -96,15 +85,15 @@
     const flow = native ? NATIVE_FLOW : FLOW, rag = native ? NATIVE_RAG : RAG;
     const stores = native
       ? [["已发布文献", native.published, "篇", `清单共 ${num(native.catalog)} 篇`], ["PDF 原页", sum("pages"), "页", "回答引用的核对单位"], ["索引片段", sum("chunks"), "个", "文本 · 图表 · 公式"]]
-      : STORES;
+      : [["文献题录",summary.papers,"份","按文献和样品组织知识"],["原文页",summary.pages,"页","全文检索与原页核对"],["知识记录",summary.claims,"条","实验、模拟和作者解释"]];
     const max = Math.max(...GROWTH.map(([, n]) => n));
     root.className = "page report-page";
     root.innerHTML = `
       <header class="rp-hero">
         <div class="rp-hero-copy">
-          <p class="rp-kicker">项目概况 · ${native ? "RAG-Anything" : "旧版 Demo"}</p>
+          <p class="rp-kicker">项目概况 · V1.0 · ${native ? "RAG-Anything mix" : "自建检索"}</p>
           <h1>混合键合资料知识库</h1>
-          <p class="rp-lead">${native ? "按 PDF 原页组织文本、图表与公式，回答引用可回到原页核对" : "自制检索架构 · 文献、知识记录与证据检索，作为对照保留"}</p>
+          <p class="rp-lead">${native ? "按 PDF 原页组织文本、图表与公式，回答引用可回到原页核对" : "自建检索 · 文献、知识记录与证据检索，作为对照保留"}</p>
         </div>
         <div class="rp-kpis">${kpis.filter(([n]) => n != null).map(([n, unit]) => `<div class="rp-kpi"><b>${num(n)}</b><span>${unit}</span></div>`).join("")}</div>
       </header>
@@ -119,7 +108,7 @@
       </section>
 
       <section class="rp-section">
-        <h2 class="rp-title">${native ? "入库流程与已发布索引" : `入库流程与索引快照（${SNAPSHOT.date}）`}</h2>
+        <h2 class="rp-title">${native ? "入库流程与已发布索引" : "入库流程与知识记录"}</h2>
         <div class="card rp-flow">
           <ol class="rp-steps" style="--steps:${flow.length}">${flow.map((s, i) => `<li class="rp-step" data-step="${s.id}"><span class="rp-step-num">${i + 1}</span><b>${esc(s.title)}</b><small>${esc(s.line)}</small><span class="rp-badges">${s.tech.map(badge).join("")}</span></li>`).join("")}</ol>
           <div class="rp-down" aria-hidden="true"></div>
@@ -145,7 +134,7 @@
         </div>
       </section>
 
-      <p class="rp-foot">${native ? `已发布数字实时读取自 RAG-Anything 发布清单${native.generation != null ? `（发布版本 ${esc(native.generation)}）` : ""}` : `${num(SNAPSHOT.tests)} 个 Python 测试用例 · 索引数字为 ${SNAPSHOT.date} 快照`} · Codex 负责后端，Claude Code 负责前端</p>`;
+      <p class="rp-foot">${native ? `已发布数字实时读取自 RAG-Anything 发布清单${native.generation != null ? `（发布版本 ${esc(native.generation)}）` : ""}` : "自建检索文献库实时统计"} · 科研使用时请核对对应原页。</p>`;
     return root;
   }
 

@@ -27,7 +27,7 @@ async function run(html, source, css, mode) {
   const check = (condition, message) => { if (!condition) throw new Error(message); };
   const settle = async (predicate) => {
     for (let i = 0; i < 180; i += 1) { if (predicate()) return; await new Promise((resolve) => setTimeout(resolve, 10)); }
-    throw new Error("Ingestion UI did not reach expected state.");
+    throw new Error(`Ingestion UI ${mode} did not reach ${predicate} at ${location.hash}. ${errors.join(", ")}`);
   };
   document.open(); document.write(html); document.close();
   const style = document.createElement("style"); style.textContent = css; document.head.append(style);

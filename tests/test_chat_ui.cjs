@@ -103,18 +103,20 @@ browser.on("error", (error) => { spawnError = error; });
             provider:"Codex CLI", model:"gpt-6.2-sol", documents:[], active:[],
             waiting:[{doc_id:"review", title:"Review sample", stage:"crop_review_held"}]
           });
-          if (url === "/api/native/chat") {
+          if (url === "/api/native/chat/answer-first") {
+            const complete = data => new Response(JSON.stringify({event:"complete",data}) + "\n");
             const body = JSON.parse(options.body); nativeCalls.push(body);
             if (body.channel === "api") {
               const issue = { id: "S2", doc_id: "sample", pdf_page: 3, quote_issue: "unmatched_quote" };
-              if (body.history.length) return json({ answer: "仅有一条。[S2]", sources: [], citation_issues: [issue] });
-              return json({ answer: "已核实。[S1] 部分核实。[S3] 另一项。[S2] 对照。[S2][S99]",
+              if (body.history.length) return complete({ answer: "仅有一条。[S2]", sources: [], citation_issues: [issue] });
+              return complete({ answer: "已核实。[S1] 部分核实。[S3] 另一项。[S2] 对照。[S2][S99]",
                 sources: [{ id: "S1", doc_id: "sample", title: "Sample", pdf_page: 2, verified_quote: "on this page" },
                   { id: "S3", doc_id: "sample", pdf_page: 2, verified_quote: "first line", quote_issue: "partial_quote",
                     quote_checks: [{text: "first line", matched: true, boxes: [[.1,.2,.3,.25]]}, {text: "wrong line", matched: false}] }],
-                citation_issues: [issue, { id: "S99", quote_issue: "unknown_source" }] });
+                 citation_issues: [issue, { id: "S99", quote_issue: "unknown_source" }],
+                 suggested_questions: ["Sample 的原页还报告了哪些实验条件？"] });
             }
-            return json({ answer: "订阅回答。[S1] 见表。[S2]", sources: [{ id: "S1", doc_id: "sample", pdf_page: 2, verified_quote: "on this page" },
+            return complete({ answer: "订阅回答。[S1] 见表。[S2]", sources: [{ id: "S1", doc_id: "sample", pdf_page: 2, verified_quote: "on this page" },
               { id:"S2", doc_id:"sample", pdf_page:2, pdf_sha256:"revision", visual:{label:"表 1", caption:"Table I. Results",
                 digest:"crop-digest", cells:[{row:2,col:2,row_label:"400 °C",column:"Height (nm)",value:"40 ± 3",box:[.1,.2,.3,.25]}]}}],
               model: "gpt-6.2-sol", provider: "Codex CLI", retrieval: { mode: "native", pages: 1 } });
@@ -133,8 +135,10 @@ browser.on("error", (error) => { spawnError = error; });
           if (url === "/api/chat") {
             const body = JSON.parse(options.body); calls.push(body);
             return new Promise((resolve) => { replies.set(body.question, () => resolve(json({ answer: `回答：${body.question}`,
-              sources: [], warnings: [], provider: "mock-ui-only", model: body.model || "mock-sort", answerability: "supported",
-              title: body.suggest_title ? `主题：${body.question}` : "不应替换首轮标题" }))); });
+              sources: [], warnings: ["本回答未附论文引用。"], citation_status: "uncited",
+              provider: "mock-ui-only", model: body.model || "mock-sort", answerability: "supported",
+               title: body.suggest_title ? `主题：${body.question}` : "不应替换首轮标题",
+               suggested_questions: body.question === "问题1" ? ["各实验如何定义良率？"] : undefined }))); });
           }
           throw new Error(`Unexpected network request: ${url}`);
         };
@@ -177,9 +181,23 @@ browser.on("error", (error) => { spawnError = error; });
         check(document.querySelector(".chat-session-list").nextElementSibling.nextElementSibling.classList.contains("chat-model-panel"),
           "Connection controls are not below the conversation list.");
         check(document.querySelector(".chat-scroll").nextElementSibling.classList.contains("chat-composer"), "Composer is not below chat messages.");
-        await submit("问题1"); await finish();
+        const choices = () => [...document.querySelectorAll(".chat-suggestions:not([hidden]) .chat-suggestion")];
+        same(choices().length, 3, "New chat should show three starter questions");
+        choices()[0].click();
+        check(document.activeElement.value.includes("混合键合") && calls.length === 0, "Choosing a starter should create an editable draft only.");
+        await submit("问题1");
+        same(choices().length, 0, "Recommendations should be hidden for a pending response");
+        await finish();
+        same(choices().map(button => button.textContent), ["各实验如何定义良率？"], "Generated follow-up");
+        choices()[0].click();
+        check(document.activeElement.value === "各实验如何定义良率？" && calls.length === 1 && calls[0].suggest_questions,
+          "Choosing a follow-up should only fill the composer.");
+        check(document.querySelector(".chat-answer").textContent === "回答：问题1" &&
+          document.querySelector(".chat-warnings").textContent === "本回答未附论文引用。" &&
+          document.querySelector(".chat-sources").textContent.trim() === "", "Uncited answer should show the body and a single notice.");
         check(document.querySelector(".chat-title").textContent === "主题：问题1" && calls[0].suggest_title, "First turn did not generate a title.");
         await submit("问题2"); await finish();
+        same(choices().length, 3, "Older responses without recommendations should still offer follow-ups");
         same(questions(), ["问题1", "问题2"], "Messages are not in reading order"); same(numbers(), [1, 2], "Stable numbering");
         check(document.querySelector(".chat-title").textContent === "主题：问题1" && !calls[1].suggest_title, "A follow-up replaced the conversation title.");
         await submit("问题3");
@@ -218,6 +236,7 @@ browser.on("error", (error) => { spawnError = error; });
         same(questions(), ["重新开始", "线程 A 的追问"], "A received B's answer or lost its own");
         await openSession(conversationB);
         same(questions(), ["线程 B 独立问题"], "B history changed when A finished");
+        check(!choices().some(button => button.textContent === "各实验如何定义良率？"), "A recommendation leaked between conversations.");
         check(document.querySelector("[data-chat-model]").value === "mock-alternate", "B lost its model override.");
         await openSession(conversationA);
         check(document.querySelector("[data-chat-model]").value === "", "B's model leaked to A.");
@@ -259,6 +278,8 @@ browser.on("error", (error) => { spawnError = error; });
         check(location.hash.includes("arch=raganything") && !document.querySelector(".loading"), "Switching architecture did not update the route in place.");
         document.querySelector(".chat-composer").requestSubmit();
         await settle(() => nativeCalls[0]?.question === "API 原生" && document.querySelector(".chat-citation"));
+        same(choices().map(button => button.textContent), ["Sample 的原页还报告了哪些实验条件？"], "Native follow-up");
+        check(nativeCalls[0].suggest_questions, "Native chat did not request follow-ups.");
         check(modelStatusReads === initialStatusReads, "Architecture change unnecessarily rechecked the model connection.");
         nativeApi.value = "保留的原生草稿"; nativeApi.dispatchEvent(new Event("input"));
         await openSession(conversationA);
@@ -360,14 +381,14 @@ browser.on("error", (error) => { spawnError = error; });
         await newSession();
         select("[data-chat-channel]", "subscription");
         await settle(() => document.querySelector(".chat-status-copy strong")?.textContent.includes("Codex CLI"));
-        history.replaceState(null, "", location.hash + "&citations=deferred");
+        history.replaceState(null, "", location.hash);
         const oldFetch = window.fetch;
         let finishLinks;
         window.fetch = async (url, opts) => {
           if (url !== "/api/native/chat/answer-first") return oldFetch(url, opts);
           return new Response(new ReadableStream({ start(ctrl) {
             const encode = (event, data) => new TextEncoder().encode(JSON.stringify({event,data}) + "\n");
-            const preview = {answer:"先看正文。",sources:[],warnings:[],model:"mock",provider:"test"};
+            const preview = {answer:"先看正文。",sources:[],warnings:[],model:"mock",provider:"test",retrieval:{review_status:"checking"}};
             const first = encode("body",preview);
             ctrl.enqueue(first.slice(0,19)); ctrl.enqueue(first.slice(19));
             finishLinks = () => { ctrl.enqueue(encode("complete",{...preview,answer:"甲[S1]，乙[S1]。丙【候选:S1】。", citation_candidates:[{id:"S1",doc_id:"sample",pdf_page:2,title:"Sample"}],
@@ -380,7 +401,7 @@ browser.on("error", (error) => { spawnError = error; });
         const draft = document.querySelector(".chat-composer textarea");
         draft.value = "先回答试验"; draft.dispatchEvent(new Event("input",{bubbles:true}));
         document.querySelector(".chat-composer").requestSubmit();
-        await settle(() => document.querySelector(".chat-history")?.textContent.includes("正文已生成，引用尚未核验"));
+        await settle(() => document.querySelector(".chat-history")?.textContent.includes("正在核对关键证据"));
         check(document.querySelector(".chat-answer")?.textContent === "先看正文。","Body must be visible before references arrive.");
         finishLinks();
         await settle(() => document.querySelector(".chat-history")?.textContent.includes("引用已核对"));
@@ -404,6 +425,23 @@ browser.on("error", (error) => { spawnError = error; });
         check(document.querySelector(".chat-source-quote").textContent.includes("未能") &&
           !document.querySelector(".chat-quote-list"), "A candidate page must open without borrowing verified quotes from another claim.");
         document.querySelector("#drawer-close").click();
+        let reviewCount=0, finishReview;
+        window.fetch = async (url,opts) => {
+          if(url !== "/api/native/chat/review") return oldFetch(url,opts);
+          const body=JSON.parse(opts.body);
+          check(body.question === "先回答试验" && body.channel === "subscription", "Manual review lost the channel or question.");
+          reviewCount++;
+          return new Promise(resolve => { finishReview = () => resolve(json({answer:"甲[S1]，乙[S1]。丙【候选:S1】。",
+            original_answer:"甲，乙。丙。",sources:[{id:"S1",doc_id:"sample",title:"Sample",pdf_page:2}],
+            retrieval:{mode:"native",pages:1,review_status:"deep"},model:"mock",provider:"test",warnings:[]})); });
+        };
+        const deep=document.querySelector(".chat-deep-review");
+        deep.click();
+        await settle(() => reviewCount === 1 && deep.disabled);
+        check(document.querySelectorAll(".chat-turn").length === 1, "Manual review must reuse the original turn.");
+        finishReview();
+        await settle(() => document.querySelector(".chat-deep-review")?.textContent === "重新深度核验");
+        check(document.querySelectorAll(".chat-turn").length === 1 && reviewCount === 1,"Deep review created a new question.");
         window.fetch = oldFetch;
         return { passed: true, mockRequests: calls.length, checks: ["chronological chat", "sidebar model connection", "first-turn title",
           "stable turn numbering", "waiting state", "full displayed transcript", "bounded chronological model history", "clear during request",
